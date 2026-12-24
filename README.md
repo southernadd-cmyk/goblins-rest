@@ -5,7 +5,7 @@ The tavern where heroes and villains both drink. They organise themselves.
 You run the till, build the place room by room, and politic with the
 heroes guild, villains circle and Goblin King court.
 
-This folder is the v2 rework candidate. The published v1 is untouched.
+Live at https://southernadd-cmyk.github.io/goblins-rest/
 
 ## Play
 
