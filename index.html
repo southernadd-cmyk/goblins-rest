@@ -55,15 +55,256 @@ footer b{color:var(--cream)}
   #story{min-height:0;}
   header{gap:.25rem .8rem;padding:.5rem .7rem;}
 }
+
+/* In-world game UI: carved beam, chalkboard, wooden plaques. */
+body{background:
+  radial-gradient(900px 520px at 50% -8%,rgba(255,210,63,.20),transparent 60%),
+  repeating-linear-gradient(90deg,#1d0f30 0 72px,#241239 72px 76px,#170a24 76px 148px);}
+header{background:linear-gradient(#6b4423,#4a2c1a 55%,#33200f);
+  border-bottom:6px solid #2c1808;box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,243,214,.25);
+  text-shadow:0 2px 2px #000;}
+header .brand{font-size:clamp(1.35rem,3.6vw,2rem);text-shadow:0 3px 0 #2c1808,0 0 18px rgba(255,210,63,.35);}
+#roomwrap{background:linear-gradient(#5e3a1e,#33200f);border:6px solid #2c1808;
+  box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,243,214,.12);}
+#story{background:
+  radial-gradient(500px 220px at 20% 0%,rgba(255,210,63,.12),transparent 60%),
+  linear-gradient(160deg,#2e1a42,#1d0f30);
+  border:5px solid #5e3a1e;box-shadow:inset 0 0 0 2px rgba(255,243,214,.10),0 10px 24px rgba(0,0,0,.5);}
+#phase{color:#ffd23f;text-shadow:0 2px 2px #000;}
+#story h1{color:#fff3d6;text-shadow:0 3px 0 rgba(0,0,0,.45);}
+#preview{background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),
+  linear-gradient(160deg,#17352e,#0f2620);
+  border:5px solid #6b4423;color:#f4ffe9;font-family:Georgia,serif;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.55);}
+#preview b{color:#ffd23f;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;}
+button.choice{position:relative;border:5px solid #2c1808;border-radius:10px;
+  background:
+   repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 3px,transparent 3px 18px),
+   linear-gradient(160deg,#7a4a24,#54331a 60%,#40260f);
+  color:#fff3d6;text-shadow:0 2px 2px #000;
+  box-shadow:0 7px 0 #241305,0 12px 20px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,243,214,.22);
+  padding-left:3.2rem;}
+button.choice::before{content:attr(data-icon);position:absolute;left:.85rem;top:50%;
+  transform:translateY(-50%);font-size:1.55rem;color:#ffd23f;text-shadow:0 0 12px rgba(255,210,63,.65);}
+button.choice small{color:#f0dcb8;}
+button.choice.hl{background:
+   repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 3px,transparent 3px 18px),
+   linear-gradient(160deg,#ffd23f,#e8a13a 65%,#c97e1e);
+  color:#1c0b28;text-shadow:none;border-color:#fff3d6;transform:translateY(-3px) scale(1.015);
+  box-shadow:0 10px 0 #7a4a00,0 0 0 4px #fff3d6,0 0 38px rgba(255,210,63,.9);}
+button.choice.hl::before{color:#1c0b28;}
+button.choice.hl::after{content:"";position:absolute;left:3.2rem;right:1rem;bottom:.45rem;height:5px;
+  background:#1c0b28;border-radius:99px;box-shadow:0 0 10px rgba(28,11,40,.5);}
+button.choice.hl small{color:#4a2c00;}
+footer{background:rgba(20,8,32,.72);border:3px solid #5e3a1e;border-radius:10px;padding:.7rem 1rem;}
+.tutorial-note{background:#17352e;border:3px dashed #ffd23f;border-radius:10px;padding:.65rem .8rem;}
+.title-sign{text-align:center;padding:.4rem 0 .2rem;}
+.title-sign .carved{display:inline-block;background:linear-gradient(#7a4a24,#54331a);
+  border:6px solid #2c1808;border-radius:14px;padding:.7rem 1.2rem;
+  box-shadow:0 10px 0 #241305,0 0 34px rgba(255,210,63,.35);
+  font-family:Georgia,serif;font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;color:#ffd23f;
+  text-shadow:0 4px 0 #2c1808;}
+.title-sign .tagline{font-family:Georgia,serif;font-style:italic;font-size:clamp(1.15rem,3vw,1.5rem);color:#fff3d6;}
+body.title-mode main{grid-template-columns:minmax(0,8fr) minmax(320px,4fr);}
+body.title-mode #roomwrap{box-shadow:0 18px 44px rgba(0,0,0,.7),0 0 44px rgba(255,210,63,.22);}
+body.title-mode button.choice{border-radius:6px 18px 18px 6px;}
+@media (prefers-reduced-motion: reduce){
+  button.choice.hl{transform:none;}
+}
+@media (max-width:820px){
+  body.title-mode main{grid-template-columns:1fr;}
+  button.choice{padding-left:2.8rem;}
+}
+
+body.title-mode header span:not(.brand){display:none;}
+#story{min-height:0;padding:.85rem 1rem;}
+#story p{font-size:clamp(1rem,2.2vw,1.18rem);}
+button.choice{min-height:3.9rem;padding:.7rem .9rem .7rem 3.2rem;}
+main{padding:.7rem;gap:.7rem;}
+@media (max-width:820px){.title-intro{display:none;}}
+
+/* ===== Visual iteration: title screen, in-world UI ===== */
+header{gap:.35rem .55rem;padding:.5rem .8rem;}
+header .stat{background:rgba(20,10,4,.55);border:2px solid rgba(201,168,106,.55);
+  border-radius:8px;padding:.18rem .55rem;font-size:.92em;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,243,214,.18);}
+header .stat .ic{color:#ffd23f;margin-right:.3rem;}
+header .stat b{color:#ffd23f;}
+header .pips{letter-spacing:.14em;color:#ffd23f;font-size:.8em;}
+main{max-width:1440px;}
+#roomwrap{border-radius:12px;padding:.45rem;}
+#story{border-radius:12px;position:relative;overflow:hidden;}
+#story::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 160px at 85% -10%,rgba(255,210,63,.16),transparent 65%);}
+#phase{display:inline-block;background:linear-gradient(#8a6a3b,#6b4a22);color:#fff3d6;
+  border:2px solid #2c1808;border-radius:6px;padding:.16rem .6rem;
+  box-shadow:0 3px 0 #241305,inset 0 1px 0 rgba(255,243,214,.4);}
+.portrait{float:right;width:104px;height:104px;object-fit:contain;image-rendering:pixelated;
+  background:radial-gradient(circle at 50% 38%,#4a2c63,#241031 75%);
+  border:4px solid #6b4423;border-radius:10px;margin:.1rem 0 .5rem .8rem;
+  box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,243,214,.15);}
+#preview{border-radius:10px;position:relative;}
+#preview::before{content:"✎";position:absolute;right:.7rem;top:.35rem;color:rgba(255,243,214,.35);
+  font-size:1.2rem;}
+button.choice{border-radius:9px;padding:.75rem .9rem .85rem 4.1rem;min-height:4.3rem;
+  background:
+   repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 15px),
+   repeating-linear-gradient(93deg,rgba(255,230,180,.05) 0 26px,transparent 26px 54px),
+   linear-gradient(165deg,#86552a,#5e3a1e 55%,#452a12);}
+button.choice::before{left:.8rem;width:2.35rem;height:2.35rem;line-height:2.35rem;text-align:center;
+  font-size:1.3rem;border-radius:50%;color:#ffe98a;
+  background:radial-gradient(circle at 38% 32%,#8a6a3b,#54331a 72%);
+  border:3px solid #2c1808;box-shadow:inset 0 2px 3px rgba(255,243,214,.45),0 3px 6px rgba(0,0,0,.5);}
+button.choice.hl::before{color:#1c0b28;
+  background:radial-gradient(circle at 38% 32%,#fff3b0,#e8a13a 75%);border-color:#fff3d6;}
+button.choice.hl{outline:3px solid rgba(255,243,214,.9);outline-offset:2px;}
+footer{margin-bottom:.8rem;}
+
+/* --- Title screen: full-bleed scene, hanging sign, plaques along the bottom --- */
+body.title-mode header{display:none;}
+body.title-mode main{position:relative;display:block;max-width:1240px;padding:.6rem;}
+body.title-mode #roomwrap{padding:.35rem;}
+body.title-mode #side{position:absolute;inset:.95rem .95rem .95rem .95rem;
+  display:flex;flex-direction:column;justify-content:flex-start;pointer-events:none;gap:.55rem;}
+body.title-mode #story{background:none;border:none;box-shadow:none;padding:0;overflow:visible;
+  text-align:center;}
+body.title-mode #story::before{display:none;}
+body.title-mode #phase{display:none;}
+body.title-mode .title-sign{margin-top:1.2rem;}
+body.title-mode .title-sign .carved{position:relative;
+  background:
+   repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0 3px,transparent 3px 20px),
+   linear-gradient(170deg,#86552a,#54331a 70%);
+  border:7px solid #2c1808;border-radius:16px;padding:.85rem 2.4rem 1rem;
+  font-size:clamp(2.3rem,6.2vw,4.1rem);
+  box-shadow:0 12px 0 #241305,0 24px 44px rgba(0,0,0,.65),0 0 54px rgba(255,210,63,.4),
+   inset 0 2px 0 rgba(255,243,214,.3);}
+body.title-mode .title-sign .carved::before,
+body.title-mode .title-sign .carved::after{content:"";position:absolute;top:-3.4rem;width:6px;height:3.4rem;
+  background:repeating-linear-gradient(0deg,#14161c 0 7px,#3a3f4a 7px 10px);border-radius:3px;}
+body.title-mode .title-sign .carved::before{left:14%;transform:rotate(7deg);transform-origin:bottom;}
+body.title-mode .title-sign .carved::after{right:14%;transform:rotate(-7deg);transform-origin:bottom;}
+body.title-mode .title-sign .tagline{margin:.85rem auto 0;display:inline-block;
+  background:rgba(20,8,32,.78);border:2px solid rgba(201,168,106,.7);border-radius:99px;
+  padding:.3rem 1.2rem;font-size:clamp(1.05rem,2.6vw,1.45rem);
+  box-shadow:0 8px 20px rgba(0,0,0,.5);}
+body.title-mode .title-feast,body.title-mode .title-note{
+  margin:.6rem auto 0;max-width:44rem;background:rgba(20,8,32,.72);
+  border-radius:10px;padding:.45rem 1rem;font-size:clamp(.98rem,2vw,1.12rem);
+  text-shadow:0 2px 3px #000;}
+body.title-mode .title-intro{display:none;}
+body.title-mode #preview{margin-top:auto;pointer-events:none;
+  background:rgba(15,38,32,.92);font-size:clamp(1rem,2.1vw,1.18rem);min-height:0;
+  padding:.6rem 2.2rem .6rem 1rem;}
+body.title-mode #choices{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;
+  pointer-events:auto;}
+body.title-mode button.choice{flex:1 1 11.5rem;max-width:16rem;min-height:4.4rem;
+  border-radius:8px 8px 14px 14px;text-align:left;}
+@media (max-width:820px){
+  body.title-mode main{padding:.4rem;}
+  body.title-mode #side{position:static;pointer-events:auto;margin-top:.55rem;}
+  body.title-mode .title-sign{margin-top:0;}
+  body.title-mode .title-sign .carved{padding:.6rem 1.1rem .7rem;font-size:clamp(1.9rem,9vw,2.6rem);}
+  body.title-mode .title-sign .carved::before,
+  body.title-mode .title-sign .carved::after{display:none;}
+  body.title-mode #story{background:linear-gradient(160deg,#2e1a42,#1d0f30);
+    border:5px solid #5e3a1e;border-radius:12px;padding:.8rem .7rem .9rem;}
+  body.title-mode #choices{display:grid;grid-template-columns:1fr 1fr;}
+  body.title-mode button.choice{max-width:none;min-height:4rem;font-size:1.02rem;
+    padding:.6rem .6rem .7rem 3.4rem;}
+  body.title-mode button.choice::before{width:2rem;height:2rem;line-height:2rem;left:.55rem;}
+  .portrait{width:84px;height:84px;}
+  header .stat{font-size:.86em;padding:.12rem .42rem;}
+  button.choice{padding-left:3.7rem;}
+}
+@media (prefers-contrast: more){
+  #story,#preview,button.choice{border-color:#fff3d6;}
+  #story p,button.choice small{color:#fff;}
+  button.choice.hl{outline:4px solid #fff;}
+  header .stat{border-color:#ffd23f;}
+}
+@media (forced-colors: active){
+  button.choice{forced-color-adjust:none;}
+  button.choice.hl{outline:4px solid Highlight;}
+}
+
+/* ===== Visual iteration pass 2 ===== */
+#preview::before{display:none;}
+header .brand{font-size:clamp(1.15rem,2.6vw,1.55rem);}
+header .stat{font-size:.88em;}
+body.title-mode main{max-width:1080px;padding:.6rem .6rem 196px;}
+body.title-mode #side{inset:.95rem .95rem -184px .95rem;}
+body.title-mode .title-sign{display:flex;flex-direction:column;align-items:center;}
+body.title-mode #story .title-feast,body.title-mode #story .title-note{margin:.6rem auto 0;}
+body.title-mode #preview{margin-top:auto;}
+@media (max-width:820px){
+  body.title-mode main{padding:.4rem .4rem 352px;}
+  body.title-mode #side{position:absolute;inset:.7rem .7rem -340px .7rem;margin-top:0;}
+  body.title-mode #story{background:none;border:none;padding:0;}
+  body.title-mode .title-sign .carved{font-size:clamp(1.55rem,8.4vw,2.1rem);padding:.45rem .9rem .55rem;}
+  body.title-mode .title-sign .tagline{font-size:.92rem;padding:.22rem .8rem;margin-top:.5rem;}
+  body.title-mode #story .title-feast{font-size:.86rem;padding:.35rem .7rem;max-width:21rem;}
+  body.title-mode #preview{font-size:.95rem;padding:.5rem .8rem;}
+  body.title-mode button.choice{min-height:3.7rem;}
+}
+body.title-mode main{max-width:950px;}
+@media (max-width:820px){
+  body.title-mode .title-sign .carved{font-size:1.45rem;padding:.4rem .8rem .5rem;border-width:5px;}
+  body.title-mode .title-sign .tagline{font-size:.85rem;}
+  body.title-mode #story .title-feast{display:none;}
+  body.title-mode main{padding-bottom:336px;}
+  body.title-mode #side{inset:.6rem .6rem -324px .6rem;}
+}
+body.title-mode button.choice{flex-basis:10rem;font-size:1.08rem;padding-left:3.7rem;}
+@media (max-width:820px){
+  body.title-mode main{padding-bottom:258px;}
+  body.title-mode #side{inset:.6rem .6rem -246px .6rem;}
+  body.title-mode button.choice{min-height:3.4rem;font-size:.98rem;}
+}
+body.title-mode main{padding-bottom:132px;}
+body.title-mode #side{inset:.95rem .95rem -120px .95rem;}
+#story p{font-size:clamp(1rem,2vw,1.12rem);}
+#story h1{font-size:clamp(1.45rem,3.4vw,2rem);}
+.tutorial-note{padding:.5rem .7rem;}
+header .stat{font-size:.84em;}
+@media (max-width:820px){
+  header .brand{font-size:1.1rem;}
+  header .stat{white-space:normal;font-size:.8em;}
+  body.title-mode main{padding-bottom:258px;}
+  body.title-mode #side{inset:.6rem .6rem -246px .6rem;}
+}
+body.title-mode main{padding-bottom:204px;}
+@media (max-width:820px){
+  body.title-mode main{padding-bottom:258px;}
+  header{gap:.25rem .35rem;padding:.4rem .5rem;}
+  header .stat{font-size:.76em;padding:.08rem .38rem;}
+  #roomwrap{width:90%;margin:0 auto;}
+  body.title-mode #roomwrap{width:100%;}
+  #choices{grid-template-columns:1fr 1fr;gap:.55rem;}
+  button.choice{min-height:3.7rem;font-size:.99rem;padding:.6rem .55rem .7rem 3.3rem;}
+  button.choice::before{width:2rem;height:2rem;line-height:2rem;left:.5rem;font-size:1.1rem;}
+  #story{padding:.7rem .8rem;}
+  #preview{font-size:1rem;padding:.6rem .8rem;min-height:0;}
+  main{gap:.55rem;padding:.5rem;}
+}
+@media (max-width:820px){
+  #roomwrap{width:80%;}
+  body.title-mode #roomwrap{width:100%;}
+  #story h1{font-size:1.4rem;}
+}
+body.title-mode main{padding-bottom:302px;}
+@media (max-width:820px){ body.title-mode main{padding-bottom:312px;} }
 </style>
 </head>
 <body>
 <header>
   <span class="brand">The Goblin's Rest</span>
-  <span id="h-day">Day <b>1</b></span>
-  <span id="h-shards">Shards <b>70</b></span>
-  <span id="h-shelves">Shelves <b>food 2 · gear 1 · curios 0</b></span>
-  <span id="h-tribute">Tribute chest <b>0 of 120</b></span>
+  <span class="stat" id="h-day">Day <b>1</b></span>
+  <span class="stat" id="h-shards">Shards <b>70</b></span>
+  <span class="stat" id="h-shelves">Shelves <b>food 2 · gear 1 · curios 0</b></span>
+  <span class="stat" id="h-favours"></span>
+  <span class="stat" id="h-tribute">Tribute chest <b>0 of 120</b></span>
 </header>
 <main>
   <div id="roomwrap"><canvas id="room" width="960" height="600" aria-label="Picture of the tavern room"></canvas></div>
@@ -88,25 +329,35 @@ const TRIBUTE_TARGET = TUNING.tributeTarget;
 const SEASON_DAYS = TUNING.seasonDays;
 function freshState(){
   return {
+    version:2,
     day:1, shards:TUNING.startShards, startShards:TUNING.startShards, chest:0,
     shelves:Object.assign({}, TUNING.startShelves),
     rep:{heroes:0, villains:0},
     improvements:[], prizes:[], prizesSpotted:0, prizeGiven:null,
     memory:{}, promises:[], loyalty:{heroes:0, villains:0},
     patrons:[], phase:'title', dayLog:[], eventsDone:[], threads:{},
-    totals:{earned:0, spent:0, sales:0, gifts:0, hauls:0},
+    knownTastes:{}, special:null, tension:0, tensionChoice:null,
+    ledger:{takings:0,costs:0,wages:0,upkeep:0,tribute:0},
+    ledgerTotals:{takings:0,costs:0,wages:0,upkeep:0,tribute:0},
+    favours:{heroes:0,villains:0,court:0}, debts:[], construction:null,
+    politics:{protection:false,supplyDeal:false,exclusiveSide:null,exclusiveDay:0,monopoly:false},
+    specialSoldToday:0, policy:'ask', tutorial:true, seenNotes:{}, evidence:0, ownerDebts:[], confronted:[], helperStole:false,
+    helper:null, helperAsked:false, helperDebt:0, displayed:[], probe:null, spoiledDay:0, tallyDoneDay:0,
+    totals:{earned:0, spent:0, sales:0, gifts:0, hauls:0, specialsSold:0,
+      specialsSpoiled:0, brawls:0, favouritesFound:0, lootReturned:0,
+      lootDisplayed:0, lootFenced:0, lootMelted:0, helperPocketed:0},
     ending:null, feastDone:false,
   };
 }
 let S = freshState();
-const settings = { mode:'auto', interval:2000, speech:true, paused:false };
+const settings = { mode:'auto', interval:2000, speech:true, lighting:true, paused:false };
 try{
   const savedSettings = JSON.parse(localStorage.getItem('goblins-rest-settings')||'null');
   if(savedSettings) Object.assign(settings, savedSettings, {paused:false});
 }catch(e){}
 function saveSettings(){
   try{ localStorage.setItem('goblins-rest-settings',
-    JSON.stringify({mode:settings.mode, interval:settings.interval, speech:settings.speech})); }catch(e){}
+    JSON.stringify({mode:settings.mode, interval:settings.interval, speech:settings.speech, lighting:settings.lighting})); }catch(e){}
 }
 function saveGame(){
   try{ localStorage.setItem('goblins-rest-save', JSON.stringify(S)); }catch(e){}
@@ -131,7 +382,7 @@ const CAST = {
 const PRICE = TUNING.price;
 function price(cat){
   let p = PRICE[cat];
-  if(cat==='food' && has('stage')) p += 1;
+  if(cat==='food' && has('stage')) p += TUNING.stageFoodBonus;
   if(cat!=='food' && has('sign')) p += 2;
   return p;
 }
@@ -139,8 +390,95 @@ function has(id){ return S.improvements.includes(id); }
 function repWord(v){ return window.GR_RULES.repWord(v); }
 function mem(id){ if(!S.memory[id]) S.memory[id]={favours:0,grudges:0,tab:0,visits:0}; return S.memory[id]; }
 
+/* ---------- loop rework helpers ---------- */
+function specialById(id){ return TUNING.specials.find(x=>x.id===id); }
+function favouriteFor(id){ return TUNING.favourites[id]; }
+function isFavourite(id, kind, cat, specialId){
+  const f=favouriteFor(id); if(!f) return false;
+  if(f.kind==='special') return kind==='special' && f.special===specialId;
+  return f.kind===kind && f.cat===cat;
+}
+function favouritePreview(id, kind, cat, specialId){
+  if(!isFavourite(id,kind,cat,specialId)) return '';
+  if(S.knownTastes[id]) return ' This is a known favourite: expect a '+TUNING.favouriteKnownTip+' shard tip and extra goodwill.';
+  return ' This looks like exactly their sort of thing. If the hint is right, expect a '+TUNING.favouriteTip+' shard tip, a favour, and a new handbook entry.';
+}
+function applyFavourite(id, kind, cat, specialId){
+  if(!isFavourite(id,kind,cat,specialId)) return '';
+  const cast=CAST[id], f=favouriteFor(id);
+  const known=!!S.knownTastes[id];
+  const tip=known?TUNING.favouriteKnownTip:TUNING.favouriteTip;
+  S.shards+=tip; ledger('takings',tip); S.totals.earned+=tip; mem(id).favours++;
+  if(!known){ S.knownTastes[id]=true; S.totals.favouritesFound++; earnFavour(cast.side,1,cast.name+' favourite'); }
+  S.dayLog.push((known?'Served ':'Discovered ')+cast.name+'\'s favourite. Tip '+tip+' shards.');
+  return '<p><b>'+(known?'Favourite served.':'Favourite discovered.')+'</b> '+f.text+
+    ' '+cast.name+' tips '+tip+' shards and the room sees a keeper who listens.</p>';
+}
+function regularsHandbook(back){
+  story('Regulars handbook','<h1>Regulars handbook</h1>'+
+    '<p>Known tastes: <b>'+Object.keys(S.knownTastes).filter(k=>S.knownTastes[k]).length+' of '+Object.keys(CAST).length+'</b>. '+
+    'Choose a group. Hints are fair clues, not riddles.</p>',
+    ['midge','rivet','marquis','echo']);
+  const group=(label,ids,preview)=>({label,sub:ids.length+' regulars',preview,
+    action:()=>{
+      const rows=ids.map(id=>{
+        const f=favouriteFor(id), known=S.knownTastes[id];
+        return '<p><b>'+CAST[id].name+'</b>: '+(known?escapeHtml(f.text):'Not learned yet. Hint: '+escapeHtml(f.hint))+'</p>';
+      }).join('');
+      story('Regulars handbook','<h1>'+label+'</h1>'+rows,ids.slice(0,4));
+      setChoices([{label:'Back to handbook groups',preview:'Back to heroes, villains and court groups.',action:()=>regularsHandbook(back)}]);
+    }});
+  setChoices([
+    group('Heroes guild regulars',['rivet','midge','tozz','nix'],'Rivet, Midge, Tozz and Nix tastes and hints.'),
+    group('Villains circle regulars',['pip','gristle','marquis','echo'],'Pip, Gristle, the Marquis and Echo tastes and hints.'),
+    group('The King court',['king'],'The Goblin King taste and hint.'),
+    {label:'Back',preview:'Back to where you were.',action:back},
+  ]);
+}
+function helperName(){ return S.helper?CAST[S.helper.id].name:null; }
+function helperWarning(){
+  if(!S.helper) return '';
+  const names=todaysCustomers().map(c=>CAST[c.id].name).join(', ');
+  return '<p><b>'+helperName()+' warns you:</b> today brings '+names+'. '+
+    (S.helper.id==='midge'?'Midge will read the room tension exactly before you choose.':
+      'Pip will spot loot provenance before the evening appraisal.')+'</p>';
+}
+
+function ledger(kind,amount){
+  if(!S.ledger) S.ledger={takings:0,costs:0,wages:0,upkeep:0,tribute:0};
+  if(!S.ledgerTotals) S.ledgerTotals={takings:0,costs:0,wages:0,upkeep:0,tribute:0};
+  S.ledger[kind]+=amount; S.ledgerTotals[kind]+=amount;
+}
+function earnFavour(side,amount,why){
+  if(!S.favours) S.favours={heroes:0,villains:0,court:0};
+  S.favours[side]+=amount;
+  S.dayLog.push('Earned '+amount+' '+(side==='court'?'court':side)+' favour'+(amount===1?'':'s')+(why?' ('+why+')':'')+'.');
+}
+function favourCost(base){ return has('private-booth')?Math.max(1,base-1):base; }
+function baseStats(){
+  const capacity=3+(has('tables')?1:0)+(has('private-booth')?1:0)+(S.politics&&S.politics.exclusiveSide&&S.politics.exclusiveDay===S.day?1:0);
+  const comfort=S.improvements.length+(has('kitchen')?1:0)+(has('stage')?1:0);
+  const draw={
+    heroes:(has('stage')?2:0)+(has('hero-table')?3:0)+(has('noticeboard')?1:0)
+      +S.displayed.filter(d=>d.side==='heroes').length,
+    villains:(has('backroom')?2:0)+(has('villain-booth')?3:0)+(has('noticeboard')?1:0)
+      +S.displayed.filter(d=>d.side==='villains').length,
+  };
+  const upkeep=S.improvements.reduce((sum,id)=>sum+((TUNING.builds[id]||{}).upkeep||0),0);
+  return {capacity,comfort,draw,upkeep};
+}
+function specialPrice(sp,side){
+  let p=sp.price;
+  if(side==='heroes'&&has('hero-table')&&(sp.side==='heroes'||sp.side==='both'))p+=2;
+  if(side==='villains'&&has('villain-booth')&&(sp.side==='villains'||sp.side==='both'))p+=2;
+  return p;
+}
+function stockText(stock){ return Object.entries(stock).map(([k,v])=>v+' '+k).join(', '); }
+function canAffordStock(cost){ return Object.entries(cost).every(([k,v])=>S.shelves[k]>=v); }
+function payStock(cost){ Object.entries(cost).forEach(([k,v])=>S.shelves[k]-=v); }
+
 /* ---------- scan engine ---------- */
-let choices=[], hl=0, scanTimer=null, interacted=false;
+let choices=[], hl=0, scanTimer=null, interacted=false, pendingResult='';
 const $=id=>document.getElementById(id);
 function speak(text){
   if(!settings.speech || !interacted || !('speechSynthesis' in window)) return;
@@ -151,7 +489,19 @@ function speak(text){
   }catch(e){}
 }
 function setChoices(list){
-  choices=list; hl=0; renderChoices(); restartScan(); announce();
+  let finalList=list.slice();
+  if(finalList.length<6 && !finalList.some(c=>c.repeat)){
+    finalList.push({label:'Repeat information', sub:'Hear this screen again', repeat:true,
+      preview:'Repeat the story and the highlighted consequence. Nothing changes and the day waits.',
+      action:()=>{
+        const storyText=$('storybody').innerText;
+        $('sr-live').textContent=storyText;
+        speak(storyText);
+        setChoices(list);
+      }});
+  }
+  if(finalList.length>6) finalList=finalList.slice(0,6);
+  choices=finalList; hl=0; renderChoices(); restartScan(); announce();
 }
 function renderChoices(){
   const box=$('choices'); box.innerHTML='';
@@ -160,6 +510,14 @@ function renderChoices(){
     b.className='choice'+(i===hl?' hl':'');
     b.setAttribute('role','option');
     b.setAttribute('aria-selected', i===hl?'true':'false');
+    b.dataset.icon = /shard|Bank|price|offer|Fence|Blackmail|Melt|booking|monopoly/i.test(c.label)?'◆'
+      : /Build|table|booth|cellar|kitchen|stage|sign|noticeboard|trophy|room/i.test(c.label)?'⚒'
+      : /favour|Guild|Court|politic|protection|supply|secret|exclusive/i.test(c.label)?'♜'
+      : /Repeat/i.test(c.label)?'↻'
+      : /Back/i.test(c.label)?'←'
+      : /Serve|special|stew|breakfast|supper|tasting/i.test(c.label)?'♨'
+      : /Return|Display|Keep|Probe|loot|haul/i.test(c.label)?'✦'
+      : '●';
     b.innerHTML='';
     b.appendChild(document.createTextNode(c.label));
     if(c.sub){ const s=document.createElement('small'); s.textContent=c.sub; b.appendChild(s); }
@@ -167,6 +525,11 @@ function renderChoices(){
     b.addEventListener('mouseenter',()=>{ if(hl!==i){ hl=i; renderChoices(); announce(false);} });
     box.appendChild(b);
   });
+  const hlBtn=box.children[hl];
+  if(hlBtn && document.activeElement!==hlBtn){
+    const r=hlBtn.getBoundingClientRect();
+    if(r.bottom>window.innerHeight||r.top<0) hlBtn.scrollIntoView({block:'nearest'});
+  }
   const c=choices[hl];
   $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '';
   updateHeader(); updateHint();
@@ -215,14 +578,33 @@ function updateHint(){
     : 'Two-switch scanning. <b>Space</b> moves to the next choice, <b>Enter</b> chooses.';
   $('hint').innerHTML = mode+' Clicking or tapping a choice also works. There is no timer on any decision. The day waits for the keeper.';
 }
+function favourPips(n){
+  const full=Math.max(0,Math.min(6,n));
+  return '<span class="pips" aria-hidden="true">'+'●'.repeat(full)+'○'.repeat(6-full)+'</span>';
+}
 function updateHeader(){
-  $('h-day').innerHTML='Week <b>'+weekOf(Math.min(S.day,SEASON_DAYS))+' of 6</b> · Day <b>'+Math.min(S.day,SEASON_DAYS)+' of '+SEASON_DAYS+'</b> · Feast in <b>'+daysToFeast(S.day)+(daysToFeast(S.day)===1?' day':' days')+'</b>';
-  $('h-shards').innerHTML='Shards <b>'+S.shards+'</b>';
-  $('h-shelves').innerHTML='Shelves <b>food '+S.shelves.food+' · gear '+S.shelves.gear+' · curios '+S.shelves.curios+'</b>';
-  $('h-tribute').innerHTML="Tribute chest <b>"+S.chest+' of '+TRIBUTE_TARGET+'</b>'+(S.prizes.length?' · '+S.prizes.length+(S.prizes.length===1?' prize':' prizes')+' held':' · no prize yet');
+  $('h-day').innerHTML='<span class="ic">☀</span>Week <b>'+weekOf(Math.min(S.day,SEASON_DAYS))+' of 6</b> · Day <b>'+Math.min(S.day,SEASON_DAYS)+' of '+SEASON_DAYS+'</b> · Feast in <b>'+daysToFeast(S.day)+(daysToFeast(S.day)===1?' day':' days')+'</b>';
+  $('h-shards').innerHTML='<span class="ic">◆</span>Shards <b>'+S.shards+'</b>';
+  $('h-shelves').innerHTML='<span class="ic">▦</span>Shelves <b>food '+S.shelves.food+' · gear '+S.shelves.gear+' · curios '+S.shelves.curios+'</b>'+
+    (S.special&&S.special.left>0?' · ♨ <b>'+escapeHtml(specialById(S.special.id).name)+' x'+S.special.left+'</b>':'')+
+    (S.helper?' · Helper <b>'+CAST[S.helper.id].name+'</b>':'')+
+    (S.tension>0?' · Tension <b>'+'▲'.repeat(Math.min(3,S.tension))+'</b>':'')+
+    '';
+  $('h-favours').innerHTML='<span class="ic">⚔</span>Heroes '+favourPips(S.favours.heroes)+' <b>'+S.favours.heroes+'</b>'+
+    ' · <span class="ic">♜</span>Villains '+favourPips(S.favours.villains)+' <b>'+S.favours.villains+'</b>'+
+    ' · <span class="ic">♚</span>Court '+favourPips(S.favours.court)+' <b>'+S.favours.court+'</b>'+
+    ' · <span class="ic">⚒</span>Base <b>'+S.improvements.length+' built</b>';
+  $('h-tribute').innerHTML='<span class="ic">⚑</span>Tribute chest <b>'+S.chest+' of '+TRIBUTE_TARGET+'</b>'+(S.prizes.length?' · ✦ '+S.prizes.length+(S.prizes.length===1?' prize':' prizes')+' held':' · no prize yet');
 }
 function story(phase, html, patrons){
   S.phase=phase; $('phase').textContent=phase;
+  document.body.classList.toggle('title-mode', phase==='The Goblin\'s Rest');
+  html=pendingResult+tutorialNote(phase)+html; pendingResult='';
+  const whoMatch=html.match(/class="who">([^<]+)</);
+  if(whoMatch){
+    const whoEntry=Object.values(CAST).find(c=>c.name===whoMatch[1]);
+    if(whoEntry) html=html.replace('<h1>','<img class="portrait" alt="" src="'+whoEntry.img+'"><h1>',1);
+  }
   $('storybody').innerHTML=html;
   if(patrons) S.patrons=patrons;
   drawRoom(); updateHeader();
@@ -230,17 +612,17 @@ function story(phase, html, patrons){
 
 /* ---------- content ---------- */
 const LOTS = [
-  {id:'food', cat:'food', qty:7, cost:12, label:'Stew, ale and chickens',
-   sub:'Food and drink lot · 12 shards',
-   preview:'Adds 7 food to the shelves. Steady money. Rivet and Midge will come hungry, and hungry regulars pay without fuss.',
+  {id:'food', cat:'food', qty:6, cost:16, label:'Stew, ale and chickens',
+   sub:'Food and drink lot · 16 shards',
+   preview:'Adds 6 food to the shelves. Steady money. Rivet and Midge will come hungry, and hungry regulars pay without fuss.',
    line:'The supplier unloads crates of stew veg, ale and one indignant chicken per crate.'},
-  {id:'gear', cat:'gear', qty:5, cost:20, label:'Swords, rope and grapples',
-   sub:'Equipment lot · 20 shards',
-   preview:'Adds 5 gear to the shelves. Sneaky crews pay well for rope. Gristle will try to haggle, loudly, in front of everyone.',
+  {id:'gear', cat:'gear', qty:4, cost:26, label:'Swords, rope and grapples',
+   sub:'Equipment lot · 26 shards',
+   preview:'Adds 4 gear to the shelves. Sneaky crews pay well for rope. Gristle will try to haggle, loudly, in front of everyone.',
    line:'Blades wrapped in sacking, rope in neat coils. The supplier asks no questions and answers fewer.'},
-  {id:'curios', cat:'curios', qty:4, cost:16, label:'Maps, charms and a crown',
-   sub:'Curios lot · 16 shards',
-   preview:'Adds 4 curios to the shelves. The Marquis loves a shiny thing. Echo loves telling people what shiny things really are.',
+  {id:'curios', cat:'curios', qty:3, cost:20, label:'Maps, charms and a crown',
+   sub:'Curios lot · 20 shards',
+   preview:'Adds 3 curios to the shelves. The Marquis loves a shiny thing. Echo loves telling people what shiny things really are.',
    line:'A map with the interesting part torn off, three charms, and a crown that may once have been important.'},
 ];
 const CUSTOMERS = [
@@ -288,49 +670,49 @@ const CUSTOMERS = [
 const HAULS = [
   {side:'heroes', crew:['nix','tozz'], crewName:'Nix and Tozz',
    story:'Nix and Tozz come back muddy and pleased. Their crew cleared a flooded toll vault under the Obsidian road. Tozz carries the haul. Nix carries a bandage and a story she is saving for the bar.',
-   stock:{gear:2, curios:1}, fair:17, mean:10,
+   stock:{gear:2, curios:1}, fair:23, mean:14,
    prize:'a brass key, warm to the touch, with a name half scratched off the bow',
    prizeName:'the warm brass key',
    clue:'The key is heavier than brass should be, and the scratched name ends in a crown mark. Crews walk past things like this. Keepers should not.'},
   {side:'villains', crew:['gristle','pip'], crewName:'Gristle and Pip',
    story:'Gristle and Pip return through the back door, which is how you know the night went well. Somewhere in Obsidian City a counting house is having a confusing morning.',
-   stock:{gear:2, curios:2}, fair:21, mean:12,
+   stock:{gear:2, curios:2}, fair:27, mean:16,
    prize:'a silver cup that rings a clear note when the room goes quiet',
    prizeName:'the singing silver cup',
    clue:'The cup rings when nobody touches it, and Pip will not look at it. Villain loot is hot. This piece is hotter, and worth far more than the haul around it.'},
   {side:'heroes', crew:['rivet','midge'], crewName:'Rivet and Midge',
    story:'Rivet and Midge organised a rescue, a race and a small parade, in that order. The haul is honest, slightly dented, and includes a chicken of unknown origin.',
-   stock:{food:3, gear:1}, fair:14, mean:8,
+   stock:{food:3, gear:1}, fair:20, mean:12,
    prize:'a racing trophy cup with the King\'s own seal stamped under the base',
    prizeName:'the King\'s trophy cup',
    clue:'Under the base, half hidden by mud, is the King\'s seal. Rivet thinks it is a soup bowl with ambitions.'},
   {side:'villains', crew:['marquis','echo'], crewName:'the Marquis and Echo',
    story:'The Marquis and Echo return elegant and unhurried. Whatever they did, it had invitations. Echo is carrying a wrapped bundle and humming in harmony with it.',
-   stock:{curios:3, food:1}, fair:16, mean:9,
+   stock:{curios:3, food:1}, fair:22, mean:13,
    prize:'a glass apple, perfect, cold, with a seed of gold inside',
    prizeName:'the glass apple',
    clue:'The apple is cold in a warm room and the gold seed turns slowly inside it. Echo keeps glancing at it, which for Echo is shouting.'},
   {side:'heroes', crew:['nix','midge'], crewName:'Nix and Midge',
    story:'Nix and Midge come back from the old watchtower road with soot on their boots and a haul wrapped in a banner. Midge already knows three versions of the story and is choosing the best.',
-   stock:{gear:1, food:2, curios:1}, fair:16, mean:9,
+   stock:{gear:1, food:2, curios:1}, fair:22, mean:13,
    prize:'a tower bell no bigger than a thumb, which tolls when a lie is told nearby',
    prizeName:'the thumb-sized tower bell',
    clue:'The little bell tolls once when Nix says the night was easy. She goes quiet. The crew thinks it is a toy. The room knows better.'},
   {side:'villains', crew:['pip','gristle'], crewName:'Pip and Gristle',
    story:'Pip and Gristle slide in smelling of river water and other people\'s cellars. A barge on the Obsidian cut is lighter tonight, and its captain is writing a very stiff letter.',
-   stock:{gear:3, food:1}, fair:20, mean:11,
+   stock:{gear:3, food:1}, fair:26, mean:15,
    prize:'a captain\'s compass whose needle points at whatever its holder wants most',
    prizeName:'the wanting compass',
    clue:'The needle swings toward the till, then toward Gristle, then settles on the door. Pip calls it broken. Pip is wrong in an expensive way.'},
   {side:'heroes', crew:['tozz','rivet'], crewName:'Tozz and Rivet',
    story:'Tozz and Rivet return from clearing the flooded undercroft beneath the race track. Rivet is wet to the ears and triumphant. Tozz has already fixed two things on the way in.',
-   stock:{curios:2, food:2}, fair:17, mean:10,
+   stock:{curios:2, food:2}, fair:23, mean:14,
    prize:'a starting flag from the first Goblin Town race, stitched with gold thread',
    prizeName:'the first starting flag',
    clue:'Gold thread, old stitching, and Rivet goes reverent just holding it. The King collects racing history the way other kings collect taxes.'},
   {side:'villains', crew:['echo','marquis'], crewName:'Echo and the Marquis',
    story:'Echo and the Marquis return from a private auction nobody admits to holding. The Marquis is wearing a new ring. Echo is wearing an expression.',
-   stock:{curios:2, gear:1, food:1}, fair:16, mean:9,
+   stock:{curios:2, gear:1, food:1}, fair:22, mean:13,
    prize:'a mirror that shows the room as it was an hour ago',
    prizeName:'the hour-late mirror',
    clue:'In the mirror, the tavern is empty and the candles are unlit, exactly as it was an hour ago. The Marquis thinks it is a parlour trick. Echo is not smiling.'},
@@ -339,43 +721,90 @@ const IMPROVEMENTS = [
   {id:'tables', label:'More tables', cost:25,
    preview:'Costs 25 shards. A fourth customer every day from tomorrow. More tables, more trade, more elbows.',
    done:'Two new tables, scrubbed and level. The room already sounds busier.'},
-  {id:'stage', label:'A stage and a bard', cost:40,
-   preview:'Costs 40 shards. Heroes love a song, food sells for 1 shard more, and hero reputation rises. Villains will call it loud.',
+  {id:'stage', label:'A stage and a bard', cost:30,
+   preview:'Costs 30 shards. Heroes love a song, food sells for 2 shards more, and hero reputation rises. Villains will call it loud.',
    done:'A small stage by the window. The bard tunes up and every hero in the room sits straighter.'},
-  {id:'backroom', label:'A back room', cost:40,
-   preview:'Costs 40 shards. Villains plan behind a proper door, villain reputation rises, and their hauls come in richer.',
+  {id:'backroom', label:'A back room', cost:50,
+   preview:'Costs 50 shards. Villains plan behind a proper door, villain reputation rises, and their hauls come in richer.',
    done:'A door, a curtain, and no questions. Gristle inspects it and gives one slow nod.'},
   {id:'trophy', label:'A trophy shelf', cost:25,
    preview:'Costs 25 shards. Display your best piece where the whole street can envy it. Both sides respect a keeper with a trophy.',
    done:'The trophy shelf goes up over the bar, polished to a shine you can see your prices in.'},
-  {id:'kitchen', label:'A proper kitchen', cost:35,
-   preview:'Costs 35 shards. Food lots arrive with 2 extra portions, and Rivet becomes a fixture. The stew improves beyond argument.',
+  {id:'kitchen', label:'A proper kitchen', cost:25,
+   preview:'Costs 25 shards. Food lots arrive with 2 extra portions, and Rivet becomes a fixture. The stew improves beyond argument.',
    done:'A real stove, a real pot, and a smell that reaches the race track.'},
-  {id:'sign', label:'A sign in lights', cost:30,
-   preview:'Costs 30 shards. THE GOBLIN\'S REST in glowing letters. Strangers find you, and gear and curios sell for 2 shards more.',
+  {id:'sign', label:'A sign in lights', cost:35,
+   preview:'Costs 35 shards. THE GOBLIN\'S REST in glowing letters. Strangers find you, and gear and curios sell for 2 shards more.',
    done:'The sign lights up over the street. Goblin Town glows back.'},
+  {id:'hero-table', label:'The hero table', cost:30,
+   preview:'Window slot. Heroes claim the bright table, hero specials sell for 2 shards more, heroes warm and villains cool. Excludes the stage.',
+   done:'A bright table by the window with a small banner. Heroes sit straighter. Villains sit elsewhere, pointedly.'},
+  {id:'villain-booth', label:'The villain booth', cost:30,
+   preview:'Shadow slot. Villains claim the dark booth, villain specials sell for 2 shards more, simmering tips rise, villains warm and heroes cool. Excludes the back room.',
+   done:'A shadowed booth with a curtain that has heard everything and repeats nothing.'},
+  {id:'cellar', label:'A proper cellar', cost:35,
+   preview:'Yard slot. Supplier lots bring 1 extra, storage spoilage eases, and stock stops ruling the kitchen. Excludes the kitchen.',
+   done:'Barrels, shelves and a hatch that shuts with a satisfying thud. The Rest can finally store like a business.'},
+  {id:'private-booth', label:'A private booth', cost:40,
+   preview:'Floor slot. Politics meetings happen here: favour costs drop by 1, capacity rises, and ringing the brawl bell costs nothing.',
+   done:'A screened booth where brokers lower their voices and raise their offers.'},
+  {id:'noticeboard', label:'A quest noticeboard', cost:20,
+   preview:'Wall slot. Quests and notices draw both sides. Selling a special earns a favour from the side that loved it. Excludes the trophy shelf.',
+   done:'The noticeboard fills with quests, warnings and one very confident drawing of the King.'},
 ];
 
+/* ---------- tutorial ---------- */
+function tutorialNote(phase){
+  if(!S.seenNotes) S.seenNotes={};
+  const notes={
+    morning:['morning','Keeper note: scanning lights one choice at a time. Enter chooses. Space pauses auto scanning, or moves in two-switch mode. Buy stock for the shelves, or keep shards.'],
+    special:['special','Keeper note: today special uses stock, sells at a premium, and unsold servings spoil tonight. Menu planning is tycoon work.'],
+    daytime:['daytime','Keeper note: serving is pricing plus politics. Favourites earn tips and favours. A standing policy in Settings can make routine serving one press.'],
+    room:['room','Keeper note: heroes and villains together raise tension. Seat apart, ply a side, or simmer for tips and stated brawl risk.'],
+    brawl:['brawl','Keeper note: a brawl waits for your switch decision. No timing, no reflexes. Bang, bell or duck, each with stated odds.'],
+    evening:['evening','Keeper note: loot has a past. Probe provenance, then return, display, profit or keep. Patron pieces create dilemmas and debts.'],
+    night:['night','Keeper note: night is building and politicking. Read the ledger, build in slots, call in favours, then bank tribute.'],
+    politics:['politics','Keeper note: favours are currency. Spend them on protection, supply, tribute relief, secrets or exclusive custom.'],
+    bank:['bank','Keeper note: banked tribute never dips. Keep enough in hand for stock, loot, wages and upkeep.'],
+  };
+  let key=null;
+  if(phase.includes('Morning'))key='morning';
+  else if(phase.includes("Today's special"))key='special';
+  else if(phase.includes('Daytime'))key='daytime';
+  else if(phase.includes('The room'))key='room';
+  else if(phase.includes('Brawl'))key='brawl';
+  else if(phase.includes('Evening')||phase.includes('Loot'))key='evening';
+  else if(phase.includes('Politicking'))key='politics';
+  else if(phase.includes('Night'))key='night';
+  else if(phase.includes('tribute chest'))key='bank';
+  if(!key||S.seenNotes[key])return '';
+  if(!S.tutorial && !['brawl','politics'].includes(key))return '';
+  S.seenNotes[key]=true;
+  return '<p class="tutorial-note"><b>'+notes[key][1]+'</b></p>';
+}
 /* ---------- flow ---------- */
 function startTitle(){
   const save = loadSave();
-  const resumable = save && !save.feastDone && save.day>=1 && save.day<=SEASON_DAYS;
+  const oldSave = save && save.version!==2;
+  const resumable = save && save.version===2 && !save.feastDone && save.day>=1 && save.day<=SEASON_DAYS;
   story('The Goblin\'s Rest',
-    '<h1>The Goblin\'s Rest</h1>'+
-    '<p>The tavern where heroes and villains both drink. They organise themselves. '+
-    'You buy their loot, sell them gear, food and drink, and improve the place. '+
+    '<div class="title-sign"><div class="carved">The Goblin\'s Rest</div>'+
+    '<p class="tagline">The tavern where heroes and villains both drink</p></div>'+
+    '<p class="title-intro">They organise themselves. '+
+    'You run the till, build the place room by room, and politic with guild, circle and court. '+
     'Your prices decide whose tavern it becomes.</p>'+
-    '<p>Six weeks to the Goblin King\'s feast: <b>'+SEASON_DAYS+' open days</b>, two a week. '+
+    '<p class="title-feast">Six weeks to the Goblin King\'s feast: <b>'+SEASON_DAYS+' open days</b>, two a week. '+
     'He wants <b>'+TRIBUTE_TARGET+' shards</b> banked in the tribute chest, '+
     'and one legendary item for his table. You start with <b>'+TUNING.startShards+' shards</b>.</p>'+
-    (resumable ? '<p>A season is saved at the morning of day '+save.day+' (week '+weekOf(save.day)+
+    (oldSave ? '<p class="title-note">An older saved season was retired by the loop rework, so its numbers cannot mislead the new game. Start fresh below.</p>' : '')+
+    (resumable ? '<p class="title-note">A season is saved at the morning of day '+save.day+' (week '+weekOf(save.day)+
       '), with '+save.shards+' shards in hand and '+save.chest+' in the tribute chest.</p>' : ''),
     ['rivet','midge','gristle','marquis']);
   const list=[];
   if(resumable){
     list.push({label:'Resume the season', sub:'Morning of day '+save.day+', week '+weekOf(save.day),
       preview:'Pick up exactly where the saved morning begins: shards, shelves, reputation, improvements, tabs and grudges intact.',
-      action:()=>{ S = Object.assign(freshState(), save); morning(true); }});
+      action:()=>{ S = Object.assign(freshState(), save); S.version=2; morning(true); }});
   }
   list.push({label: resumable?'Start a new season':'Open the tavern',
     sub:'Day 1 of '+SEASON_DAYS+', six weeks to the feast',
@@ -385,6 +814,9 @@ function startTitle(){
   list.push({label:'How to play', sub:'The keeper\'s handbook',
     preview:'Three choices at a time. The lit choice explains itself before you press. No timers, ever.',
     action:howTo});
+  list.push({label:'Regulars handbook', sub:'Known tastes and hints',
+    preview:'See what you have learned about each regular, and the hints they have dropped.',
+    action:()=>regularsHandbook(startTitle)});
   list.push({label:'Settings', sub:'Scanning, speed and speech',
     preview:'One-switch auto scanning or two-switch manual, scan speed, and spoken choices. Settings are remembered.',
     action:()=>settingsScreen(startTitle)});
@@ -392,24 +824,26 @@ function startTitle(){
 }
 function howTo(){
   story('How to play',
-    '<h1>Keeping neutral ground</h1>'+
-    '<p><b>Morning.</b> Buy one lot from the supplier, or keep your shards. Shelves hold what you bought.</p>'+
-    '<p><b>Daytime.</b> Customers arrive with wants. Your price, their offer, or on the house. '+
-    'Regulars remember all three.</p>'+
-    '<p><b>Evening.</b> Crews come back from jobs they organised themselves. Appraise the haul. '+
-    'Watch for the one piece worth far more than the crew thinks.</p>'+
-    '<p><b>Night.</b> Improve the tavern, bank shards into the tribute chest, then count the day. '+
-    'Banked shards are the King\'s and stay banked. Heroes and villains both keep score of you.</p>'+
-    '<p><b>The season.</b> '+SEASON_DAYS+' open days across six weeks. Something happens every week: '+
-    'the King\'s collector, race day, a disputed table, Echo, the Marquis, then the feast itself. '+
-    'The season saves every morning.</p>',
-    ['tozz','echo']);
-  setChoices([{label:'Back', preview:'Back to the door of the tavern.', action:startTitle}]);
+    '<h1>Learn by keeping</h1>'+
+    '<p>The first day teaches by playing: scanning, buying, specials, serving, loot dilemmas, building, favours and banking. '+
+    'One idea per screen, real choices throughout. Skip it any time from the helper screen.</p>'+
+    '<p>Tycoon at heart: prices, stock, wages and upkeep feed the nightly ledger. '+
+    'Base building in slots. Politicking with guild, circle and court.</p>',
+    ['tozz','echo','midge']);
+  setChoices([
+    {label:'Play the tutorial day',sub:'Guided first season',
+     preview:'Start a fresh season with keeper notes on each new system. The choices are real and the season counts.',
+     action:()=>{ S=freshState(); S.tutorial=true; clearSave(); morning(); }},
+    {label:'Regulars handbook',sub:'Reference',
+     preview:'Known tastes and hints, grouped by guild, circle and court.',
+     action:()=>regularsHandbook(howTo)},
+    {label:'Back',preview:'Back to the title screen.',action:startTitle},
+  ]);
 }
 function settingsScreen(back){
   story('Settings',
     '<h1>Settings</h1><p>Scanning: <b>'+(settings.mode==='auto'?'one switch, auto':'two switches, manual')+'</b>. '+
-    'Speed: <b>'+(settings.interval/1000)+' seconds</b> per choice. Speech: <b>'+(settings.speech?'on':'off')+'</b>.</p>',
+    'Speed: <b>'+(settings.interval/1000)+' seconds</b> per choice. Speech: <b>'+(settings.speech?'on':'off')+'</b>. Lighting: <b>'+(settings.lighting?'on':'off')+'</b>.</p>',
     S.patrons);
   setChoices([
     {label:'Scanning: '+(settings.mode==='auto'?'one switch auto':'two switches manual'),
@@ -424,6 +858,13 @@ function settingsScreen(back){
     {label:'Speech: '+(settings.speech?'on':'off'), sub:'Tap to switch',
      preview:'Spoken choices and previews, read aloud as each choice lights up.',
      action:()=>{ settings.speech=!settings.speech; saveSettings(); settingsScreen(back); }},
+    {label:'Lighting: '+(settings.lighting?'on':'off'), sub:'Tap to switch',
+     preview:'Warm lantern light, soft shadows and glow in the room picture. Off gives the plain picture. Words and choices stay the same either way.',
+     action:()=>{ settings.lighting=!settings.lighting; saveSettings(); if(window.GRLighting) GRLighting.refresh(); settingsScreen(back); }},
+    {label:'Standing price policy: '+S.policy, sub:'Routine serving default',
+     preview:'Cycle ask every time, fair dealing, firm prices, generous house. A policy turns each customer into one serve choice, so presses go on politics and building.',
+     action:()=>{ const order=['ask','fair','firm','generous'];
+       S.policy=order[(order.indexOf(S.policy)+1)%order.length]; settingsScreen(back); }},
     {label:'Back', preview:'Back to where you were.', action:back},
   ]);
 }
@@ -445,30 +886,87 @@ function settlePromises(){
   return '<p>'+lines.join(' ')+'</p>';
 }
 function morning(resumed){
+  if(!S.helper && !S.helperAsked && S.day===1){ hireHelper(resumed); return; }
+  morningSupplier(resumed);
+}
+function hireHelper(resumed){
   S.startShards=S.shards; S.dayLog=[];
+  story('Day '+S.day+' · Morning',
+    '<h1>A goblin helper?</h1><p>Before the supplier arrives, two goblins are already arguing over who gets to work the Rest this season. '+
+    'A helper costs <b>4 shards wage each night</b>. They warn who is coming, fetch useful things, and occasionally pocket a few shards. '+
+    'The risk is stated now, not hidden later.</p>',
+    ['midge','pip']);
+  const mk=id=>{
+    const h=TUNING.helpers[id];
+    return {label:'Hire '+h.name, sub:h.wage+' shards a night',
+      preview:h.name+' '+h.benefit+'. Wage is '+h.wage+' shards each night. Risk: about '+
+        Math.round(h.pocketChance*100)+' in 100 nights, '+h.name+' '+h.pocket+'.',
+      action:()=>{ S.helper={id:id,wage:h.wage}; S.helperAsked=true;
+        S.dayLog.push('Hired '+h.name+' as helper for '+h.wage+' shards a night.');
+        result('Day '+S.day+' · Morning','<h1>'+h.name+' joins the Rest</h1><p>'+h.name+
+          ' ties on an apron with three pockets too many and gets straight to work.</p>',
+          [id,'rivet'],()=>morningSupplier(resumed)); }};
+  };
+  const hireChoices=[mk('midge'),mk('pip'),
+    {label:'Hire nobody', sub:'Keep every shard',
+     preview:'No wage, no warnings, no fetching, no pocketing. The keeper does every job alone.',
+     action:()=>{ S.helperAsked=true; S.dayLog.push('Hired no helper.');
+       result('Day '+S.day+' · Morning','<h1>Solo keeper</h1><p>Midge and Pip shrug in stereo and take their argument to the street.</p>',
+       ['midge','pip'],()=>morningSupplier(resumed)); }}];
+  if(S.tutorial) hireChoices.push({label:'Skip tutorial notes',sub:'No keeper notes',
+    preview:'Turn off guided notes for this season. New system explainers for brawls and politics still appear once.',
+    action:()=>{ S.tutorial=false; hireHelper(resumed); }});
+  setChoices(hireChoices);
+}
+function morningSupplier(resumed){
+  S.startShards=S.shards; S.dayLog=[];
+  S.ledger={takings:0,costs:0,wages:0,upkeep:0,tribute:0}; S.specialSoldToday=0;
+  let buildLine='';
+  if(S.construction && S.construction.readyDay<=S.day){
+    const imp=IMPROVEMENTS.find(x=>x.id===S.construction.id);
+    S.improvements.push(imp.id); S.construction=null;
+    if(imp.id==='stage'||imp.id==='hero-table'){ S.rep.heroes+=2; S.rep.villains-=1; }
+    if(imp.id==='backroom'||imp.id==='villain-booth'){ S.rep.villains+=2; S.rep.heroes-=1; }
+    if(imp.id==='trophy'||imp.id==='noticeboard'){ S.rep.heroes+=1; S.rep.villains+=1; }
+    buildLine='<p><b>Building finished:</b> '+imp.label.toLowerCase()+'. '+imp.done+'</p>';
+    S.dayLog.push('Building finished: '+imp.label.toLowerCase()+'.');
+  }
   saveGame();
   const promiseLines = settlePromises();
+  let helperLines='';
+  if(S.helper && S.helperDebt>0){
+    const back=S.helperDebt+2; S.shards+=back; ledger('takings',back); S.totals.earned+=back;
+    helperLines='<p>'+helperName()+' returns the pocketed '+S.helperDebt+' shards, plus 2 shards earned from a rumour it bought. '+
+      'The apron pockets look only slightly less guilty.</p>';
+    S.dayLog.push(helperName()+' returned pocketed shards with 2 extra.');
+    S.helperDebt=0;
+  }
+  helperLines += helperWarning();
+  if(S.displayed.length) helperLines += '<p>Displayed trophies draw the right eyes: '+S.displayed.map(d=>d.name).join(', ')+'.</p>';
   const regulars = S.day%2 ? ['rivet','midge'] : ['gristle','pip'];
   story('Day '+S.day+' · Morning',
     '<h1>The supplier\'s cart</h1>'+
     '<p>Week '+weekOf(S.day)+' of six. The feast is in '+daysToFeast(S.day)+(daysToFeast(S.day)===1?' day':' days')+
-    '. '+(resumed?'The saved morning, exactly as you left it. ':'')+'</p>'+promiseLines+
+    '. '+(resumed?'The saved morning, exactly as you left it. ':'')+'</p>'+buildLine+promiseLines+helperLines+
     '<p>Dawn on Goblin Town. The supplier backs her cart to your door and lays out three lots. '+
     'You have <b>'+S.shards+' shards</b>. Shelves hold food '+S.shelves.food+', gear '+S.shelves.gear+
     ', curios '+S.shelves.curios+'.</p><p>Buy one lot, or keep your shards and trust the shelves.</p>',
     regulars);
   const list = LOTS.map(lot=>{
-    const qty = lot.qty + (lot.cat==='food' && has('kitchen') ? 2 : 0);
-    const afford = S.shards>=lot.cost;
-    return {label:lot.label, sub:lot.sub+(qty!==lot.qty?' · kitchen adds 2 more':''),
-      preview:(afford?'':'You cannot afford this lot. ')+lot.preview+' You would have '+(S.shards-lot.cost)+' shards left.',
+    const qty = lot.qty + (lot.cat==='food' && has('kitchen') ? 2 : 0)
+      + (S.helper && S.helper.id==='midge' && lot.cat==='food' ? 1 : 0)
+      + (S.helper && S.helper.id==='pip' && lot.cat==='gear' ? 1 : 0) + (has('cellar') ? 1 : 0);
+    const lotCost = Math.max(1,lot.cost-(S.politics.supplyDeal?10:0));
+    const afford = S.shards>=lotCost;
+    return {label:lot.label, sub:lot.sub+(qty!==lot.qty?' · brings '+qty+' with bonuses':''),
+      preview:(afford?'':'You cannot afford this lot. ')+lot.preview+(S.politics.supplyDeal?' Villain supply deal: 10 shards off this lot.':'')+' You would have '+(S.shards-lotCost)+' shards left.',
       action:()=>{
         if(!afford){ morningRefused(lot); return; }
-        S.shards-=lot.cost; S.shelves[lot.cat]+=qty;
-        S.dayLog.push('Bought '+lot.label.toLowerCase()+' for '+lot.cost+' shards.');
+        S.shards-=lotCost; ledger('costs',lotCost); if(S.politics.supplyDeal)S.politics.supplyDeal=false; S.shelves[lot.cat]+=qty;
+        S.dayLog.push('Bought '+lot.label.toLowerCase()+' for '+lotCost+' shards.');
         result('Day '+S.day+' · Morning','<h1>Stocked</h1><p>'+lot.line+'</p>'+
           '<p>Shelves now: food '+S.shelves.food+', gear '+S.shelves.gear+', curios '+S.shelves.curios+
-          '. Shards: <b>'+S.shards+'</b>.</p>', regulars, ()=>daytime(0));
+          '. Shards: <b>'+S.shards+'</b>.</p>', regulars, composeSpecial);
       }};
   });
   list.push({label:'Buy nothing', sub:'Keep your '+S.shards+' shards',
@@ -476,7 +974,7 @@ function morning(resumed){
     action:()=>{ S.dayLog.push('Bought nothing from the supplier.');
       result('Day '+S.day+' · Morning','<h1>Shards kept</h1><p>The supplier shrugs, feeds a chicken, and rolls on. '+
         'The shelves will have to do: food '+S.shelves.food+', gear '+S.shelves.gear+', curios '+S.shelves.curios+'.</p>',
-        regulars, ()=>daytime(0)); }});
+        regulars, composeSpecial); }});
   setChoices(list);
 }
 function morningRefused(lot){
@@ -485,64 +983,236 @@ function morningRefused(lot){
     S.patrons, morning);
 }
 function result(phase, html, patrons, next){
-  story(phase, html, patrons);
-  setChoices([{label:'Carry on', preview:'On with the day.', action:next}]);
+  pendingResult=html;
+  if(patrons) S.patrons=patrons;
+  next();
+}
+
+function composeSpecial(){
+  S.special=null;
+  story('Day '+S.day+' · Today\'s special',
+    '<h1>Compose today\'s special</h1><p>Use stock before it piles up. A special sells at a premium, warms the right side faster, '+
+    'and unsold servings spoil tonight. Shelves: food '+S.shelves.food+', gear '+S.shelves.gear+', curios '+S.shelves.curios+'.</p>'+
+    '<p>Today brings '+todaysCustomers().map(c=>CAST[c.id].name).join(', ')+'.</p>',
+    S.helper?[S.helper.id,'midge']:['midge','tozz']);
+  const list=TUNING.specials.filter(sp=>canAffordStock(sp.cost)).map(sp=>{
+    const ok=canAffordStock(sp.cost);
+    return {label:sp.name, sub:'Uses '+stockText(sp.cost)+' · '+sp.servings+(sp.servings===1?' serving':' servings')+' at '+sp.price+' shards',
+      preview:(ok?'':'Not enough stock. ')+sp.blurb+' Uses '+stockText(sp.cost)+', makes '+sp.servings+
+        (sp.servings===1?' serving':' servings')+' at '+sp.price+' shards each. '+
+        (sp.side==='both'?'Both sides respect it.':(sp.side==='heroes'?'Heroes':'Villains')+' love it most.')+
+        ' Unsold servings spoil tonight.',
+      action:()=>{
+        if(!ok){ result('Day '+S.day+' · Today\'s special','<h1>Not enough stock</h1><p>'+sp.name+
+          ' needs '+stockText(sp.cost)+'. The shelves cannot cover it today.</p>',S.patrons,composeSpecial); return; }
+        payStock(sp.cost); S.special={id:sp.id,left:sp.servings};
+        S.dayLog.push('Composed '+sp.name+' ('+sp.servings+' servings).');
+        result('Day '+S.day+' · Today\'s special','<h1>'+sp.name+' is on</h1><p>'+sp.blurb+'</p>'+
+          '<p>Servings ready: <b>'+sp.servings+'</b> at '+sp.price+' shards. Shelves now: food '+S.shelves.food+
+          ', gear '+S.shelves.gear+', curios '+S.shelves.curios+'.</p>',
+          S.helper?[S.helper.id,'rivet']:['rivet','midge'],()=>daytime(0));
+      }};
+  });
+  list.push({label:'No special today', sub:'Keep stock on shelves',
+    preview:'Sell plain goods only. No premium, no spoilage, and regulars who love a special will have to wait.',
+    action:()=>{ S.dayLog.push('No special today.');
+      result('Day '+S.day+' · Today\'s special','<h1>Plain menu</h1><p>The board stays blank. The regulars pretend not to notice.</p>',
+      ['midge','tozz'],()=>daytime(0)); }});
+  setChoices(list);
 }
 function todaysCustomers(){
-  const n = has('tables') ? TUNING.tablesCustomers : TUNING.customersPerDay;
+  const n = baseStats().capacity;
   const start = ((S.day-1)*3) % CUSTOMERS.length;
   const rotated=[];
   for(let i=0;i<CUSTOMERS.length;i++) rotated.push(CUSTOMERS[(start+i)%CUSTOMERS.length]);
   /* Prices decide who can afford to be a regular: customers carrying
      three or more grudges stay away while anyone else will come, and
      friends of the house drift to the front of the day. */
-  const willing = rotated.filter(c=>mem(c.id).grudges<3);
-  const pool = willing.length>=n ? willing : rotated;
+  const rotated2 = rotated.filter(c=>!S.helper || c.id!==S.helper.id);
+  const willing = rotated2.filter(c=>mem(c.id).grudges<3);
+  const pool = willing.length ? willing : rotated2;
   const friends = pool.filter(c=>mem(c.id).favours>=2);
-  const rest = pool.filter(c=>mem(c.id).favours<2);
+  let rest = pool.filter(c=>mem(c.id).favours<2);
+  {
+    const heroDraw=baseStats().draw.heroes+(S.politics.exclusiveSide==='heroes'&&S.politics.exclusiveDay===S.day?3:0);
+    const villainDraw=baseStats().draw.villains+(S.politics.exclusiveSide==='villains'&&S.politics.exclusiveDay===S.day?3:0);
+    rest=rest.slice().sort((a,b)=>{
+      const score=c=>(CAST[c.id].side==='heroes'?heroDraw:villainDraw);
+      return score(b)-score(a);
+    });
+  }
   return friends.concat(rest).slice(0,n);
+}
+
+function confrontation(entry){
+  const owner=CAST[entry.owner];
+  S.confronted.push(entry.name);
+  story('Day '+S.day+' · Confrontation',
+    '<h1>'+owner.name+' sees it</h1><p>'+owner.name+' walks in, stops, and looks at <b>'+entry.name+
+    '</b> displayed over your bar. The room goes quiet in the expensive way.</p>'+
+    '<p>Confess, bluff, blame the helper, or pay compensation. Odds are stated before you choose.</p>',
+    [entry.owner,'midge','gristle']);
+  const remove=()=>{ S.displayed=S.displayed.filter(d=>d!==entry); };
+  const list=[
+    {label:'Confess and return it', sub:'Pay 8 shards compensation',
+     preview:'Admit it, return '+entry.name+', pay 8 shards. '+owner.name+' grudges less and '+
+       (owner.side==='heroes'?'heroes':'villains')+' respect the honesty.',
+     action:()=>{ const cost=Math.min(S.shards,8); S.shards-=cost; ledger('costs',cost);
+       remove(); S.rep[owner.side]+=1; mem(entry.owner).grudges=Math.max(0,mem(entry.owner).grudges-1);
+       S.dayLog.push('Confessed over displayed '+entry.name+'. Compensation '+cost+' shards.');
+       result('Day '+S.day+' · Confrontation','<h1>Confessed</h1><p>'+owner.name+' takes '+entry.name+
+         ' and the '+cost+' shards. "Keeper," they say, in a tone that could go either way.</p>',
+         [entry.owner,'midge'],()=>daytime(0)); }},
+    {label:'Bluff: it is a copy', sub:'About 50 in 100 it works',
+     preview:'Claim '+entry.name+' is a copy. About '+Math.round(TUNING.loot.bluffChance*100)+
+       ' in 100, '+owner.name+' believes you and it stays displayed. Otherwise pay 16 shards, lose it, and '+
+       (owner.side==='heroes'?'heroes':'villains')+' cool hard.',
+     action:()=>{
+       if(Math.random()<TUNING.loot.bluffChance){
+         S.dayLog.push('Bluffed '+owner.name+' over displayed '+entry.name+'.');
+         result('Day '+S.day+' · Confrontation','<h1>Bluff holds</h1><p>'+owner.name+
+           ' studies it, sniffs, and decides copies are beneath notice. The display stays. So does the risk.</p>',
+           [entry.owner,'midge'],()=>daytime(0));
+       }else{
+         const cost=Math.min(S.shards,16); S.shards-=cost; ledger('costs',cost);
+         remove(); S.rep[owner.side]-=2; mem(entry.owner).grudges+=2; S.evidence++;
+         S.dayLog.push('Bluff failed over '+entry.name+'. Paid '+cost+' shards.');
+         result('Day '+S.day+' · Confrontation','<h1>Bluff called</h1><p>'+owner.name+
+           ' turns it over and finds the mark. Compensation '+cost+' shards, item gone, evidence up.</p>',
+           [entry.owner,'gristle'],()=>daytime(0));
+       } }},
+    {label:'Pay full compensation: 12 shards', sub:'Return it, earn a favour',
+     preview:'Pay 12 shards, return '+entry.name+', earn 1 '+(owner.side==='heroes'?'hero':'villain')+
+       ' favour. Expensive, clean, political.',
+     action:()=>{ const cost=Math.min(S.shards,12); S.shards-=cost; ledger('costs',cost);
+       remove(); earnFavour(owner.side,1,'confrontation compensation'); S.ownerDebts.push(entry.owner);
+       S.dayLog.push('Paid full compensation for '+entry.name+': '+cost+' shards.');
+       result('Day '+S.day+' · Confrontation','<h1>Compensation paid</h1><p>'+owner.name+
+         ' takes the item and the shards, and owes the house a cleaner debt than before.</p>',
+         [entry.owner,'midge'],()=>daytime(0)); }},
+  ];
+  if(S.helper){
+    list.push({label:'Blame '+helperName(), sub:'Helper takes the heat',
+      preview:'Blame your helper. Item returned, no cash cost, '+owner.name+' cools a little, and '+
+        helperName()+' will pocket 6 shards to cover the insult.',
+      action:()=>{ remove(); S.rep[owner.side]-=1; S.helperDebt+=6; mem(S.helper.id).grudges++;
+        S.dayLog.push('Blamed '+helperName()+' for displayed '+entry.name+'.');
+        result('Day '+S.day+' · Confrontation','<h1>Helper blamed</h1><p>'+helperName()+
+          ' smiles with all her teeth. '+owner.name+' leaves with '+entry.name+'. The apron pockets get heavier later.</p>',
+          [entry.owner,S.helper.id],()=>daytime(0)); }});
+  }
+  setChoices(list);
 }
 function daytime(i){
   const list=todaysCustomers();
-  if(i>=list.length){ weeklyEvent(); return; }
+  if(i===0){
+    const entry=S.displayed.find(d=>d.owner&&list.some(c=>c.id===d.owner)&&!S.confronted.includes(d.name));
+    if(entry){ confrontation(entry); return; }
+  }
+  if(i>=list.length){ roomTension(); return; }
   const c=list[i], cast=CAST[c.id], m=mem(c.id); m.visits++;
   const sideWord = cast.side==='heroes' ? 'Heroes' : 'Villains';
   let memoryLine='';
   if(m.tab>0) memoryLine='<p>'+cast.name+' still owes you a tab of '+m.tab+' shards. The room knows. '+cast.name+' knows the room knows.</p>';
   else if(m.favours>=2) memoryLine='<p>'+cast.name+' is a friend of the house now. It shows in how the room settles.</p>';
   else if(m.grudges>=2) memoryLine='<p>'+cast.name+' has not forgotten your prices. The greeting is polite and arctic.</p>';
+  const tasteLine = S.knownTastes[c.id]
+    ? '<p>Handbook: '+escapeHtml(favouriteFor(c.id).text)+'</p>'
+    : '<p>Hint: '+escapeHtml(favouriteFor(c.id).hint)+'</p>';
   story('Day '+S.day+' · Daytime',
     '<h1><span class="who">'+cast.name+'</span> wants '+c.want+'</h1>'+
-    '<p>'+c.say+'</p>'+memoryLine+
+    '<p>'+c.say+'</p>'+memoryLine+tasteLine+
     '<p>Shelf: '+c.cat+' '+S.shelves[c.cat]+' in stock. Your price is <b>'+price(c.cat)+' shards</b>.</p>',
     [c.id, c.id==='midge'?'rivet':'midge']);
   if(S.shelves[c.cat]<=0){ emptyShelf(c,i); return; }
   const full=price(c.cat), offer=Math.max(2,Math.round(full*0.6));
   const tabBonus = m.tab>0 ? Math.min(m.tab,4) : 0;
-  setChoices([
+  const walkChance=Math.max(0,Math.min(0.60,0.12+m.grudges*0.12-m.favours*0.02)) *
+    (isFavourite(c.id,'full',c.cat)?0.5:1);
+  if(S.policy && S.policy!=='ask'){
+    const sp=(S.special&&S.special.left>0)?specialById(S.special.id):null;
+    const useSpecial=sp&&(sp.side==='both'||sp.side===cast.side);
+    let amount,repDelta,line,kind;
+    if(useSpecial){ amount=specialPrice(sp,cast.side); repDelta=0; kind='special';
+      line=cast.name+' takes the '+sp.name.toLowerCase()+' under your standing policy.'; }
+    else if(S.policy==='firm'){ amount=full+tabBonus; repDelta=-1; kind='full'; line=c.mean; }
+    else if(S.policy==='generous'){ amount=0; repDelta=1; kind='house'; line=c.happy; }
+    else { amount=offer; repDelta=0; kind='offer'; line=c.fair; }
+    setChoices([
+      {label:'Serve '+cast.name+': '+amount+' shards', sub:'Standing policy: '+S.policy,
+       preview:'One press serving. '+(useSpecial?'Serve today special. ':'Serve '+c.cat+'. ')+
+         'Take '+amount+' shards.'+favouritePreview(c.id,kind,c.cat,useSpecial?sp.id:null),
+       action:()=>sell(c,i,amount,repDelta,line,kind==='full'?tabBonus:0,kind)},
+      {label:'Ask this time', sub:'Full price choices',
+       preview:'Ignore the standing policy for '+cast.name+' and see every price choice.',
+       action:()=>{ const old=S.policy; S.policy='ask'; daytime(i); S.policy=old; }},
+    ]);
+    return;
+  }
+  const choicesList=[
     {label:'Your price: '+(full+tabBonus)+' shards', sub:tabBonus?'Includes '+tabBonus+' off the tab':'Full margin',
-     preview:'Take '+(full+tabBonus)+' shards. '+sideWord+' cool on you a little. '+cast.name+' remembers a firm price.',
-     action:()=>sell(c,i,full+tabBonus,-1,c.mean,tabBonus)},
+     preview:'Take '+(full+tabBonus)+' shards if they stay. '+sideWord+' cool on you a little. '+
+       'Walk-away risk: about '+Math.round(walkChance*100)+' in 100, no sale and a grudge.'+
+       favouritePreview(c.id,'full',c.cat),
+     action:()=>{
+       if(Math.random()<walkChance){
+         m.grudges++; S.rep[cast.side]-=1;
+         S.dayLog.push(cast.name+' walked away from the full price.');
+         result('Day '+S.day+' · Daytime','<h1>Walked away</h1><p>'+cast.name+
+           ' looks at the price, looks at the door, and chooses the door. No sale. The shelf keeps its '+c.cat+'.</p>',
+           [c.id],()=>daytime(i+1));
+         return;
+       }
+       sell(c,i,full+tabBonus,-1,c.mean,tabBonus,'full');
+     }},
     {label:'Their offer: '+offer+' shards', sub:'Less margin, more goodwill',
-     preview:'Take '+offer+' shards. '+sideWord+' warm to you. '+cast.name+' remembers a fair keeper.',
-     action:()=>sell(c,i,offer,1,c.fair,0)},
+     preview:'Take '+offer+' shards. '+sideWord+' warm to you. '+cast.name+' remembers a fair keeper.'+
+       favouritePreview(c.id,'offer',c.cat),
+     action:()=>sell(c,i,offer,0,c.fair,0,'offer')},
     {label:'On the house', sub:'No shards, real goodwill',
-     preview:'Take nothing. '+sideWord+' warm to you a lot, and '+cast.name+' owes the house a favour.',
-     action:()=>sell(c,i,0,2,c.happy,0)},
-  ]);
+     preview:'Take nothing. '+sideWord+' warm to you a lot, and '+cast.name+' owes the house a favour.'+
+       favouritePreview(c.id,'house',c.cat),
+     action:()=>sell(c,i,0,1,c.happy,0,'house')},
+  ];
+  if(S.special && S.special.left>0){
+    const sp=specialById(S.special.id);
+    const rightSide = sp.side==='both' || sp.side===cast.side;
+    choicesList.unshift({label:'Serve '+sp.name+': '+specialPrice(sp,cast.side)+' shards',
+      sub:S.special.left+(S.special.left===1?' serving':' servings')+' left · today\'s special',
+      preview:'Serve one '+sp.name+' for '+specialPrice(sp,cast.side)+' shards instead of plain '+c.cat+'. '+
+        (rightSide?'The right crowd for this special.':sideWord+' are not the special\'s natural crowd, but a hot plate still helps.')+
+        ' Unsold servings spoil tonight.'+favouritePreview(c.id,'special',c.cat,sp.id),
+      action:()=>sell(c,i,specialPrice(sp,cast.side),0,
+        cast.name+' takes the '+sp.name.toLowerCase()+' and the table goes quiet in the good way.',0,'special')});
+  }
+  setChoices(choicesList);
 }
-function sell(c,i,amount,repDelta,line,tabPaid){
+function sell(c,i,amount,repDelta,line,tabPaid,kind){
   const cast=CAST[c.id], m=mem(c.id);
-  S.shelves[c.cat]--; S.shards+=amount; S.rep[cast.side]+=repDelta;
+  let specialId=null;
+  if(kind==='special' && S.special && S.special.left>0){
+    specialId=S.special.id; S.special.left--; S.totals.specialsSold++; S.specialSoldToday++;
+  }else{
+    S.shelves[c.cat]--;
+  }
+  S.shards+=amount; ledger('takings',amount); S.rep[cast.side]+=repDelta;
   S.totals.earned+=amount; S.totals.sales++; if(amount===0) S.totals.gifts++;
   if(tabPaid) m.tab-=tabPaid;
   if(amount===0){ m.favours++; if(c.id==='rivet') m.tab+=price('food'); }
   else if(repDelta>0) m.favours++;
   else m.grudges++;
-  S.dayLog.push('Sold '+c.cat+' to '+cast.name+' for '+amount+' shards.');
+  let debtLine='';
+  const debtIdx=S.ownerDebts.indexOf(c.id);
+  if(debtIdx>=0){ S.ownerDebts.splice(debtIdx,1); S.shards+=6; ledger('takings',6); S.totals.earned+=6;
+    debtLine='<p>'+cast.name+' repays the old loot debt: 6 shards and a nod that means the ledger is clear.</p>';
+    S.dayLog.push(cast.name+' repaid a loot debt: 6 shards.'); }
+  const favLine=applyFavourite(c.id,kind,c.cat,specialId)+debtLine;
+  if(kind==='special' && has('noticeboard')) earnFavour(cast.side,1,'noticeboard quest');
+  S.dayLog.push((kind==='special'?'Served special to ':'Sold '+c.cat+' to ')+cast.name+' for '+amount+' shards.');
   result('Day '+S.day+' · Daytime','<h1>'+(amount?amount+' shards in the till':'On the house')+'</h1>'+
-    '<p>'+line+'</p><p>Shards: <b>'+S.shards+'</b>. '+c.cat+' left on the shelf: '+S.shelves[c.cat]+'.</p>',
-    [c.id], ()=>daytime(i+1));
+    '<p>'+line+'</p>'+favLine+'<p>Shards: <b>'+S.shards+'</b>. '+
+    (kind==='special' ? 'Special servings left: '+S.special.left+'.' : c.cat+' left on the shelf: '+S.shelves[c.cat]+'.')+'</p>',
+    S.helper?[c.id,S.helper.id]:[c.id], ()=>daytime(i+1));
 }
 function emptyShelf(c,i){
   const cast=CAST[c.id];
@@ -559,7 +1229,7 @@ function emptyShelf(c,i){
     list.push({label:'Offer '+subCat+' instead', sub:'Their offer price: '+Math.max(2,Math.round(price(subCat)*0.6))+' shards',
       preview:'Sell '+subCat+' at a friendly price. Not what '+cast.name+' came for, and better than nothing for both of you.',
       action:()=>{ const amt=Math.max(2,Math.round(price(subCat)*0.6));
-        S.shelves[subCat]--; S.shards+=amt; mem(c.id).favours++;
+        S.shelves[subCat]--; S.shards+=amt; ledger('takings',amt); mem(c.id).favours++;
         S.dayLog.push('Substituted '+subCat+' for '+cast.name+', '+amt+' shards.');
         result('Day '+S.day+' · Daytime','<h1>A substitute</h1><p>'+cast.name+' takes the '+subCat+' with a raised eyebrow '+
         'and pays '+amt+' shards. Resourceful, the eyebrow says.</p>',[c.id],()=>daytime(i+1)); }});
@@ -570,7 +1240,134 @@ function emptyShelf(c,i){
       S.dayLog.push('Promised '+cast.name+' '+c.cat+' tomorrow.');
       result('Day '+S.day+' · Daytime','<h1>A promise</h1><p>"Tomorrow," you say. '+cast.name+
       ' nods once, the way goblins seal contracts. Tomorrow it is.</p>',[c.id],()=>daytime(i+1)); }});
+  if(S.special && S.special.left>0){
+    const sp=specialById(S.special.id);
+    list.unshift({label:'Serve '+sp.name+': '+specialPrice(sp,cast.side)+' shards', sub:'Today\'s special instead',
+      preview:'The '+c.cat+' shelf is bare, but the special is ready. Serve it for '+specialPrice(sp,cast.side)+' shards.'+
+        favouritePreview(c.id,'special',c.cat,sp.id),
+      action:()=>sell(c,i,specialPrice(sp,cast.side),0,
+        cast.name+' accepts the special with the air of a regular whose keeper plans ahead.',0,'special')});
+  }
   setChoices(list);
+}
+
+
+/* ---------- room tension and brawls ---------- */
+function tensionLevel(){
+  const customers=todaysCustomers();
+  const heroes=customers.filter(c=>CAST[c.id].side==='heroes').length;
+  const villains=customers.filter(c=>CAST[c.id].side==='villains').length;
+  let level=0;
+  if(heroes && villains) level=1;
+  if(Math.abs(S.rep.heroes-S.rep.villains)>=4) level++;
+  if(customers.some(c=>mem(c.id).grudges>=2)) level++;
+  if(S.displayed.length>=2) level++;
+  return Math.min(3,level);
+}
+function chanceWords(chance){
+  const pct=Math.round(chance*100);
+  if(pct<=10) return 'a small risk, about '+pct+' in 100';
+  if(pct<=35) return 'a real risk, about '+pct+' in 100';
+  if(pct<=60) return 'a coin-flip risk, about '+pct+' in 100';
+  return 'a likely risk, about '+pct+' in 100';
+}
+function roomTension(){
+  const level=tensionLevel(); S.tension=level; drawRoom();
+  const customers=todaysCustomers();
+  const names=customers.map(c=>CAST[c.id].name).join(', ');
+  const simmerChance=Math.min(0.75,TUNING.tension.simmerBaseChance+level*TUNING.tension.simmerPerLevel);
+  const exact = S.helper && S.helper.id==='midge';
+  story('Day '+S.day+' · The room',
+    '<h1>Heroes, villains, one room</h1><p>'+names+' are all in the Rest together. '+
+    'Tension is <b>'+['calm','warm','sharp','dangerous'][level]+'</b> (level '+level+' of 3). '+
+    (exact?'Midge reads it exactly: letting it simmer means '+chanceWords(simmerChance)+' of a brawl.':
+      'Letting it simmer means '+chanceWords(simmerChance)+' of a brawl.')+'</p>'+
+    '<p>Seat them apart for safety, ply one side for goodwill, or let it simmer for the biggest tips.</p>',
+    customers.map(c=>c.id).concat(S.helper?[S.helper.id]:[]).slice(0,5));
+  function after(choice,tip,chance){
+    S.tensionChoice=choice;
+    if(tip){ S.shards+=tip; ledger('takings',tip); S.totals.earned+=tip; }
+    if(chance>0 && Math.random()<chance){ brawl(choice,tip); return; }
+    S.tension=0; drawRoom();
+    const lines={
+      apart:'Separate tables, separate stories. Nobody tips for peace, but nobody breaks a chair either.',
+      heroes:'The heroes get the good corner and a round with their names on it. The villains watch, and remember being watched.',
+      villains:'The villains get the shadowed corner and drinks that arrive without questions. The heroes sharpen their opinions.',
+      simmer:'It simmers, sparks, and settles into the best kind of noise. Both sides tip for a room with a pulse.'
+    };
+    S.dayLog.push('Room tension: '+choice+(tip?', tips '+tip+' shards':'')+'.');
+    result('Day '+S.day+' · The room','<h1>The room holds</h1><p>'+lines[choice]+'</p>'+
+      (tip?'<p>Tips: <b>'+tip+' shards</b>. Shards in hand: <b>'+S.shards+'</b>.</p>':''),
+      customers.map(c=>c.id).slice(0,4),weeklyEvent);
+  }
+  setChoices([
+    {label:'Seat them apart', sub:'Safe, no tips',
+     preview:'Heroes one side, villains the other. No brawl risk, no tips, no reputation change. A calm room earns calm money.',
+     action:()=>after('apart',0,0)},
+    {label:'Ply the heroes', sub:'Tips '+TUNING.tension.plyTip+' shards',
+     preview:'Favour the heroes openly. Tips '+TUNING.tension.plyTip+' shards, heroes warm to you, villains cool a little. Brawl risk: '+
+       chanceWords(TUNING.tension.plyBrawlChance)+'.',
+     action:()=>{ S.rep.heroes+=1; S.rep.villains-=1; earnFavour('heroes',1,'plied the heroes'); after('heroes',TUNING.tension.plyTip,TUNING.tension.plyBrawlChance); }},
+    {label:'Ply the villains', sub:'Tips '+TUNING.tension.plyTip+' shards',
+     preview:'Favour the villains openly. Tips '+TUNING.tension.plyTip+' shards, villains warm to you, heroes cool a little. Brawl risk: '+
+       chanceWords(TUNING.tension.plyBrawlChance)+'.',
+     action:()=>{ S.rep.villains+=1; S.rep.heroes-=1; earnFavour('villains',1,'plied the villains'); after('villains',TUNING.tension.plyTip,TUNING.tension.plyBrawlChance); }},
+    {label:'Let it simmer', sub:'Tips '+TUNING.tension.simmerTip+' shards, brawl risk',
+     preview:'Let heroes and villains needle each other. Tips '+TUNING.tension.simmerTip+
+       ' shards if it holds. Brawl risk: '+chanceWords(simmerChance)+'. If a brawl starts, you choose how to answer it. No timing needed.',
+     action:()=>after('simmer',TUNING.tension.simmerTip+(has('villain-booth')?3:0),simmerChance)},
+  ]);
+}
+function brawl(choice,tip){
+  S.totals.brawls++; S.tension=3; drawRoom();
+  story('Day '+S.day+' · Brawl',
+    '<h1>Chairs up</h1><p>A hero laugh lands wrong. A villain boot finds a hero chair leg. '+
+    'The room is one breath from furniture weather. You already banked '+tip+' shards in tips. Now the keeper answers.</p>'+
+    '<p>Choose with the switch. The brawl waits for your decision, because this is still your tavern.</p>',
+    ['nix','gristle','midge','pip']);
+  function finish(title,html){
+    S.tension=0; drawRoom();
+    result('Day '+S.day+' · Brawl','<h1>'+title+'</h1><p>'+html+'</p><p>Shards: <b>'+S.shards+'</b>.</p>',
+      ['nix','gristle','midge'],weeklyEvent);
+  }
+  setChoices([
+    {label:'Bang the bar', sub:'Authority, loudly',
+     preview:'Bang the bar and use the keeper voice. About '+Math.round(TUNING.tension.bangGoodChance*100)+
+       ' in 100, both sides respect it and warm to you. Otherwise broken furniture costs '+TUNING.tension.bangDamage+' shards.',
+     action:()=>{
+       if(Math.random()<TUNING.tension.bangGoodChance){
+         S.rep.heroes+=1; S.rep.villains+=1; S.dayLog.push('Brawl stopped by banging the bar.');
+         finish('The keeper voice','The bang rolls round the room. Heroes sit. Villains sit slower, which is their way of applauding. Both sides respect the house.');
+       }else{
+         const cost=Math.min(S.shards,TUNING.tension.bangDamage); S.shards-=cost; ledger('costs',cost);
+         S.dayLog.push('Brawl broke furniture. Repairs '+cost+' shards.');
+         finish('Furniture weather','The bar bang starts the argument properly. One table, two stools and a jug later, repairs cost '+cost+' shards.');
+       } }},
+    {label:'Ring the bell', sub:'Last orders, early',
+     preview:'Ring for last orders and buy calm with a round. Costs '+TUNING.tension.bellCost+
+       ' shards for certain. Both sides cool down and warm to the house a little.',
+     action:()=>{
+       const cost=Math.min(S.shards,has('private-booth')?0:TUNING.tension.bellCost); S.shards-=cost; ledger('costs',cost);
+       S.rep.heroes+=1; S.rep.villains+=1; S.dayLog.push('Brawl calmed by ringing the bell. Round cost '+cost+' shards.');
+       finish('Last orders save the room','The bell cuts through the noise. A round on the house costs '+cost+
+         ' shards, and heroes and villains drink to not fighting in a good tavern.');
+     }},
+    {label:'Duck behind the bar', sub:'Let them settle it',
+     preview:'Duck and let the room decide. About '+Math.round(TUNING.tension.duckGoodChance*100)+
+       ' in 100, they laugh it off and both sides buy rounds worth '+TUNING.tension.duckRounds+
+       ' shards. Otherwise damage costs '+TUNING.tension.duckDamage+' shards and grudges grow.',
+     action:()=>{
+       if(Math.random()<TUNING.tension.duckGoodChance){
+         S.shards+=TUNING.tension.duckRounds; ledger('takings',TUNING.tension.duckRounds); S.totals.earned+=TUNING.tension.duckRounds;
+         S.rep.heroes+=1; S.rep.villains+=1; S.dayLog.push('Brawl turned into rounds worth '+TUNING.tension.duckRounds+' shards.');
+         finish('Rounds all round','From behind the bar you hear a chair scrape, a pause, then laughter. Both sides buy rounds to prove they were never rattled. Plus '+TUNING.tension.duckRounds+' shards.');
+       }else{
+         const cost=Math.min(S.shards,S.politics.protection?0:TUNING.tension.duckDamage); S.shards-=cost; ledger('costs',cost); if(S.politics.protection)S.politics.protection=false;
+         S.rep.heroes-=1; S.rep.villains-=1; mem('nix').grudges++; mem('gristle').grudges++;
+         S.dayLog.push('Brawl damage cost '+cost+' shards.');
+         finish('The room decides badly','The room decides with furniture. Damage costs '+cost+' shards, and both crews leave with a grudge and a story where you hid.');
+       } }},
+  ]);
 }
 
 /* ---------- weekly beats ---------- */
@@ -596,7 +1393,7 @@ function eventCollector(){
   if(early){
     list.push({label:'Accept her goodwill', sub:'The King hears good things',
       preview:'Banking early pays: she leaves a '+TUNING.events.collectorEarly+' shard goodwill gift from the King\'s purse and a kind word in the ledger.',
-      action:()=>{ S.shards+=TUNING.events.collectorEarly; S.totals.earned+=TUNING.events.collectorEarly;
+      action:()=>{ S.shards+=TUNING.events.collectorEarly; ledger('takings',TUNING.events.collectorEarly); S.totals.earned+=TUNING.events.collectorEarly;
         S.dayLog.push('The collector left a '+TUNING.events.collectorEarly+' shard goodwill gift.');
         result('Week 1 · The collector','<h1>A kind word in the ledger</h1><p>She counts out '+
           TUNING.events.collectorEarly+' shards from the King\'s purse. "For a keeper who banks early." '+
@@ -622,6 +1419,25 @@ function eventCollector(){
       result('Week 1 · The collector','<h1>A working tavern</h1><p>She inspects the shelves, the tables, '+
         'and Gristle, in that order. "Carry on, keeper," she says, which from a collector is applause.</p>',
         ['king','gristle'],evening); }});
+  if(S.evidence>0){
+    list.push({label:'Settle the evidence: 8 shards', sub:'Collector has heard things',
+      preview:'Evidence against you: '+S.evidence+'. Pay 8 shards to clear 1 evidence before it becomes tribute trouble.',
+      action:()=>{ const cost=Math.min(S.shards,8); S.shards-=cost; ledger('costs',cost);
+        S.evidence=Math.max(0,S.evidence-1);
+        S.dayLog.push('Settled evidence with the collector for '+cost+' shards.');
+        result('Week 1 · The collector','<h1>Evidence settled</h1><p>The collector tears one page out of a notebook. '+
+          'Evidence left: '+S.evidence+'.</p>',['king','midge'],evening); }});
+  }
+  list.push({label: S.displayed.length||has('trophy')?'Flatter the court with a trophy':'Promise the court a favour',
+    sub:'Court politics',
+    preview: S.displayed.length||has('trophy')
+      ? 'Show the collector a displayed trophy. Earn 2 court favours and keep tribute pressure off the Rest.'
+      : 'Promise the court a future favour. Earn 1 court favour now, owe a court debt at the feast.',
+    action:()=>{ if(S.displayed.length||has('trophy')){ earnFavour('court',2,'trophy flattery'); S.rep.heroes+=1; S.rep.villains+=1; }
+      else { earnFavour('court',1,'court promise'); S.debts.push('court promise'); }
+      S.dayLog.push('Played court politics with the collector.');
+      result('Week 1 · The collector','<h1>Court politics</h1><p>The collector writes a note that is not a number. '+
+        'Court favours: <b>'+S.favours.court+'</b>.</p>',['king','midge'],evening); }});
   setChoices(list);
 }
 function eventRaceDay(){
@@ -639,7 +1455,7 @@ function eventRaceDay(){
        ? 'Race day appetites: sell 3 food at full price in one rush, '+ (3*price('food')) +' shards, and the racers toast the Rest.'
        : 'You need 3 food on the shelf for the rush. You have '+S.shelves.food+'. The crowd will drift to other doors.',
      action:()=>{ if(S.shelves.food>=3){ const amt=3*price('food');
-         S.shelves.food-=3; S.shards+=amt; S.totals.earned+=amt; S.totals.sales+=3; S.rep.heroes+=2;
+         S.shelves.food-=3; S.shards+=amt; ledger('takings',amt); S.totals.earned+=amt; S.totals.sales+=3; S.rep.heroes+=2;
          S.dayLog.push('Fed the racing crowd for '+amt+' shards.');
          result('Week 2 · Race day','<h1>Full tables, empty bowls</h1><p>Three portions gone in a rush of '+
            'racing stories. '+amt+' shards in the till and the Rest is the racers\' tavern tonight. '+
@@ -653,7 +1469,7 @@ function eventRaceDay(){
     list.push({label:'Settle Rivet\'s tab, kindly', sub:'He pays half, you forgive half',
       preview:'Rivet pays '+Math.ceil(tab/2)+' of his '+tab+' shard tab in front of everyone, and you forgive the rest. '+
         'His pride survives. So does his custom.',
-      action:()=>{ const pay=Math.ceil(tab/2); S.shards+=pay; S.totals.earned+=pay;
+      action:()=>{ const pay=Math.ceil(tab/2); S.shards+=pay; ledger('takings',pay); S.totals.earned+=pay;
         mem('rivet').tab=0; mem('rivet').favours+=2; S.rep.heroes+=1; S.threads.rivetTabSettled=true;
         S.dayLog.push('Settled Rivet\'s tab kindly for '+pay+' shards.');
         result('Week 2 · Race day','<h1>The tab, settled</h1><p>Rivet counts out '+pay+' shards like a champion '+
@@ -661,7 +1477,7 @@ function eventRaceDay(){
           'he declares. Shards: <b>'+S.shards+'</b>.</p>',['rivet','midge'],evening); }});
     list.push({label:'Call in the whole tab', sub:'Every shard, right now',
       preview:'Rivet pays all '+tab+' shards today. The till is happy. Rivet is not, and the room takes notes.',
-      action:()=>{ S.shards+=tab; S.totals.earned+=tab; mem('rivet').tab=0; mem('rivet').grudges+=2;
+      action:()=>{ S.shards+=tab; ledger('takings',tab); S.totals.earned+=tab; mem('rivet').tab=0; mem('rivet').grudges+=2;
         S.rep.heroes-=1; S.threads.rivetTabCalled=true;
         S.dayLog.push('Called in Rivet\'s whole tab: '+tab+' shards.');
         result('Week 2 · Race day','<h1>Paid in full, felt in full</h1><p>'+tab+' shards change hands. '+
@@ -711,6 +1527,17 @@ function eventTable(){
            'learns to fly. Repairs cost 8 shards and both crews leave blaming the furniture. '+
            'Shards: <b>'+S.shards+'</b>.</p>',['nix','gristle'],evening);
        } }},
+    {label: has('villain-booth')?'Guild demand: close the villain booth':'Guild demand: bar villain planning',
+     sub:'Heroes guild politics',
+     preview: has('villain-booth')
+       ? 'The guild wants the villain booth closed. Close it for 2 hero favours and hero goodwill, or this choice is the closing. Villains will cool hard.'
+       : 'The guild wants villain planning barred. Agree for 2 hero favours, villains cool hard, and neutrality gets expensive.',
+     action:()=>{ if(has('villain-booth')) S.improvements=S.improvements.filter(x=>x!=='villain-booth');
+       earnFavour('heroes',2,'guild demand'); S.rep.heroes+=2; S.rep.villains-=3; mem('gristle').grudges+=2;
+       S.dayLog.push('Met the guild demand against villain planning.');
+       result('Week 3 · The disputed table','<h1>Guild demand met</h1><p>The guild gets its way and the room knows the price. '+
+         'Hero favours: <b>'+S.favours.heroes+'</b>. Villains are '+repWord(S.rep.villains)+'.</p>',
+         ['nix','gristle'],evening); }},
   ]);
 }
 function eventEcho(){
@@ -726,7 +1553,7 @@ function eventEcho(){
     {label:'Pay Echo '+cost+' shards', sub:'Learn what the bundle is',
      preview:'Echo unwraps the bundle: a legendary candidate, identified and certain. It joins your prizes for the King.',
      action:()=>{ if(S.shards<cost) return shortShards(cost,()=>{ S.eventsDone=S.eventsDone.filter(x=>x!=='echo'); weeklyEvent(); });
-       S.shards-=cost; S.totals.spent+=cost; mem('echo').favours++;
+       S.shards-=cost; ledger('costs',cost); S.totals.spent+=cost; mem('echo').favours++;
        S.prizes.push('the moonlit signet'); S.prizesSpotted++; S.threads.echoIdentified=true;
        S.dayLog.push('Echo identified the moonlit signet for '+cost+' shards.');
        result('Week 4 · Echo\'s offer','<h1>The moonlit signet</h1><p>Inside the wrapping: a signet ring that '+
@@ -734,7 +1561,7 @@ function eventEcho(){
          '"Or for yours. Choose at the feast." Prizes held: <b>'+S.prizes.length+'</b>.</p>',['echo'],evening); }},
     {label:'Sell the bundle unopened', sub:'A collector pays 18 shards',
      preview:'Take 18 shards now and never know. The Marquis approves of the theatre. Echo approves of nothing.',
-     action:()=>{ S.shards+=18; S.totals.earned+=18; mem('marquis').favours++; mem('echo').grudges++;
+     action:()=>{ S.shards+=18; ledger('takings',18); S.totals.earned+=18; mem('marquis').favours++; mem('echo').grudges++;
        S.dayLog.push('Sold Echo\'s mystery bundle unopened for 18 shards.');
        result('Week 4 · Echo\'s offer','<h1>Unopened, unknowable</h1><p>The collector pays 18 shards and leaves '+
          'smiling. Echo watches the door for a long time. Shards: <b>'+S.shards+'</b>.</p>',['echo','marquis'],evening); }},
@@ -743,6 +1570,17 @@ function eventEcho(){
      action:()=>{ S.dayLog.push('Kept Echo\'s bundle wrapped.');
        result('Week 4 · Echo\'s offer','<h1>Still wrapped</h1><p>"Later, then," Echo says, in the tone of '+
          'someone filing a prophecy. The bundle stays where it is.</p>',['echo'],evening); }},
+    {label:'Trade a villain favour for a secret', sub:'Echo sells secrets',
+     preview:'Spend 1 villain favour if you hold it. Echo reveals one regular favourite and earns the circle a debt of gossip.',
+     action:()=>{ if(S.favours.villains<1){
+         result('Week 4 · Echo\'s offer','<h1>No favour to trade</h1><p>Echo waits. Secrets need villain favours, earned by returning loot, displaying villain trophies and plying villains.</p>',['echo'],evening);
+         return; }
+       S.favours.villains-=1;
+       const unknown=Object.keys(CAST).find(id=>id!=='king'&&!S.knownTastes[id]);
+       if(unknown)S.knownTastes[unknown]=true;
+       S.dayLog.push('Traded a villain favour for an Echo secret.');
+       result('Week 4 · Echo\'s offer','<h1>A secret, sold</h1><p>'+(unknown?escapeHtml(favouriteFor(unknown).text):
+         'You already know every taste. Echo sells you the confirmation instead.')+'</p>',['echo'],evening); }},
   ]);
 }
 function eventMarquis(){
@@ -756,7 +1594,7 @@ function eventMarquis(){
   setChoices([
     {label:'Take the booking: '+fee+' shards', sub:'One magnificent night',
      preview:'Bank the fee in hand, fill the room, and let the Marquis perform wealth at both sides at once. Both sides warm to a full house.',
-     action:()=>{ S.shards+=fee; S.totals.earned+=fee; S.rep.heroes+=1; S.rep.villains+=1;
+     action:()=>{ S.shards+=fee; ledger('takings',fee); S.totals.earned+=fee; S.rep.heroes+=1; S.rep.villains+=1;
        mem('marquis').favours+=2; S.threads.marquisBooked=true;
        S.dayLog.push('The Marquis booked the whole tavern for '+fee+' shards.');
        result('Week 5 · The Marquis books the Rest','<h1>Magnificence, delivered</h1><p>One night, every table '+
@@ -764,7 +1602,7 @@ function eventMarquis(){
          'compliments. Shards in hand: <b>'+S.shards+'</b>.</p>',['marquis','rivet','gristle'],evening); }},
     {label:'Charge him double', sub:(fee*2)+' shards, take it or leave it',
      preview:'The Marquis respects audacity and resents it, in that order. He pays, and tells the room the price twice.',
-     action:()=>{ S.shards+=fee*2; S.totals.earned+=fee*2; S.rep.villains-=1; mem('marquis').grudges+=2;
+     action:()=>{ S.shards+=fee*2; ledger('takings',fee*2); S.totals.earned+=fee*2; S.rep.villains-=1; mem('marquis').grudges+=2;
        S.threads.marquisDoubled=true;
        S.dayLog.push('Charged the Marquis double: '+(fee*2)+' shards.');
        result('Week 5 · The Marquis books the Rest','<h1>Audacity, invoiced</h1><p>He pays '+(fee*2)+' shards with '+
@@ -777,99 +1615,391 @@ function eventMarquis(){
        S.dayLog.push('Refused the Marquis\'s booking. The regulars heard.');
        result('Week 5 · The Marquis books the Rest','<h1>Not for hire</h1><p>"The Rest is for its regulars," you say. '+
          'By morning every regular knows. Midge tells it best.</p>',['marquis','midge','rivet'],evening); }},
+    ...(S.evidence>0?[{label:'Marquis uses your evidence', sub:'Pay 10 shards or lose face',
+     preview:'Evidence against you: '+S.evidence+'. The Marquis offers silence for 10 shards, clearing 1 evidence. Refusing is not on this card: pay, or choose another answer and he keeps the leverage.',
+     action:()=>{ const cost=Math.min(S.shards,10); S.shards-=cost; ledger('costs',cost);
+       S.evidence=Math.max(0,S.evidence-1);
+       S.dayLog.push('Paid the Marquis 10 shards to bury evidence.');
+       result('Week 5 · The Marquis books the Rest','<h1>Silence, purchased</h1><p>The Marquis pockets '+cost+
+         ' shards and forgets one true thing. Evidence left: '+S.evidence+'.</p>',['marquis','echo'],evening); }}]:[]),
+    {label:'Take the monopoly deal: '+TUNING.politics.monopolyFee+' shards', sub:'Villain circle politics',
+     preview:'The Marquis buys exclusive villain custom. Take '+TUNING.politics.monopolyFee+
+       ' shards and 2 villain favours. Heroes cool hard, neutrality ends, and you owe the Marquis a debt.',
+     action:()=>{ S.shards+=TUNING.politics.monopolyFee; ledger('takings',TUNING.politics.monopolyFee);
+       S.totals.earned+=TUNING.politics.monopolyFee; earnFavour('villains',2,'monopoly deal');
+       S.rep.villains+=2; S.rep.heroes-=3; S.politics.monopoly=true; S.politics.exclusiveSide='villains'; S.politics.exclusiveDay=S.day+1;
+       S.debts.push('Marquis monopoly');
+       S.dayLog.push('Took the Marquis monopoly deal: '+TUNING.politics.monopolyFee+' shards.');
+       result('Week 5 · The Marquis books the Rest','<h1>Monopoly, signed in wine</h1><p>The Marquis pays '+
+         TUNING.politics.monopolyFee+' shards and the villain circle starts treating the Rest as theirs. '+
+         'Heroes hear by morning.</p><p>Shards: <b>'+S.shards+'</b>.</p>',['marquis','gristle'],evening); }},
   ]);
 }
 
 function evening(){
   const haul=HAULS[(S.day-1)%HAULS.length];
-  const stockText=Object.entries(haul.stock).map(([k,v])=>v+' '+k).join(', ');
+  const prov=TUNING.provenance[(S.day-1)%TUNING.provenance.length];
+  if(!S.probe || S.probe.day!==S.day) S.probe={day:S.day,mark:false,where:false};
+  if(S.helper && S.helper.id==='pip') S.probe.mark=true;
+  S.helperStole=!!(S.helper&&S.day%3===0);
+  const stockText2=stockText(haul.stock);
   const bonus = (haul.side==='villains' && has('backroom')) ? ' The back room has done its work: the haul is richer than it would have been.' : '';
+  const discount = (S.helper && S.helper.id==='pip') ? 2 : 0;
+  const wary = S.loyalty[haul.side]<=-2 ? 6 : 0;
+  const fairCost=Math.max(1,haul.fair-discount+wary), meanCost=Math.max(1,haul.mean-discount+wary);
   story('Day '+S.day+' · Evening',
     '<h1>The loot hour</h1><p>'+haul.story+'</p>'+
-    '<p>The haul: <b>'+stockText+'</b>, and among it, '+haul.prize+'.</p>'+
-    '<p>'+haul.clue+bonus+'</p><p>You have <b>'+S.shards+' shards</b>.</p>',
-    haul.crew);
+    '<p>The haul: <b>'+stockText2+'</b>, and among it, '+haul.prize+'.</p>'+
+    '<p>'+haul.clue+bonus+'</p>'+
+    '<p>Patron piece: <b>'+prov.item+'</b>, among '+haul.prizeName+'. '+
+    (haul.crew.includes(prov.owner)?'The seller found it and wants it gone before questions start.':
+      'The seller may be the thief, a fence, or lucky. The owner will have opinions.')+' '+
+    (S.helper&&S.day%3===0?'Your helper '+helperName()+' goes very quiet. She may have lifted it in the first place. ':'')+'</p>'+
+    '<p>Marked piece: <b>'+haul.prizeName+'</b>. '+
+    (S.probe.mark?'Mark read: '+prov.mark+'. It points to <b>'+CAST[prov.owner].name+'</b>.':
+      'Its mark is unread. Probe it before deciding its fate.')+' '+
+    (S.probe.where?'It came from '+prov.where+'.':'Where it came from is still a crew secret.')+'</p>'+
+    '<p>You have <b>'+S.shards+' shards</b>'+(discount?'. Pip has knocked 2 shards off the crew price':'')+
+    (wary?'. This crew is wary of your counter and charges 6 shards more':'')+'.</p>',
+    haul.crew.concat(S.helper?[S.helper.id]:[]).slice(0,5));
   const sideWord = haul.side==='heroes'?'Heroes':'Villains';
-  function takeStock(extra){
+  function takeStock(){
     Object.entries(haul.stock).forEach(([k,v])=>S.shelves[k]+=v);
     if(haul.side==='villains' && has('backroom')) S.shelves.curios+=1;
-    if(extra) S.shelves.curios+=1;
   }
-  setChoices([
-    {label:'Pay fair: '+haul.fair+' shards', sub:'Haul to the shelves, prize included',
-     preview:'Pay '+haul.fair+' shards. Stock goes on the shelves, the prize sells as a curio, and '+sideWord.toLowerCase()+' trust your counter.',
-     action:()=>{ if(S.shards<haul.fair) return shortShards(haul.fair,evening);
-       S.shards-=haul.fair; takeStock(true); S.rep[haul.side]+=1; S.loyalty[haul.side]++;
-       S.totals.hauls++; S.totals.spent+=haul.fair; S.dayLog.push('Paid fair ('+haul.fair+') for '+haul.crewName+'\'s haul.');
-       result('Day '+S.day+' · Evening','<h1>Fair and square</h1><p>'+haul.crewName+' count the shards, '+
-       'find them honest, and stay for a drink. The haul goes on the shelves, prize and all.</p>'+
-       '<p>Shards: <b>'+S.shards+'</b>.</p>',haul.crew,night); }},
-    {label:'Pay mean: '+haul.mean+' shards', sub:'Cheap haul, cold crew',
-     preview:'Pay '+haul.mean+' shards and keep the difference. '+sideWord+' cool on you, and this crew may sell elsewhere next time.',
-     action:()=>{ if(S.shards<haul.mean) return shortShards(haul.mean,evening);
-       S.shards-=haul.mean; takeStock(true); S.rep[haul.side]-=2; S.loyalty[haul.side]--;
-       S.totals.hauls++; S.totals.spent+=haul.mean; S.dayLog.push('Paid mean ('+haul.mean+') for '+haul.crewName+'\'s haul.');
-       result('Day '+S.day+' · Evening','<h1>Mean money</h1><p>The shards change hands. The temperature changes with them. '+
-       haul.crewName+' leave without a drink, and the door shuts with intent.</p>'+
-       '<p>Shards: <b>'+S.shards+'</b>.</p>',haul.crew,night); }},
-    {label:'Spot the prize', sub:'Pay fair, keep '+haul.prizeName+' back',
-     preview:'Pay '+haul.fair+' shards for the haul, and quietly keep '+haul.prizeName+' off the shelves. '+
-       (S.prizes.length?'You already hold '+S.prizes.length+(S.prizes.length===1?' prize':' prizes')+
-         ' for the King. At the feast you choose which one he gets.'
-               :'That is a legendary candidate for the King\'s table, and the crew has no idea.'),
-     action:()=>{ if(S.shards<haul.fair) return shortShards(haul.fair,evening);
-       S.shards-=haul.fair; takeStock(false); S.rep[haul.side]+=1; S.loyalty[haul.side]++;
-       S.prizesSpotted++;
-       const first=S.prizes.length===0;
-       const already=S.prizes.includes(haul.prizeName);
-       if(already){ S.shards+=18; S.totals.earned+=18; } else S.prizes.push(haul.prizeName);
-       S.totals.hauls++; S.totals.spent+=haul.fair; S.dayLog.push('Spotted the prize: '+haul.prizeName+'.');
-       result('Day '+S.day+' · Evening','<h1>The keeper\'s eye</h1><p>You pay fair, thank the crew warmly, and set '+
-       haul.prizeName+' aside where only you will find it. '+
-       (already?'You already hold one of these, so this spare goes quietly to a collector for 18 shards.'
-         : first?'One legendary item for the King\'s table: held.'
-         :'Another prize for the shelf. The King gets one. You choose which.')+
-       '</p><p>Shards: <b>'+S.shards+'</b>.</p>',haul.crew,night); }},
+  const list=[];
+  if(!S.probe.mark || !S.probe.where){
+    list.push({label:'Probe provenance', sub:'Mark and origin in one look',
+      preview:'Read the mark and ask where '+prov.item+' came from before money moves. Reveals owner, origin and dilemma values.',
+      action:()=>{ S.probe.mark=true; S.probe.where=true;
+        S.dayLog.push('Probed provenance of '+prov.item+'.');
+        result('Day '+S.day+' · Evening','<h1>Provenance clear</h1><p>'+prov.mark+
+          '. Owner: <b>'+CAST[prov.owner].name+'</b>. It came from '+prov.where+
+          '. Return reward '+prov.returnReward+' shards, fence '+prov.fence+', melt '+prov.melt+'.</p>',
+          haul.crew,evening); }});
+  }
+  list.push(
+    {label:'Pay fair: '+fairCost+' shards', sub:'Haul to shelves, then decide the marked piece',
+     preview:'Pay '+fairCost+' shards. Stock goes on the shelves, '+sideWord.toLowerCase()+
+       ' trust your counter, then you decide whether to keep, return, display, fence or melt '+haul.prizeName+'.',
+     action:()=>{ if(S.shards<fairCost) return shortShards(fairCost,evening);
+       S.shards-=fairCost; ledger('costs',fairCost); takeStock(); S.rep[haul.side]+=1; S.loyalty[haul.side]++;
+       S.totals.hauls++; S.totals.spent+=fairCost; S.dayLog.push('Paid fair ('+fairCost+') for '+haul.crewName+'\'s haul.');
+       lootDecision(haul,prov,'fair'); }},
+    {label:'Pay mean: '+meanCost+' shards', sub:'Cheap haul, cold crew',
+     preview:'Pay '+meanCost+' shards and keep the difference. '+sideWord+
+       ' cool on you, then you still decide the marked piece fate. Refusal risk: about '+
+       (S.loyalty[haul.side]<=-2?'50':'20')+' in 100, the crew takes the haul elsewhere and you pay nothing.',
+     action:()=>{ if(S.shards<meanCost) return shortShards(meanCost,evening);
+       const refuseChance=S.loyalty[haul.side]<=-2?0.50:0.20;
+       if(Math.random()<refuseChance){
+         S.loyalty[haul.side]--; S.rep[haul.side]-=1;
+         S.dayLog.push(haul.crewName+' refused the mean offer and took the haul elsewhere.');
+         result('Day '+S.day+' · Evening','<h1>Crew walks</h1><p>'+haul.crewName+
+           ' pick the haul back up. "Mean money spends elsewhere," they say. No stock, no cost, colder crew.</p>',
+           haul.crew,night);
+         return;
+       }
+       S.shards-=meanCost; ledger('costs',meanCost); takeStock(); S.rep[haul.side]-=2; S.loyalty[haul.side]--;
+       S.totals.hauls++; S.totals.spent+=meanCost; S.dayLog.push('Paid mean ('+meanCost+') for '+haul.crewName+'\'s haul.');
+       lootDecision(haul,prov,'mean'); }},
     {label:'Refuse the haul', sub:'No shards, no stock',
-     preview:'Send the crew away with their loot. '+(haul.side==='villains'
+     preview:'Send the crew away with their loot and the marked piece. '+(haul.side==='villains'
        ?'Heroes approve of a clean counter. Villains remember a closed door.'
        :'The crew shrugs and takes the haul down the street.'),
-     action:()=>{ if(haul.side==='villains'){ S.rep.heroes+=1; S.rep.villains-=1; } else S.rep.heroes-=1;
+     action:()=>{ if(haul.side==='villains'){ S.rep.heroes+=1; S.rep.villains-=1; earnFavour('heroes',1,'honest refusal'); } else { S.rep.heroes-=1; earnFavour('villains',1,'soft refusal'); }
        S.dayLog.push('Refused '+haul.crewName+'\'s haul.');
        result('Day '+S.day+' · Evening','<h1>Not tonight</h1><p>The haul goes back out into the night. '+
-       'The shelves stay as they are, and so does your purse: <b>'+S.shards+' shards</b>.</p>',haul.crew,night); }},
-  ]);
+       'The shelves stay as they are, and so does your purse: <b>'+S.shards+' shards</b>.</p>',haul.crew,night); }});
+  setChoices(list);
+}
+function lootDecision(haul,prov,paidKind){
+  const owner=CAST[prov.owner];
+  story('Day '+S.day+' · Loot with a past',
+    '<h1>'+prov.item+'</h1><p>The haul is yours. This patron piece is the dilemma. '+
+    (S.probe.mark?'Mark: '+prov.mark+'. Likely owner: <b>'+owner.name+'</b>.':'The mark is still unread.')+' '+
+    (S.probe.where?'It came from '+prov.where+'.':'Its origin is still unasked.')+'</p>'+
+    '<p>Return quietly or publicly, display it as signal or taunt, fence it, blackmail the owner, melt it safe, or keep it for the King. Evidence held against you: '+S.evidence+'.</p>',
+    haul.crew.concat(S.probe.mark?[prov.owner]:[]).slice(0,5));
+  const list=[
+    {label:'Keep it for the King', sub:'Legendary candidate',
+     preview:'Set '+haul.prizeName+' aside for the feast. '+
+       (S.prizes.length?'You already hold '+S.prizes.length+(S.prizes.length===1?' prize':' prizes')+
+         '. At the feast you choose which one he gets.':'That is a legendary candidate for the King\'s table.'),
+     action:()=>{ S.prizesSpotted++;
+       const already=S.prizes.includes(haul.prizeName);
+       if(already){ S.shards+=18; ledger('takings',18); S.totals.earned+=18; } else S.prizes.push(haul.prizeName);
+       S.dayLog.push('Kept the prize: '+haul.prizeName+'.');
+       result('Day '+S.day+' · Evening','<h1>The keeper\'s eye</h1><p>You set '+haul.prizeName+
+         ' aside where only you will find it. '+(already?'You already hold one, so the spare goes to a collector for 18 shards.':
+         'One legendary item for the King\'s table: held.')+'</p><p>Shards: <b>'+S.shards+'</b>.</p>',
+         haul.crew,night); }},
+  ];
+  if(S.probe.mark){
+    list.push({label:'Return quietly to '+owner.name, sub:'Reward '+prov.returnReward+' shards',
+      preview:'Return '+prov.item+' quietly. Reward '+prov.returnReward+
+        ' shards, 2 '+(prov.owner==='king'?'court':owner.side)+' favours, and '+owner.name+
+        ' owes you a debt to call in later. Seller is annoyed and '+(haul.side==='heroes'?'heroes':'villains')+' cool a little.'+
+        (S.helperStole?' This also protects '+helperName()+', who may have lifted it.':'')+
+        (prov.owner==='king'?' Returning regalia also credits 10 shards to tribute.':''),
+      action:()=>{ S.shards+=prov.returnReward; ledger('takings',prov.returnReward); S.totals.earned+=prov.returnReward;
+        mem(prov.owner).favours+=2; S.rep[owner.side]+=1; S.rep[haul.side]-=1;
+        earnFavour(prov.owner==='king'?'court':owner.side,2,'returned loot quietly');
+        S.ownerDebts.push(prov.owner);
+        if(prov.owner==='king'){ const credit=Math.min(10,Math.max(0,TRIBUTE_TARGET-S.chest)); S.chest+=credit; ledger('tribute',credit); } S.totals.lootReturned++;
+        if(prov.owner==='king'){ S.rep.heroes+=1; S.rep.villains+=1; S.knownTastes.king=true; }
+        S.dayLog.push('Returned '+haul.prizeName+' to '+owner.name+' for '+prov.returnReward+' shards.');
+        result('Day '+S.day+' · Evening','<h1>Returned</h1><p>'+owner.name+' takes '+haul.prizeName+
+          ' with the look of someone recalculating the keeper. Reward: '+prov.returnReward+
+          ' shards, and a favour the room will hear about.</p><p>Shards: <b>'+S.shards+'</b>.</p>',
+          [prov.owner].concat(haul.crew).slice(0,4),night); }});
+    list.push({label:'Return publicly to '+owner.name, sub:'Reward '+Math.ceil(prov.returnReward/2)+' shards, seller exposed',
+      preview:'Return '+prov.item+' in front of the room. Half reward, '+(owner.side==='heroes'?'heroes':'villains')+
+        ' warm hard, the other side cools, seller is exposed and grudges grow. Evidence against you clears by 1.',
+      action:()=>{ const reward=Math.ceil(prov.returnReward/2);
+        S.shards+=reward; ledger('takings',reward); S.totals.earned+=reward;
+        S.rep[owner.side]+=2; S.rep[owner.side==='heroes'?'villains':'heroes']-=1;
+        earnFavour(prov.owner==='king'?'court':owner.side,1,'public return');
+        S.evidence=Math.max(0,S.evidence-1); S.ownerDebts.push(prov.owner);
+        haul.crew.forEach(id=>mem(id).grudges++);
+        if(S.helperStole){ S.helperDebt+=4; }
+        S.totals.lootReturned++;
+        S.dayLog.push('Returned '+prov.item+' publicly to '+owner.name+'.');
+        result('Day '+S.day+' · Evening','<h1>Returned in public</h1><p>The room sees '+prov.item+
+          ' go home and sees who brought it in. Reward '+reward+' shards. '+
+          (S.helperStole?helperName()+' is exposed and will pocket to cover embarrassment. ':'')+
+          '</p><p>Shards: <b>'+S.shards+'</b>.</p>',[prov.owner].concat(haul.crew).slice(0,4),night); }});
+    const ransom=Math.round(prov.returnReward*1.5)+6;
+    list.push({label:'Blackmail '+owner.name+': '+ransom+' shards', sub:'Ransom, grudge, politics',
+      preview:'Ransom '+prov.item+' back for '+ransom+' shards. Risk: about '+
+        Math.round(TUNING.loot.blackmailRefuseChance*100)+' in 100, '+owner.name+
+        ' refuses, pays nothing, and grudges hard. Either way evidence against you rises and '+
+        (owner.side==='heroes'?'heroes':'villains')+' cool.',
+      action:()=>{ S.evidence++; mem(prov.owner).grudges+=3; S.rep[owner.side]-=2;
+        earnFavour('villains',1,'blackmail');
+        if(Math.random()<TUNING.loot.blackmailRefuseChance){
+          S.dayLog.push('Blackmail refused by '+owner.name+'.');
+          result('Day '+S.day+' · Evening','<h1>Refused</h1><p>'+owner.name+
+            ' looks at '+prov.item+', then at you, and walks. No ransom. The grudge stays.</p>',
+            [prov.owner].concat(haul.crew).slice(0,4),night);
+          return;
+        }
+        S.shards+=ransom; ledger('takings',ransom); S.totals.earned+=ransom;
+        S.dayLog.push('Blackmailed '+owner.name+' for '+ransom+' shards over '+prov.item+'.');
+        result('Day '+S.day+' · Evening','<h1>Ransom paid</h1><p>'+owner.name+' pays '+ransom+
+          ' shards and takes '+prov.item+' without a word. The word will come later.</p><p>Shards: <b>'+S.shards+'</b>.</p>',
+          [prov.owner].concat(haul.crew).slice(0,4),night); }});
+  }else{
+    list.push({label:'Probe the mark now', sub:'Learn the owner first',
+      preview:'Read the mark before choosing return, display, fence or melt. Knowledge first, money second.',
+      action:()=>{ S.probe.mark=true;
+        result('Day '+S.day+' · Evening','<h1>The mark speaks</h1><p>'+prov.mark+
+          '. That points to <b>'+owner.name+'</b>.</p>',haul.crew,()=>lootDecision(haul,prov,paidKind)); }});
+  }
+  list.push(
+    {label:'Display it over the bar', sub:'Draws '+(prov.displaySide==='heroes'?'heroes':'villains'),
+     preview:'Display '+prov.item+' where the street can envy it. It taunts '+owner.name+': if they walk in, expect a confrontation. '+
+       (prov.displaySide==='heroes'?'Heroes':'Villains')+' warm to you and drift to the front of future days. '+
+       (has('trophy')?'Your trophy shelf makes the effect stronger.':'A trophy shelf would make the effect stronger.')+
+       ' No cash and no feast prize from this piece.',
+     action:()=>{ S.displayed.push({name:prov.item,side:prov.displaySide,owner:prov.owner});
+       S.rep[prov.displaySide]+=has('trophy')?2:1; S.totals.lootDisplayed++; earnFavour(prov.displaySide,1,'displayed loot');
+       S.dayLog.push('Displayed '+haul.prizeName+' over the bar.');
+       result('Day '+S.day+' · Evening','<h1>On display</h1><p>'+haul.prizeName+
+         ' goes over the bar. By tomorrow the right eyes will have found it, and the right regulars will drift in first.</p>',
+         haul.crew,night); }},
+    {label:'Fence it: '+prov.fence+' shards', sub:'Cash now, stated risk',
+     preview:'Sell '+prov.item+' quietly for '+prov.fence+' shards. Villains approve, heroes cool, evidence rises. Risk: about '+
+       Math.round(TUNING.loot.fenceRiskChance*100)+' in 100, the collector fines you '+TUNING.loot.fenceFine+' shards.',
+     action:()=>{ S.shards+=prov.fence; ledger('takings',prov.fence); S.totals.earned+=prov.fence;
+       S.rep.villains+=1; S.rep.heroes-=1; S.totals.lootFenced++; S.evidence++;
+       let fineLine='';
+       if(Math.random()<TUNING.loot.fenceRiskChance){
+         const fine=Math.min(S.shards,TUNING.loot.fenceFine); S.shards-=fine; ledger('costs',fine);
+         fineLine='<p>'+owner.name+' spotted it, or the collector did. Fine and compensation: '+fine+' shards.</p>'; mem(prov.owner).grudges+=2;
+         S.dayLog.push('Fenced '+haul.prizeName+' for '+prov.fence+' shards, fined '+fine+'.');
+       }else{
+         S.dayLog.push('Fenced '+haul.prizeName+' for '+prov.fence+' shards.');
+       }
+       result('Day '+S.day+' · Evening','<h1>Fenced</h1><p>The piece vanishes into a coat with too many pockets. '+
+         prov.fence+' shards change hands.</p>'+fineLine+'<p>Shards: <b>'+S.shards+'</b>.</p>',
+         haul.crew,night); }},
+    {label:'Melt or disguise it: '+prov.melt+' shards', sub:'Safe cash, story destroyed',
+     preview:'Melt '+haul.prizeName+' for '+prov.melt+' shards, no risk. '+
+       (prov.displaySide==='heroes'?'Heroes':'Villains')+' cool on a keeper who melts history.',
+     action:()=>{ S.shards+=prov.melt; ledger('takings',prov.melt); S.totals.earned+=prov.melt;
+       S.rep[prov.displaySide]-=1; S.totals.lootMelted++;
+       S.dayLog.push('Melted '+haul.prizeName+' for '+prov.melt+' shards.');
+       result('Day '+S.day+' · Evening','<h1>Melted</h1><p>History becomes ingots, and ingots become '+
+         prov.melt+' shards. Safe, profitable, and a little sad.</p><p>Shards: <b>'+S.shards+'</b>.</p>',
+         haul.crew,night); }});
+  const groups=[
+    {label:'Return it',sub:'Quietly or publicly',preview:'Return '+prov.item+' to '+owner.name+', quietly for reward and debt, or publicly for reputation and exposed seller.',
+     match:c=>c.label.startsWith('Return')},
+    {label:'Profit from it',sub:'Blackmail, fence or melt',preview:'Turn '+prov.item+' into money, with stated risks, evidence and grudges.',
+     match:c=>/^(Blackmail|Fence|Melt)/.test(c.label)},
+    {label:'Keep or display it',sub:'Prize, signal or taunt',preview:'Keep '+prov.item+' for the King, display it to draw and taunt, or probe the mark first.',
+     match:c=>/^(Keep|Display|Probe)/.test(c.label)},
+  ].filter(g=>list.some(g.match));
+  const showGroups=()=>setChoices(groups.map(g=>({label:g.label,sub:g.sub,preview:g.preview,
+    action:()=>setChoices(list.filter(g.match).concat([
+      {label:'Back to dilemma groups',preview:'Back to return, profit, keep or display.',action:showGroups}
+    ]))})));
+  showGroups();
 }
 function shortShards(cost,back){
   result('Short of shards','<h1>Short of shards</h1><p>That costs '+cost+' shards and you have '+S.shards+
     '. The room waits while you think again.</p>',S.patrons,back);
 }
 function night(){
-  const unowned=IMPROVEMENTS.filter(x=>!has(x.id));
+  let spoilLine='';
+  if(S.spoiledDay!==S.day){
+    S.spoiledDay=S.day;
+    if(S.special && S.special.left>0){
+      const sp=specialById(S.special.id);
+      S.totals.specialsSpoiled+=S.special.left;
+      spoilLine+='<p>Unsold '+sp.name+' servings spoil tonight: '+S.special.left+' wasted. Menu planning is a keeper skill.</p>';
+      S.dayLog.push(S.special.left+' special servings spoiled.');
+      S.special.left=0;
+    }
+    ['gear','curios'].forEach(cat=>{
+      if(S.shelves[cat]>(has('cellar')?12:8)){ S.shelves[cat]-=1;
+        spoilLine+='<p>Storage is tight: 1 excess '+cat+' is lost to damp, dust and poor stacking.</p>';
+        S.dayLog.push('1 excess '+cat+' lost in storage.');
+      }
+    });
+    if(S.shelves.food>TUNING.foodSpoilAbove+(has('cellar')?4:0)){
+      const spoiled=Math.min(TUNING.foodSpoilAmount,S.shelves.food-TUNING.foodSpoilAbove);
+      S.shelves.food-=spoiled;
+      spoilLine+='<p>The kitchen cannot keep everything: '+spoiled+' excess food spoils. Stock piles have a cost.</p>';
+      S.dayLog.push(spoiled+' excess food spoiled.');
+    }
+  }
+  const builtSlots=new Set(S.improvements.map(id=>(TUNING.builds[id]||{}).slot));
+  if(S.construction) builtSlots.add((TUNING.builds[S.construction.id]||{}).slot);
+  const unowned=IMPROVEMENTS.filter(x=>!has(x.id)
+    && !(S.construction&&S.construction.id===x.id)
+    && !builtSlots.has((TUNING.builds[x.id]||{}).slot));
   const start=((S.day-1)*2)%Math.max(1,unowned.length);
   const offers=[];
   for(let i=0;i<Math.min(3,unowned.length);i++) offers.push(unowned[(start+i)%unowned.length]);
+  const bs=baseStats();
+  const net=S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep;
   story('Day '+S.day+' · Night',
-    '<h1>Improve the Rest</h1><p>Last orders soon. You have <b>'+S.shards+' shards</b>. '+
-    'Spend on the tavern, or keep every shard toward the King\'s tribute of '+TRIBUTE_TARGET+'.</p>'+
+    '<h1>Build the Rest</h1>'+spoilLine+
+    '<p><b>Tycoon ledger today:</b> takings '+S.ledger.takings+', costs '+S.ledger.costs+
+    ', wages '+S.ledger.wages+', upkeep '+S.ledger.upkeep+', tribute banked '+S.ledger.tribute+
+    '. Net before tribute: <b>'+net+' shards</b>.</p>'+
+    '<p>Base: capacity <b>'+bs.capacity+'</b>, comfort <b>'+bs.comfort+'</b>, hero draw <b>'+bs.draw.heroes+
+    '</b>, villain draw <b>'+bs.draw.villains+'</b>, upkeep <b>'+bs.upkeep+' a night</b>. '+
+    'Favours: heroes '+S.favours.heroes+', villains '+S.favours.villains+', court '+S.favours.court+'.</p>'+
+    '<p>Building takes until tomorrow morning. Slots matter: window, shadow, wall, yard, floor and street each hold one build. '+
+    'You have <b>'+S.shards+' shards</b>.</p>'+
+    (S.construction?'<p>Under construction: '+IMPROVEMENTS.find(x=>x.id===S.construction.id).label.toLowerCase()+'.</p>':'')+
     (S.improvements.length?'<p>Already built: '+S.improvements.map(id=>IMPROVEMENTS.find(x=>x.id===id).label.toLowerCase()).join(', ')+'.</p>':''),
     ['midge','tozz']);
-  const list=offers.map(imp=>({
-    label:imp.label+': '+imp.cost+' shards', sub:'Improvement',
-    preview:(S.shards<imp.cost?'You cannot afford this yet. ':'')+imp.preview+' You would have '+(S.shards-imp.cost)+' shards left.',
+  const list=offers.map(imp=>{
+    const b=TUNING.builds[imp.id]||{slot:'floor',upkeep:0,payback:'a season of small edges'};
+    return {
+    label:imp.label+': '+imp.cost+' shards', sub:b.slot+' slot · upkeep '+b.upkeep+' a night',
+    preview:(S.shards<imp.cost?'You cannot afford this yet. ':'')+imp.preview+
+      ' Pays for itself in '+b.payback+'. Upkeep '+b.upkeep+' shards a night. Ready tomorrow morning'+
+      (S.day>=SEASON_DAYS?' (too late to help this season)':'')+'. You would have '+(S.shards-imp.cost)+' shards left.',
     action:()=>{ if(S.shards<imp.cost) return shortShards(imp.cost,night);
-      S.shards-=imp.cost; S.improvements.push(imp.id);
-      if(imp.id==='stage'){ S.rep.heroes+=2; S.rep.villains-=1; }
-      if(imp.id==='backroom'){ S.rep.villains+=2; S.rep.heroes-=1; }
-      if(imp.id==='trophy'){ S.rep.heroes+=1; S.rep.villains+=1; }
-      S.dayLog.push('Built: '+imp.label.toLowerCase()+' ('+imp.cost+' shards).');
-      result('Day '+S.day+' · Night','<h1>'+imp.label+'</h1><p>'+imp.done+'</p>'+
-        '<p>Shards: <b>'+S.shards+'</b>.</p>',['midge','tozz','rivet'],bankChest); }
-  }));
+      if(S.construction) return shortShards(0,night);
+      S.shards-=imp.cost; ledger('costs',imp.cost);
+      S.construction={id:imp.id,readyDay:S.day+1};
+      S.dayLog.push('Started building: '+imp.label.toLowerCase()+' ('+imp.cost+' shards, ready tomorrow).');
+      result('Day '+S.day+' · Night','<h1>Building '+imp.label.toLowerCase()+'</h1><p>Tozz marks the '+
+        b.slot+' slot in chalk. By tomorrow morning the Rest will look different, and the room will know why.</p>'+
+        '<p>Shards: <b>'+S.shards+'</b>. Upkeep from tomorrow: '+(bs.upkeep+b.upkeep)+' a night.</p>',
+        ['midge','tozz','rivet'],bankChest); }
+    };
+  });
+  list.push({label:'Call in a favour', sub:'Politics, spent plainly',
+    preview:'Spend hero, villain or court favours on protection, supply, tribute relief, secrets or exclusive custom. '+
+      'Favours held: heroes '+S.favours.heroes+', villains '+S.favours.villains+', court '+S.favours.court+'.',
+    action:callFavour});
   list.push({label:'Save your shards', sub:'Keep '+S.shards+' shards',
-    preview:'Build nothing tonight. Every shard stays ready for stock, loot, or the King.',
+    preview:'Build nothing tonight. Every shard stays ready for stock, loot, wages, upkeep, or the King.',
     action:()=>{ S.dayLog.push('Saved shards at night.'); bankChest(); }});
   setChoices(list);
+}
+function callFavour(){
+  const P=TUNING.politics;
+  story('Day '+S.day+' · Politicking',
+    '<h1>Favours are currency</h1><p>Heroes guild, villains circle and the King court all keep ledgers. '+
+    'Yours reads: heroes <b>'+S.favours.heroes+'</b>, villains <b>'+S.favours.villains+'</b>, court <b>'+S.favours.court+'</b>.'+
+    (has('private-booth')?' The private booth makes every favour cost 1 less.':'')+'</p>'+
+    (S.debts.length?'<p>Debts owed: '+S.debts.join(', ')+'.</p>':''),
+    ['midge','marquis','echo']);
+  const spend=(side,base,fn)=>{
+    const cost=favourCost(base);
+    if(S.favours[side]<cost){
+      result('Day '+S.day+' · Politicking','<h1>Not enough favours</h1><p>That needs '+cost+' '+side+
+        ' favours and you hold '+S.favours[side]+'. Earn them by serving favourites, returning loot, displaying trophies and plying the room.</p>',
+        S.patrons,callFavour);
+      return;
+    }
+    S.favours[side]-=cost; fn(cost);
+  };
+  const favourChoices=[
+    {label:'Guild protection', sub:favourCost(P.protectionCost)+' hero favours',
+     preview:'Spend '+favourCost(P.protectionCost)+' hero favours. The guild watches your door: the next brawl damage bill is waived.',
+     action:()=>spend('heroes',P.protectionCost,cost=>{
+       S.politics.protection=true; S.dayLog.push('Called in guild protection for '+cost+' hero favours.');
+       result('Day '+S.day+' · Politicking','<h1>Guild protection</h1><p>Nix posts two quiet heroes by the door. '+
+         'The next brawl damage bill is waived.</p>',['nix','midge'],night); })},
+    {label:'Villain supply deal', sub:favourCost(P.supplyCost)+' villain favours',
+     preview:'Spend '+favourCost(P.supplyCost)+' villain favours. Tomorrow supplier lot costs 10 shards less.',
+     action:()=>spend('villains',P.supplyCost,cost=>{
+       S.politics.supplyDeal=true; S.dayLog.push('Called in a villain supply deal for '+cost+' villain favours.');
+       result('Day '+S.day+' · Politicking','<h1>Supply deal</h1><p>Gristle makes one phone-call face at the supplier cart. '+
+         'Tomorrow lot costs 10 shards less.</p>',['gristle','pip'],night); })},
+    {label:'Court tribute relief', sub:favourCost(P.courtReliefCost)+' court favours',
+     preview:'Spend '+favourCost(P.courtReliefCost)+' court favours. The collector credits '+P.courtRelief+
+       ' shards to the tribute chest, and the court remembers a debt.',
+     action:()=>spend('court',P.courtReliefCost,cost=>{
+       const credit=Math.min(P.courtRelief,Math.max(0,TRIBUTE_TARGET-S.chest));
+       S.chest+=credit; ledger('tribute',credit); S.debts.push('court relief');
+       S.dayLog.push('Court tribute relief credited '+credit+' shards. Debt owed to the court.');
+       result('Day '+S.day+' · Politicking','<h1>Tribute relief</h1><p>The collector writes '+credit+
+         ' shards into the chest column and underlines your name. Chest: <b>'+S.chest+' of '+TRIBUTE_TARGET+'</b>.</p>',
+         ['king','midge'],night); })},
+    {label:'Buy an Echo secret', sub:favourCost(P.secretCost)+' villain favour',
+     preview:'Spend '+favourCost(P.secretCost)+' villain favour. Echo reveals one regular favourite you have not learned.',
+     action:()=>spend('villains',P.secretCost,cost=>{
+       const unknown=Object.keys(CAST).find(id=>id!=='king'&&!S.knownTastes[id]);
+       if(unknown) S.knownTastes[unknown]=true;
+       S.dayLog.push('Bought an Echo secret for '+cost+' villain favour.');
+       result('Day '+S.day+' · Politicking','<h1>Echo secret</h1><p>'+(unknown?
+         'Echo whispers: '+escapeHtml(favouriteFor(unknown).text):'Echo shrugs. You already know every taste worth knowing.')+
+         '</p>',['echo','marquis'],night); })},
+    {label:'Exclusive custom', sub:favourCost(P.exclusiveCost)+' favours, either side',
+     preview:'Spend '+favourCost(P.exclusiveCost)+' favours from the richer side. Tomorrow that side brings exclusive custom: capacity up and their regulars first.',
+     action:()=>{
+       const side=S.favours.heroes>=S.favours.villains?'heroes':'villains';
+       spend(side,P.exclusiveCost,cost=>{
+         S.politics.exclusiveSide=side; S.politics.exclusiveDay=S.day+1;
+         S.dayLog.push('Exclusive '+side+' custom tomorrow for '+cost+' favours.');
+         result('Day '+S.day+' · Politicking','<h1>Exclusive custom</h1><p>Tomorrow the '+side+
+           ' bring friends, money and opinions. Capacity rises and their regulars come first.</p>',
+           side==='heroes'?['nix','rivet']:['gristle','marquis'],night); }); }},
+    {label:'Back to building', sub:'Keep favours banked',
+     preview:'Favours keep. Neutrality is a strategy, and unspent favours are part of it.',
+     action:night},
+  ];
+  const groups=[
+    {label:'Guild and circle',sub:'Protection, supply, secrets',preview:'Spend hero or villain favours on protection, supply deals and Echo secrets.',
+     match:c=>/^(Guild protection|Villain supply|Buy an Echo)/.test(c.label)},
+    {label:'Court and custom',sub:'Tribute relief, exclusive custom',preview:'Spend court or faction favours on tribute relief and exclusive custom tomorrow.',
+     match:c=>/^(Court tribute|Exclusive custom)/.test(c.label)},
+  ];
+  const showGroups=()=>setChoices(groups.map(g=>({label:g.label,sub:g.sub,preview:g.preview,
+    action:()=>setChoices(favourChoices.filter(g.match).concat([
+      {label:'Back to favour groups',preview:'Back to guild, circle, court and custom groups.',action:showGroups}
+    ]))})).concat([favourChoices[favourChoices.length-1]]));
+  showGroups();
 }
 function bankChest(){
   const need = Math.max(0, TRIBUTE_TARGET - S.chest);
@@ -882,13 +2012,13 @@ function bankChest(){
     '<p>Prizes held for his table: '+(S.prizes.length?S.prizes.join(', '):'none yet')+'.</p>',
     ['king','midge']);
   const amounts=[];
-  [10,25,50].forEach(a=>{ if(S.shards>=a && need>0) amounts.push(Math.min(a,need)); });
+  [50,25,10].forEach(a=>{ if(S.shards>=a && need>0) amounts.push(Math.min(a,need)); });
   const uniq=[...new Set(amounts)];
   const list=uniq.map(a=>({
-    label:'Bank '+a+' shards', sub:'Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET,
+    label:'Bank '+a+' shards', sub:(a===uniq[0]?'Recommended · ':'')+'Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET,
     preview:'Move '+a+' shards from your hand into the tribute chest. You keep '+(S.shards-a)+
       ' in hand for tomorrow. Banked progress never dips.',
-    action:()=>{ S.shards-=a; S.chest+=a;
+    action:()=>{ S.shards-=a; S.chest+=a; ledger('tribute',a);
       S.dayLog.push('Banked '+a+' shards. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
       tally(); }
   }));
@@ -896,7 +2026,7 @@ function bankChest(){
     const a=Math.min(S.shards,need);
     list.push({label:'Bank '+a+' shards', sub:'Everything you can spare',
       preview:'Move '+a+' shards into the chest, leaving '+(S.shards-a)+' in hand.',
-      action:()=>{ S.shards-=a; S.chest+=a;
+      action:()=>{ S.shards-=a; S.chest+=a; ledger('tribute',a);
         S.dayLog.push('Banked '+a+' shards. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
         tally(); }});
   }
@@ -906,12 +2036,39 @@ function bankChest(){
   setChoices(list.slice(0,6));
 }
 function tally(){
+  if(S.tallyDoneDay!==S.day){
+    S.tallyDoneDay=S.day;
+    const upkeep=Math.min(S.shards,baseStats().upkeep);
+    if(upkeep){ S.shards-=upkeep; ledger('upkeep',upkeep); S.totals.spent+=upkeep;
+      S.dayLog.push('Paid base upkeep '+upkeep+' shards.'); }
+    if(S.helper && S.shards>50 && S.chest<TRIBUTE_TARGET){
+      const auto=Math.min(10,S.shards-40,TRIBUTE_TARGET-S.chest);
+      if(auto>0){ S.shards-=auto; S.chest+=auto; ledger('tribute',auto);
+        S.dayLog.push(helperName()+' handled small change and banked '+auto+' shards.'); }
+    }
+    if(S.helper){
+      const h=TUNING.helpers[S.helper.id];
+      const wage=Math.min(S.shards,h.wage); S.shards-=wage; ledger('wages',wage); S.totals.spent+=wage;
+      S.dayLog.push('Paid '+helperName()+' wage '+wage+' shards.');
+      if(Math.random()<h.pocketChance && S.shards>0){
+        const taken=Math.min(S.shards,h.pocketAmount);
+        S.shards-=taken; S.helperDebt=taken; S.totals.helperPocketed++;
+        S.rep[CAST[S.helper.id].side]+=1;
+        S.dayLog.push(helperName()+' pocketed '+taken+' shards, then brought back a rumour worth hearing.');
+      }
+    }
+  }
   const diff=S.shards-S.startShards;
   const diffText = diff>0 ? 'up '+diff : (diff<0 ? 'down '+(-diff) : 'level');
   const last = S.day>=SEASON_DAYS;
   story('Day '+S.day+' · Tally',
     '<h1>Day '+S.day+' counted</h1>'+
     '<p>'+S.dayLog.map(escapeHtml).join(' ')+'</p>'+
+    '<p><b>Money flow:</b> takings '+S.ledger.takings+', costs '+S.ledger.costs+', wages '+S.ledger.wages+
+    ', upkeep '+S.ledger.upkeep+', tribute '+S.ledger.tribute+'. Net before tribute: '+
+    (S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep)+' shards.</p>'+
+    '<p>Favours: heroes '+S.favours.heroes+', villains '+S.favours.villains+', court '+S.favours.court+
+    (S.debts.length?'. Debts: '+S.debts.join(', '):'')+'. Base built: '+S.improvements.length+'.</p>'+
     '<p>Shards in hand: <b>'+S.shards+'</b> ('+diffText+' today). Shelves: food '+S.shelves.food+
     ', gear '+S.shelves.gear+', curios '+S.shelves.curios+'.</p>'+
     '<p>Heroes are <b>'+repWord(S.rep.heroes)+'</b>. Villains are <b>'+repWord(S.rep.villains)+'</b>.</p>'+
@@ -932,6 +2089,9 @@ function tally(){
       preview:'State carries over and the season saves: shards, chest, shelves, reputation, improvements, tabs and grudges.',
       action:()=>{ S.day++; morning(); }});
   }
+  list.push({label:'Regulars handbook', sub:'Known tastes and hints',
+    preview:'See what you have learned about each regular, and the hints they have dropped.',
+    action:()=>regularsHandbook(tally)});
   list.push({label:'Settings', sub:'Scanning, speed and speech',
     preview:'Change how choices scan and speak.',
     action:()=>settingsScreen(tally)});
@@ -990,7 +2150,8 @@ function feast(){
 }
 function presentTribute(prizeName){
   S.prizeGiven=prizeName; S.feastDone=true;
-  const id=window.GR_RULES.endingFor(S.chest, !!prizeName, S.rep);
+  if(prizeName && S.chest>=TRIBUTE_TARGET) S.knownTastes.king=true;
+  const id=window.GR_RULES.endingFor(S.chest, !!prizeName, S.rep, {heroes:S.favours.heroes,villains:S.favours.villains,court:S.favours.court,debts:S.debts});
   S.ending=id;
   const e=ENDINGS[id];
   const built=S.improvements.length
@@ -1001,6 +2162,9 @@ function presentTribute(prizeName){
     '<h1>'+e.title+'</h1><p>'+e.text+'</p>'+
     '<p><b>Season counted.</b> Tribute banked: '+S.chest+' of '+TRIBUTE_TARGET+' shards. '+
     'Legendary item presented: '+(prizeName||'none')+'. Prizes spotted: '+S.prizesSpotted+'. '+
+    'Favourites learned: '+Object.keys(S.knownTastes).filter(k=>S.knownTastes[k]).length+'. Specials sold: '+S.totals.specialsSold+
+    ', spoiled: '+S.totals.specialsSpoiled+'. Brawls: '+S.totals.brawls+'. Loot returned: '+S.totals.lootReturned+
+    ', displayed: '+S.totals.lootDisplayed+', fenced: '+S.totals.lootFenced+', melted: '+S.totals.lootMelted+'. '+
     'Shards earned across the season: '+S.totals.earned+'. Sales: '+S.totals.sales+
     '. On the house: '+S.totals.gifts+'. Hauls appraised: '+S.totals.hauls+'.</p>'+
     '<p>Heroes ended '+repWord(S.rep.heroes)+'. Villains ended '+repWord(S.rep.villains)+'. '+
@@ -1025,146 +2189,527 @@ function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,
   ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function drawRoom(){
   const cv=$('room'); if(!cv) return;
-  const ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+  const ctx=cv.getContext('2d'), W=cv.width, H=cv.height, FY=432;
   ctx.imageSmoothingEnabled=false;
-  // wall and floor
-  const wall=ctx.createLinearGradient(0,0,0,H*0.72);
-  wall.addColorStop(0,'#3a1d55'); wall.addColorStop(1,'#2a1538');
-  ctx.fillStyle=wall; ctx.fillRect(0,0,W,H*0.72);
-  ctx.fillStyle='#4a2c1a'; ctx.fillRect(0,H*0.72,W,H*0.28);
-  ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=3;
-  for(let i=0;i<9;i++){ ctx.beginPath(); ctx.moveTo(0,H*0.72+i*20); ctx.lineTo(W,H*0.72+i*20); ctx.stroke(); }
-  for(let i=0;i<12;i++){ ctx.beginPath(); ctx.moveTo(i*90,H*0.72); ctx.lineTo(i*90-40,H); ctx.stroke(); }
-  // wall planks
-  ctx.strokeStyle='rgba(0,0,0,.25)';
-  for(let x=60;x<W;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H*0.72); ctx.stroke(); }
-  // sign in lights
+  let seed=1234567;
+  const R=()=>{ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; };
+  const rect=(x,y,w,h,c)=>{ ctx.fillStyle=c; ctx.fillRect(x,y,w,h); };
+  const ell=(x,y,rx,ry,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,7); ctx.fill(); };
+  const circ=(x,y,r,c)=>ell(x,y,r,r,c);
+  const line=(x1,y1,x2,y2,c,w)=>{ ctx.strokeStyle=c; ctx.lineWidth=w||3; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); };
+  const shadow=(x,y,rx)=>ell(x,y,rx,rx*0.22,'rgba(8,2,16,.45)');
+  function wood(x,y,w,h,base,dark){
+    rect(x,y,w,h,base);
+    ctx.strokeStyle=dark; ctx.lineWidth=2;
+    const rows=Math.max(1,Math.round(h/16));
+    for(let i=1;i<rows;i++){ ctx.beginPath(); ctx.moveTo(x,y+h*i/rows); ctx.lineTo(x+w,y+h*i/rows); ctx.stroke(); }
+    ctx.strokeStyle='rgba(255,230,180,.10)';
+    for(let i=0;i<w/46;i++){ const gy=y+4+R()*(h-8); ctx.beginPath(); ctx.moveTo(x+4,gy);
+      ctx.bezierCurveTo(x+w*0.3,gy+3,x+w*0.6,gy-3,x+w-4,gy+2); ctx.stroke(); }
+    ctx.strokeStyle=dark; ctx.lineWidth=3; ctx.strokeRect(x,y,w,h);
+  }
+  function barrel(x,y,s){
+    s=s||1; shadow(x,y+52*s,30*s);
+    ctx.fillStyle='#6e4525'; ctx.beginPath();
+    ctx.moveTo(x-24*s,y); ctx.quadraticCurveTo(x-32*s,y+26*s,x-24*s,y+52*s);
+    ctx.lineTo(x+24*s,y+52*s); ctx.quadraticCurveTo(x+32*s,y+26*s,x+24*s,y); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=2;
+    [-14,0,14].forEach(o=>{ ctx.beginPath(); ctx.moveTo(x+o*s,y+2); ctx.quadraticCurveTo(x+o*1.25*s,y+26*s,x+o*s,y+50*s); ctx.stroke(); });
+    rect(x-27*s,y+8*s,54*s,6*s,'#3a3f4a'); rect(x-27*s,y+38*s,54*s,6*s,'#3a3f4a');
+    ell(x,y,24*s,7*s,'#8a5a30'); ell(x,y,15*s,4*s,'#a06a38');
+  }
+  function mug(x,y,s){
+    s=s||1; rect(x-9*s,y-16*s,18*s,17*s,'#b9c6da');
+    rect(x-9*s,y-16*s,5*s,17*s,'#8fa2bd');
+    ctx.strokeStyle='#8fa2bd'; ctx.lineWidth=3*s;
+    ctx.beginPath(); ctx.arc(x+12*s,y-8*s,6*s,-1.2,1.2); ctx.stroke();
+    ell(x,y-16*s,10*s,4*s,'#fff6da'); circ(x-5*s,y-19*s,4*s,'#fff6da'); circ(x+4*s,y-20*s,5*s,'#fff6da');
+  }
+  function candle(x,y,s){
+    s=s||1;
+    const g=ctx.createRadialGradient(x,y-14*s,2,x,y-14*s,54*s);
+    g.addColorStop(0,'rgba(255,205,80,.55)'); g.addColorStop(1,'rgba(255,205,80,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y-14*s,54*s,0,7); ctx.fill();
+    rect(x-5*s,y-12*s,10*s,13*s,'#f3e2b8'); ell(x,y+1,10*s,3*s,'#8a6a3b');
+    ell(x,y-17*s,4*s,7*s,'#ffd23f'); ell(x,y-15*s,2*s,4*s,'#fff3d6');
+  }
+  function bottle(x,y,h,c){
+    rect(x-7,y-h+12,14,h-12,c); rect(x-3,y-h,6,14,c);
+    rect(x-3,y-h-3,6,5,'#c9a86a'); rect(x-7,y-h+22,14,10,'rgba(255,243,214,.75)');
+    rect(x-5,y-h+14,3,h-20,'rgba(255,255,255,.35)');
+  }
+  function loaf(x,y){ ell(x,y-8,17,10,'#d98e3a'); ell(x,y-12,14,7,'#eda94e');
+    line(x-8,y-15,x-3,y-10,'#b96f24',3); line(x+1,y-16,x+6,y-11,'#b96f24',3); }
+  function cheese(x,y){ ctx.fillStyle='#f2c14e'; ctx.beginPath();
+    ctx.moveTo(x-17,y); ctx.lineTo(x+17,y); ctx.lineTo(x+17,y-15); ctx.closePath(); ctx.fill();
+    circ(x+6,y-5,3.4,'#d9a62e'); circ(x-4,y-3,2.6,'#d9a62e'); }
+  function sword(x,y,tilt){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(tilt||0);
+    ctx.fillStyle='#d7e2f2'; ctx.beginPath(); ctx.moveTo(0,-38); ctx.lineTo(4,-28); ctx.lineTo(3,4); ctx.lineTo(-3,4); ctx.lineTo(-4,-28); ctx.closePath(); ctx.fill();
+    rect(-1,-34,2,36,'#9fb2cc'); rect(-10,4,20,5,'#c9a86a'); rect(-3,9,6,11,'#5e3a1e'); circ(0,23,4,'#ffd23f');
+    ctx.restore();
+  }
+  function shield(x,y,c){
+    ctx.fillStyle=c; ctx.beginPath(); ctx.moveTo(x-15,y-20); ctx.lineTo(x+15,y-20);
+    ctx.lineTo(x+15,y+2); ctx.quadraticCurveTo(x+15,y+18,x,y+26);
+    ctx.quadraticCurveTo(x-15,y+18,x-15,y+2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#c9a86a'; ctx.lineWidth=3; ctx.stroke();
+    circ(x,y-2,6,'#c9d4e8'); line(x,y-18,x,y+20,'rgba(255,243,214,.5)',3);
+  }
+  function ropeCoil(x,y){ ctx.strokeStyle='#c9a86a'; ctx.lineWidth=5;
+    [15,10,5].forEach(r=>{ ctx.beginPath(); ctx.ellipse(x,y-6,r,r*0.62,0,0,7); ctx.stroke(); }); }
+  function helmet(x,y){ ctx.fillStyle='#aebdd2'; ctx.beginPath(); ctx.arc(x,y-4,16,Math.PI,0); ctx.fill();
+    rect(x-17,y-6,34,6,'#8fa2bd'); rect(x-3,y-24,6,10,'#c94f6d');
+    rect(x-2,y-4,4,12,'#7d90ac'); }
+  function potion(x,y,c){ circ(x,y-11,12,c); rect(x-4,y-30,8,10,c); rect(x-4,y-34,8,5,'#c9a86a');
+    circ(x-4,y-15,3,'rgba(255,255,255,.75)'); circ(x+4,y-8,2.4,'rgba(255,255,255,.6)'); }
+  function gem(x,y,c){ ctx.fillStyle=c; ctx.beginPath();
+    ctx.moveTo(x,y-24); ctx.lineTo(x+13,y-10); ctx.lineTo(x,y+8); ctx.lineTo(x-13,y-10); ctx.closePath(); ctx.fill();
+    line(x-13,y-10,x+13,y-10,'rgba(255,255,255,.7)',2); line(x,y-24,x,y+8,'rgba(255,255,255,.45)',2); }
+  function scroll(x,y){ rect(x-15,y-16,30,15,'#e8d9ae'); ell(x-15,y-8,4,8,'#cbb37e'); ell(x+15,y-8,4,8,'#cbb37e');
+    line(x-9,y-12,x+9,y-12,'#8a6a3b',2); line(x-9,y-7,x+6,y-7,'#8a6a3b',2); }
+  function crown(x,y){ ctx.fillStyle='#ffd23f'; ctx.beginPath();
+    ctx.moveTo(x-17,y); ctx.lineTo(x-17,y-15); ctx.lineTo(x-8,y-6); ctx.lineTo(x,y-20);
+    ctx.lineTo(x+8,y-6); ctx.lineTo(x+17,y-15); ctx.lineTo(x+17,y); ctx.closePath(); ctx.fill();
+    circ(x-9,y-4,3,'#c94f6d'); circ(x,y-5,3.4,'#4fa3c9'); circ(x+9,y-4,3,'#8fe388'); }
+  function cup(x,y,s,c){ s=s||1; c=c||'#ffd23f'; ctx.fillStyle=c; ctx.beginPath();
+    ctx.moveTo(x-13*s,y-26*s); ctx.lineTo(x+13*s,y-26*s); ctx.quadraticCurveTo(x+11*s,y-6*s,x,y-5*s);
+    ctx.quadraticCurveTo(x-11*s,y-6*s,x-13*s,y-26*s); ctx.fill();
+    ctx.strokeStyle=c; ctx.lineWidth=3.4*s;
+    ctx.beginPath(); ctx.arc(x-15*s,y-18*s,6*s,1.2,4.4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x+15*s,y-18*s,6*s,-1.3,1.9); ctx.stroke();
+    rect(x-3*s,y-5*s,6*s,8*s,c); rect(x-10*s,y+3*s,20*s,4*s,c);
+    circ(x,y-16*s,3.4*s,'rgba(255,255,255,.8)'); }
+
+  /* ----- wall, beams, wainscot ----- */
+  const wall=ctx.createLinearGradient(0,0,0,FY);
+  wall.addColorStop(0,'#41235e'); wall.addColorStop(.7,'#331a4a'); wall.addColorStop(1,'#2a1538');
+  ctx.fillStyle=wall; ctx.fillRect(0,0,W,FY);
+  for(let x=0;x<W;x+=64){
+    rect(x,0,64,FY,'rgba(255,255,255,'+(0.012+R()*0.03)+')');
+    line(x,0,x,FY,'rgba(10,3,20,.55)',3);
+    line(x+3,0,x+3,FY,'rgba(255,230,190,.05)',2);
+    for(let i=0;i<3;i++){ const gy=R()*FY; line(x+8+R()*44,gy,x+10+R()*44,gy+26+R()*40,'rgba(0,0,0,.14)',2); }
+  }
+  rect(0,356,W,FY-356,'#3d2413');
+  for(let x=16;x<W;x+=92){ ctx.strokeStyle='#2a180a'; ctx.lineWidth=4; ctx.strokeRect(x,366,72,54);
+    ctx.strokeStyle='rgba(255,230,180,.10)'; ctx.lineWidth=2; ctx.strokeRect(x+5,371,62,44); }
+  rect(0,348,W,10,'#5e3a1e'); rect(0,348,W,3,'#8a5a30');
+  wood(0,0,W,26,'#4a2c1a','#2a180a');
+  [120,470,820].forEach(x=>wood(x,0,30,120,'#4a2c1a','#2a180a'));
+  /* ----- floor and rug ----- */
+  const fl=ctx.createLinearGradient(0,FY,0,H);
+  fl.addColorStop(0,'#5b3a20'); fl.addColorStop(1,'#3d2413');
+  ctx.fillStyle=fl; ctx.fillRect(0,FY,W,H-FY);
+  for(let i=0;i<=6;i++){ const y=FY+i*i*4.6; line(0,y,W,y,'rgba(0,0,0,.4)',3); }
+  for(let i=-4;i<16;i++) line(i*82,FY,i*82-70,H,'rgba(0,0,0,.32)',3);
+  for(let i=0;i<46;i++){ const x=R()*W,y=FY+8+R()*(H-FY-14);
+    line(x,y,x+22+R()*40,y,'rgba(255,220,170,.06)',2); }
+  ell(480,532,300,52,'#5e2440'); ell(480,532,272,43,'#74304e'); ell(480,532,238,34,'#5e2440');
+  ctx.strokeStyle='#c9a86a'; ctx.lineWidth=3; ctx.setLineDash([12,9]);
+  ctx.beginPath(); ctx.ellipse(480,532,256,39,0,0,7); ctx.stroke(); ctx.setLineDash([]);
+  rect(0,FY-6,W,7,'#241305');
+
+  /* ----- window with moon and street ----- */
+  const wx=38,wy=84,ww=206,wh=222;
+  const sky=ctx.createLinearGradient(0,wy,0,wy+wh);
+  sky.addColorStop(0,'#10173d'); sky.addColorStop(1,'#26306b');
+  ctx.fillStyle=sky; ctx.fillRect(wx,wy,ww,wh);
+  for(let i=0;i<34;i++) rect(wx+8+R()*(ww-16),wy+8+R()*110,3,3,'rgba(255,246,218,'+(0.4+R()*0.6)+')');
+  circ(wx+158,wy+46,21,'#ffeeb0'); circ(wx+170,wy+39,18,'#141b45');
+  circ(wx+150,wy+40,3,'rgba(201,168,106,.6)'); circ(wx+146,wy+54,2.4,'rgba(201,168,106,.6)');
+  const houses=[[0,128,58],[56,104,50],[104,140,62],[164,112,42]];
+  houses.forEach((hs,hi)=>{
+    const hx=wx+hs[0],hy=wy+wh-hs[1];
+    rect(hx,hy,hs[2],hs[1],'#170d2c');
+    ctx.fillStyle='#0f0820'; ctx.beginPath();
+    ctx.moveTo(hx-5,hy); ctx.lineTo(hx+hs[2]/2,hy-24); ctx.lineTo(hx+hs[2]+5,hy); ctx.closePath(); ctx.fill();
+    rect(hx+hs[2]-16,hy-34,9,18,'#170d2c');
+    for(let r=0;r<3;r++)for(let c=0;c<2;c++)
+      if(R()>0.42) rect(hx+9+c*(hs[2]-26),hy+16+r*34,11,15,R()>0.3?'#ffd23f':'#e8a13a');
+    if(hi===2){ rect(hx+22,hy+hs[1]-40,18,40,'#0f0820'); circ(hx+35,hy+hs[1]-20,2.6,'#ffd23f'); }
+  });
+  /* hanging sign silhouette outside */
+  line(wx+18,wy+8,wx+18,wy+34,'#0f0820',4); rect(wx+2,wy+34,34,26,'#241038');
+  ctx.strokeStyle='#c9a86a'; ctx.lineWidth=2; ctx.strokeRect(wx+2,wy+34,34,26);
+  circ(wx+19,wy+47,6,'#ffd23f');
+  wood(wx-10,wy-10,ww+20,12,'#5e3a1e','#33200f'); wood(wx-10,wy+wh-2,ww+20,14,'#5e3a1e','#33200f');
+  wood(wx-10,wy,12,wh,'#5e3a1e','#33200f'); wood(wx+ww-2,wy,12,wh,'#5e3a1e','#33200f');
+  rect(wx+ww/2-4,wy,8,wh,'#4a2c1a'); rect(wx,wy+wh/2-4,ww,8,'#4a2c1a');
+  ctx.fillStyle='rgba(160,190,255,.10)'; ctx.beginPath();
+  ctx.moveTo(wx+16,wy+wh); ctx.lineTo(wx+96,wy); ctx.lineTo(wx+140,wy); ctx.lineTo(wx+60,wy+wh); ctx.closePath(); ctx.fill();
+  /* curtains */
+  [wx-2,wx+ww-34].forEach(cx=>{
+    ctx.fillStyle='#6d2447'; ctx.beginPath(); ctx.moveTo(cx,wy);
+    ctx.quadraticCurveTo(cx+30,wy+70,cx+16,wy+150); ctx.quadraticCurveTo(cx+10,wy+190,cx+20,wy+wh);
+    ctx.lineTo(cx,wy+wh); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=3;
+    [8,17,26].forEach(o=>{ ctx.beginPath(); ctx.moveTo(cx+o,wy+4);
+      ctx.quadraticCurveTo(cx+o+6,wy+90,cx+o-2,wy+wh-6); ctx.stroke(); });
+  });
+  rect(wx-12,wy-16,ww+24,7,'#8a6a3b'); circ(wx-14,wy-12,6,'#c9a86a'); circ(wx+ww+14,wy-12,6,'#c9a86a');
+  /* herbs on the sill */
+  [70,116,206].forEach(x=>{ rect(x-11,wy+wh+4,22,15,'#9c5638');
+    ctx.strokeStyle='#5e9c4f'; ctx.lineWidth=3;
+    for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(x,wy+wh+5);
+      ctx.quadraticCurveTo(x+i*7,wy+wh-12,x+i*10,wy+wh-20-Math.abs(i)*-3); ctx.stroke(); } });
+
+  /* ----- hanging sign over the bar ----- */
+  const sgx=480,sgy=34;
+  line(sgx-120,26,sgx-104,sgy,'#1c0f08',4); line(sgx+120,26,sgx+104,sgy,'#1c0f08',4);
   if(has('sign')){
-    ctx.fillStyle='#ffd23f'; ctx.font='bold 34px Georgia,serif'; ctx.textAlign='center';
-    ctx.shadowColor='#ffd23f'; ctx.shadowBlur=18;
-    ctx.fillText("THE GOBLIN'S REST", W/2, 48); ctx.shadowBlur=0; ctx.textAlign='left';
-  }else{
-    ctx.fillStyle='#8a6a3b'; rr(ctx,W/2-150,14,300,44,8); ctx.fill();
-    ctx.strokeStyle='#5e451f'; ctx.lineWidth=4; ctx.stroke();
-    ctx.fillStyle='#fff3d6'; ctx.font='bold 26px Georgia,serif'; ctx.textAlign='center';
-    ctx.fillText("THE GOBLIN'S REST", W/2, 46); ctx.textAlign='left';
+    const g=ctx.createRadialGradient(sgx,sgy+24,10,sgx,sgy+24,240);
+    g.addColorStop(0,'rgba(255,210,63,.4)'); g.addColorStop(1,'rgba(255,210,63,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(sgx,sgy+24,240,0,7); ctx.fill();
   }
-  // window with night street
-  const wx=40,wy=90,ww=210,wh=210;
-  ctx.fillStyle='#0d1230'; ctx.fillRect(wx,wy,ww,wh);
-  ctx.fillStyle='#fff3d6';
-  [[70,120],[120,105],[180,135],[215,110],[95,160]].forEach(p=>ctx.fillRect(p[0],p[1],4,4));
-  ctx.beginPath(); ctx.arc(wx+ww-42,wy+42,20,0,7); ctx.fillStyle='#ffeeb0'; ctx.fill();
-  ctx.fillStyle='#0d1230'; ctx.beginPath(); ctx.arc(wx+ww-30,wy+36,17,0,7); ctx.fill();
-  // street houses with lit windows
-  ctx.fillStyle='#1a0f2e';
-  ctx.fillRect(wx+8,wy+wh-86,58,86); ctx.fillRect(wx+74,wy+wh-64,52,64); ctx.fillRect(wx+134,wy+wh-96,64,96);
-  ctx.fillStyle='#ffd23f';
-  [[wx+20,wy+wh-66],[wx+42,wy+wh-40],[wx+88,wy+wh-44],[wx+150,wy+wh-72],[wx+172,wy+wh-44],[wx+150,wy+wh-30]]
-    .forEach(p=>ctx.fillRect(p[0],p[1],11,14));
-  ctx.strokeStyle='#6b4423'; ctx.lineWidth=10; ctx.strokeRect(wx,wy,ww,wh);
-  ctx.lineWidth=6; ctx.beginPath();
-  ctx.moveTo(wx+ww/2,wy); ctx.lineTo(wx+ww/2,wy+wh);
-  ctx.moveTo(wx,wy+wh/2); ctx.lineTo(wx+ww,wy+wh/2); ctx.stroke();
-  // door (back room door if built)
-  const dx=W-150,dy=110;
-  ctx.fillStyle=has('backroom')?'#5e2a4e':'#4a2c1a'; rr(ctx,dx,dy,104,300,8); ctx.fill();
-  ctx.strokeStyle='#2c1808'; ctx.lineWidth=5; ctx.stroke();
-  ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(dx+84,dy+155,7,0,7); ctx.fill();
-  if(has('backroom')){
-    ctx.fillStyle='#ffd23f'; ctx.font='bold 17px Verdana'; ctx.textAlign='center';
-    ctx.fillText('BACK ROOM',dx+52,dy+36); ctx.textAlign='left';
-    ctx.fillStyle='#7a2e5e'; ctx.fillRect(dx+10,dy+52,84,120);
+  wood(sgx-168,sgy,336,50,has('sign')?'#6b4423':'#5e3f22','#2c1808');
+  ctx.strokeStyle='#c9a86a'; ctx.lineWidth=2; ctx.strokeRect(sgx-158,sgy+7,316,36);
+  ctx.fillStyle=has('sign')?'#ffe98a':'#f3dfae';
+  ctx.font='bold 27px Georgia,serif'; ctx.textAlign='center';
+  if(has('sign')){ ctx.shadowColor='#ffd23f'; ctx.shadowBlur=7; }
+  ctx.fillText("THE GOBLIN'S REST",sgx,sgy+35); ctx.shadowBlur=0; ctx.textAlign='left';
+  if(has('sign')){
+    for(let i=0;i<12;i++){ const bx=sgx-154+i*28;
+      circ(bx,sgy+3,4.6,'#fff3b0'); circ(bx,sgy+47,4.6,'#fff3b0'); }
+    circ(sgx-165,sgy+25,4.6,'#fff3b0'); circ(sgx+165,sgy+25,4.6,'#fff3b0');
   }
-  // shelves with stock
-  const sx=300,sy=92;
-  ctx.fillStyle='#5e3a1e'; ctx.fillRect(sx-10,sy-14,330,196);
-  ctx.strokeStyle='#3a2210'; ctx.lineWidth=4; ctx.strokeRect(sx-10,sy-14,330,196);
-  const cats=[['food','#e8a13a','FOOD'],['gear','#c9d4e8','GEAR'],['curios','#d98fe8','CURIOS']];
-  cats.forEach((c,row)=>{
-    const y=sy+row*62;
-    ctx.fillStyle='#7a4a24'; ctx.fillRect(sx,y+40,310,9);
-    ctx.fillStyle='#fff3d6'; ctx.font='bold 15px Verdana'; ctx.fillText(c[2],sx+2,y+16);
-    const n=Math.min(S.shelves[c[0]],10);
+
+  /* ----- stock shelves ----- */
+  const sx=292,sy=96,sw=324;
+  wood(sx-12,sy-14,sw+24,192,'#4a2e18','#2c1808');
+  rect(sx,sy-6,sw,176,'#2e1a3e');
+  const shelfDraw={
+    food:[loaf,cheese,(x,y)=>bottle(x,y,40,'#7a9c4f'),(x,y)=>{circ(x,y-10,11,'#c94f4f');line(x,y-20,x+5,y-27,'#5e3a1e',3);},loaf,cheese],
+    gear:[x=>sword(x,0),x=>shield(x,0,'#7a4a8a'),ropeCoil,helmet,x=>sword(x,0,0.16),x=>shield(x,0,'#2e6e6a')],
+    curios:[(x,y)=>potion(x,y,'#b45fd9'),(x,y)=>gem(x,y,'#4fd9c9'),scroll,crown,(x,y)=>potion(x,y,'#4fa3c9'),(x,y)=>gem(x,y,'#e86aa8')],
+  };
+  ['food','gear','curios'].forEach((cat,row)=>{
+    const baseY=sy+18+row*58;
+    wood(sx-4,baseY+26,sw+8,10,'#7a4a24','#3a2210');
+    const n=Math.min(S.shelves[cat],6);
     for(let i=0;i<n;i++){
-      const x=sx+86+i*22;
-      ctx.fillStyle=c[1];
-      if(c[0]==='food'){ ctx.beginPath(); ctx.arc(x+8,y+30,9,Math.PI,0); ctx.fill(); ctx.fillRect(x-1,y+30,18,5); }
-      else if(c[0]==='gear'){ ctx.fillRect(x+6,y+4,5,34); ctx.fillRect(x,y+30,17,5); }
-      else { ctx.beginPath(); ctx.arc(x+8,y+24,9,0,7); ctx.fill();
-             ctx.fillStyle='#fff'; ctx.fillRect(x+4,y+18,4,4); }
+      const x=sx+36+i*50;
+      if(cat==='gear'&&(i===0||i===4)) sword(x,baseY+2,i===4?0.16:-0.06);
+      else if(cat==='gear'&&(i===1||i===5)) shield(x,baseY+2,i===1?'#7a4a8a':'#2e6e6a');
+      else shelfDraw[cat][i](x,baseY+26);
     }
-    if(S.shelves[c[0]]===0){ ctx.fillStyle='#ff9d9d'; ctx.font='bold 15px Verdana'; ctx.fillText('empty',sx+86,y+34); }
-    if(S.shelves[c[0]]>10){ ctx.fillStyle='#fff3d6'; ctx.font='bold 15px Verdana'; ctx.fillText('+'+(S.shelves[c[0]]-10),sx+286,y+34); }
+    if(S.shelves[cat]===0){
+      ctx.strokeStyle='rgba(255,243,214,.4)'; ctx.lineWidth=2;
+      const cx=sx+26,cy=baseY-8;
+      for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(cx,cy);
+        ctx.lineTo(cx+44*Math.cos(i*0.5),cy+30*Math.sin(i*0.5+0.3)); ctx.stroke(); }
+      [12,24,36].forEach(r=>{ ctx.beginPath(); ctx.arc(cx,cy,r,0.1,1.5); ctx.stroke(); });
+    }
+    if(S.shelves[cat]>6){
+      wood(sx+sw-44,baseY-2,42,28,'#6e4525','#3a2210');
+      ctx.fillStyle='#fff3d6'; ctx.font='bold 15px Georgia,serif'; ctx.textAlign='center';
+      ctx.fillText('+'+(S.shelves[cat]-6),sx+sw-23,baseY+17); ctx.textAlign='left';
+    }
   });
-  // trophy shelf
+  /* trophy cups along the top of the shelf unit */
   if(has('trophy')){
-    ctx.fillStyle='#8a6a3b'; ctx.fillRect(sx+330,sy+6,120,10);
-    ctx.fillStyle='#ffd23f';
-    ctx.beginPath(); ctx.moveTo(sx+372,sy-34); ctx.lineTo(sx+408,sy-34); ctx.lineTo(sx+402,sy-8);
-    ctx.lineTo(sx+396,sy-8); ctx.lineTo(sx+396,sy+4); ctx.lineTo(sx+384,sy+4); ctx.lineTo(sx+384,sy-8);
-    ctx.lineTo(sx+378,sy-8); ctx.closePath(); ctx.fill();
-    if(S.prizes.length){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(sx+390,sy-22,6,0,7); ctx.fill(); }
+    cup(316,296,0.95); cup(604,296,0.95,'#d7e2f2');
+    if(S.prizes.length) cup(460,294,1.1);
   }
-  // stage and bard
-  if(has('stage')){
-    ctx.fillStyle='#6b4423'; ctx.fillRect(24,H*0.72-26,250,26);
-    ctx.fillStyle='#8a5a30'; ctx.fillRect(24,H*0.72-34,250,10);
-    ctx.fillStyle='#ffd23f'; ctx.font='bold 20px Verdana'; ctx.fillText('♪ ♫ ♪',110,H*0.72-52);
+  /* displayed loot on the back-bar shelf */
+  const disp=(S.displayed||[]).slice(0,5);
+  if(disp.length||has('trophy')){
+    wood(300,300,320,9,'#7a4a24','#3a2210');
+    disp.forEach((d,i)=>{
+      const x=368+i*46;
+      if(i%4===0) cup(x,296,0.95);
+      else if(i%4===1) gem(x,300,'#4fd9c9');
+      else if(i%4===2){ ctx.strokeStyle='#ffd23f'; ctx.lineWidth=6;
+        ctx.beginPath(); ctx.arc(x,284,13,0,7); ctx.stroke(); gem(x,268,'#e86aa8'); }
+      else { ell(x,282,15,19,'#bcd2ee'); ell(x,282,10,14,'#7d9cc4');
+        line(x-6,272,x+5,292,'rgba(255,255,255,.75)',3); rect(x-3,300,6,4,'#8a6a3b'); }
+      circ(x,306,3,'#ffd23f');
+    });
   }
-  // kitchen pot
+
+  /* ----- noticeboard or herbs and picture ----- */
+  if(has('noticeboard')){
+    wood(640,74,150,128,'#6e4525','#3a2210');
+    rect(650,84,130,108,'#a97c50');
+    const notes=[[658,92,36,30],[702,90,34,26],[744,94,30,34],[660,132,30,34],[700,126,38,30],[746,138,28,28],[676,168,34,20]];
+    notes.forEach((nt,i)=>{
+      ctx.save(); ctx.translate(nt[0]+nt[2]/2,nt[1]+nt[3]/2); ctx.rotate((R()-0.5)*0.14);
+      rect(-nt[2]/2,-nt[3]/2,nt[2],nt[3],i===3?'#f0d9a8':'#fff3d6');
+      ctx.strokeStyle='#7a6248'; ctx.lineWidth=2;
+      for(let l=0;l<3;l++) line(-nt[2]/2+5,-nt[3]/2+8+l*7,nt[2]/2-5-R()*10,-nt[3]/2+8+l*7,'#7a6248',2);
+      if(i===3){ circ(0,-2,7,'#5e9c4f'); circ(-3,-4,1.8,'#1c0b28'); circ(3,-4,1.8,'#1c0b28');
+        line(-4,4,4,4,'#1c0b28',2); }
+      circ(0,-nt[3]/2+3,3.4,i%2?'#c94f6d':'#4fa3c9');
+      ctx.restore();
+    });
+  }else{
+    wood(664,86,104,84,'#4a2c1a','#2c1808'); rect(674,96,84,64,'#1d2a5e');
+    circ(730,116,13,'#ffeeb0'); circ(737,111,11,'#1d2a5e');
+    ctx.fillStyle='#120a26'; ctx.beginPath(); ctx.moveTo(674,160);
+    ctx.lineTo(700,128); ctx.lineTo(722,146); ctx.lineTo(740,124); ctx.lineTo(758,160); ctx.closePath(); ctx.fill();
+    [656,782].forEach(x=>{
+      line(x,26,x,84,'#2c1808',3);
+      ctx.strokeStyle='#5e9c4f'; ctx.lineWidth=4;
+      for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(x,84);
+        ctx.quadraticCurveTo(x+i*9,116,x+i*6,146+Math.abs(i)*6); ctx.stroke(); }
+      rect(x-9,80,18,9,'#c9a86a');
+    });
+  }
+
+  /* ----- door ----- */
+  const dx=822,dy=88,dw=104,dh=344;
+  wood(dx-8,dy-10,dw+16,14,'#5e3a1e','#2c1808');
+  wood(dx,dy,dw,dh,has('backroom')?'#4e2440':'#54331a','#2c1808');
+  for(let i=1;i<4;i++) line(dx+dw*i/4,dy+4,dx+dw*i/4,dy+dh-4,'rgba(0,0,0,.4)',3);
+  rect(dx+12,dy+22,dw-24,104,'rgba(0,0,0,.18)'); rect(dx+12,dy+150,dw-24,150,'rgba(0,0,0,.18)');
+  ctx.strokeStyle='#2c1808'; ctx.lineWidth=4;
+  ctx.strokeRect(dx+12,dy+22,dw-24,104); ctx.strokeRect(dx+12,dy+150,dw-24,150);
+  [dy+40,dy+dh-56].forEach(y=>{ rect(dx+2,y,34,10,'#3a3f4a'); circ(dx+8,y+5,4,'#14161c'); });
+  circ(dx+dw-20,dy+172,8,'#ffd23f'); circ(dx+dw-20,dy+172,3.4,'#8a6a1e');
+  if(has('backroom')){
+    ctx.fillStyle='#7a2e5e'; ctx.beginPath(); ctx.moveTo(dx+14,dy+14);
+    ctx.quadraticCurveTo(dx+dw/2,dy+34,dx+dw-14,dy+14);
+    ctx.lineTo(dx+dw-14,dy+128); ctx.quadraticCurveTo(dx+dw/2,dy+106,dx+14,dy+128);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=3;
+    [0.25,0.5,0.75].forEach(f=>{ ctx.beginPath(); ctx.moveTo(dx+dw*f,dy+22);
+      ctx.quadraticCurveTo(dx+dw*f+6,dy+76,dx+dw*f,dy+120); ctx.stroke(); });
+    rect(dx+10,dy+dh-8,dw-20,6,'#ffd98a');
+    const g=ctx.createRadialGradient(dx+dw/2,dy+dh,4,dx+dw/2,dy+dh,110);
+    g.addColorStop(0,'rgba(255,205,110,.4)'); g.addColorStop(1,'rgba(255,205,110,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(dx+dw/2,dy+dh,110,0,7); ctx.fill();
+    circ(dx+dw/2,dy+150,5,'#ffe98a');
+  }else{
+    ctx.strokeStyle='#5e9c4f'; ctx.lineWidth=7;
+    ctx.beginPath(); ctx.arc(dx+dw/2,dy+66,24,0,7); ctx.stroke();
+    for(let i=0;i<10;i++){ const a=i/10*6.28;
+      circ(dx+dw/2+24*Math.cos(a),dy+66+24*Math.sin(a),4.6,i%3?'#7ab86a':'#c94f6d'); }
+  }
+  shadow(dx+dw/2,dy+dh+8,64);
+
+  /* ----- kitchen hearth ----- */
   if(has('kitchen')){
-    ctx.fillStyle='#333'; ctx.beginPath(); ctx.arc(W-215,H*0.72-24,34,0,7); ctx.fill();
-    ctx.fillStyle='#e8a13a'; ctx.beginPath(); ctx.ellipse(W-215,H*0.72-48,30,9,0,0,7); ctx.fill();
-    ctx.strokeStyle='rgba(255,243,214,.8)'; ctx.lineWidth=4;
-    [0,1,2].forEach(i=>{ ctx.beginPath();
-      ctx.moveTo(W-232+i*17,H*0.72-62); ctx.quadraticCurveTo(W-240+i*17,H*0.72-86,W-228+i*17,H*0.72-104); ctx.stroke(); });
+    const kx=646,ky=214,kw=140,kh=140;
+    rect(kx,ky,kw,kh,'#6e3a34');
+    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=2;
+    for(let r=0;r<8;r++){ line(kx,ky+r*18,kx+kw,ky+r*18,'rgba(0,0,0,.35)',2);
+      for(let c=0;c<4;c++) line(kx+((r%2)*18)+c*36,ky+r*18,kx+((r%2)*18)+c*36,ky+r*18+18,'rgba(0,0,0,.3)',2); }
+    wood(kx-8,ky-12,kw+16,14,'#5e3a1e','#2c1808');
+    bottle(kx+22,ky-12,34,'#7a9c4f'); bottle(kx+48,ky-12,28,'#c94f4f');
+    rect(kx+86,ky-34,34,22,'#c9a86a'); ell(kx+103,ky-34,17,5,'#e0c088');
+    ctx.fillStyle='#1c0b10'; ctx.beginPath();
+    ctx.moveTo(kx+24,ky+kh); ctx.lineTo(kx+24,ky+62);
+    ctx.quadraticCurveTo(kx+kw/2,ky+18,kx+kw-24,ky+62);
+    ctx.lineTo(kx+kw-24,ky+kh); ctx.closePath(); ctx.fill();
+    const fg=ctx.createRadialGradient(kx+kw/2,ky+kh-24,6,kx+kw/2,ky+kh-24,86);
+    fg.addColorStop(0,'rgba(255,150,50,.75)'); fg.addColorStop(1,'rgba(255,150,50,0)');
+    ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(kx+kw/2,ky+kh-24,86,0,7); ctx.fill();
+    [-30,-6,20].forEach(o=>{ ctx.save(); ctx.translate(kx+kw/2+o,ky+kh-16); ctx.rotate(o*0.012);
+      rect(-24,-6,48,11,'#4a2c1a'); circ(24,0,5.4,'#c9a86a'); ctx.restore(); });
+    [[0,34,'#ff8a3a'],[-16,24,'#ffb03a'],[16,26,'#ff8a3a'],[0,18,'#ffe98a']].forEach(f=>{
+      ctx.fillStyle=f[2]; ctx.beginPath();
+      ctx.moveTo(kx+kw/2+f[0]-11,ky+kh-16);
+      ctx.quadraticCurveTo(kx+kw/2+f[0]-4,ky+kh-16-f[1]*0.6,kx+kw/2+f[0],ky+kh-16-f[1]);
+      ctx.quadraticCurveTo(kx+kw/2+f[0]+5,ky+kh-16-f[1]*0.55,kx+kw/2+f[0]+11,ky+kh-16);
+      ctx.closePath(); ctx.fill(); });
+    line(kx+kw/2,ky+34,kx+kw/2,ky+66,'#14161c',4);
+    ctx.fillStyle='#2c2f38'; ctx.beginPath(); ctx.arc(kx+kw/2,ky+88,27,0,Math.PI); ctx.fill();
+    rect(kx+kw/2-27,ky+80,54,10,'#2c2f38');
+    ell(kx+kw/2,ky+80,27,7,'#e8a13a'); circ(kx+kw/2-10,ky+78,4,'#c94f4f'); circ(kx+kw/2+9,ky+81,4,'#7ab86a');
+    ctx.strokeStyle='rgba(255,246,218,.75)'; ctx.lineWidth=4;
+    [-13,0,13].forEach(o=>{ ctx.beginPath(); ctx.moveTo(kx+kw/2+o,ky+66);
+      ctx.quadraticCurveTo(kx+kw/2+o-8,ky+48,kx+kw/2+o+3,ky+32); ctx.stroke(); });
+    shadow(kx+kw/2,ky+kh+8,76);
   }
-  // bar
-  ctx.fillStyle='#5e3a1e'; ctx.fillRect(300,H*0.72-58,360,58);
-  ctx.fillStyle='#8a5a30'; ctx.fillRect(288,H*0.72-72,384,16);
-  ctx.strokeStyle='#3a2210'; ctx.lineWidth=4; ctx.strokeRect(300,H*0.72-58,360,58);
-  // mugs on bar
-  [340,420,560].forEach(x=>{
-    ctx.fillStyle='#c9d4e8'; ctx.fillRect(x,H*0.72-96,20,24);
-    ctx.fillStyle='#fff3d6'; ctx.fillRect(x-2,H*0.72-102,24,9);
-  });
-  // tables
-  const tableCount = has('tables') ? 4 : 3;
-  const tableX=[120,430,700,250].slice(0,tableCount);
-  const tableY=[H-92,H-78,H-92,H-52].slice(0,tableCount);
-  // patrons at tables / bar
-  const spots=[[120,H-210],[430,H-196],[700,H-210],[250,H-170],[520,H-230]];
-  S.patrons.slice(0,5).forEach((id,i)=>{
+
+  /* ----- hero table / stage (left midground) ----- */
+  if(has('hero-table')){
+    ctx.fillStyle='#2e5e8a'; ctx.beginPath();
+    ctx.moveTo(56,318); ctx.lineTo(218,318); ctx.lineTo(218,382); ctx.lineTo(137,360); ctx.lineTo(56,382);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#ffd23f'; ctx.lineWidth=3; ctx.stroke();
+    circ(137,344,15,'#ffd23f'); sword(137,344);
+    line(56,318,218,318,'#8a6a3b',6);
+    shadow(140,458,128);
+    wood(24,404,232,16,'#7a4a24','#3a2210');
+    rect(38,420,14,34,'#4a2c1a'); rect(228,420,14,34,'#4a2c1a');
+    wood(34,442,212,10,'#5e3a1e','#33200f');
+    mug(66,404); mug(112,404); mug(206,404);
+    ell(158,398,24,8,'#c9d4e8'); ell(158,394,18,7,'#b96f24'); circ(146,390,6,'#d98e3a'); circ(170,390,6,'#d98e3a');
+    candle(88,404,0.9);
+    rect(262,352,8,104,'#4a2c1a'); sword(252,392,-0.1); sword(282,392,0.12); shield(267,438,'#2e5e8a');
+  }
+  if(has('stage')){
+    ctx.fillStyle='#6d2447';
+    [18,222].forEach(cx=>{ ctx.beginPath(); ctx.moveTo(cx,306);
+      ctx.quadraticCurveTo(cx+22,360,cx+10,424); ctx.lineTo(cx,424); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(cx+12,310); ctx.quadraticCurveTo(cx+24,366,cx+13,420); ctx.stroke(); });
+    rect(14,300,246,9,'#8a6a3b');
+    shadow(140,462,132);
+    wood(20,424,240,14,'#8a5a30','#3a2210');
+    wood(28,438,224,20,'#5e3a1e','#33200f');
+    rect(96,388,10,36,'#4a2c1a'); ell(101,388,22,7,'#7a4a24');
+    ctx.save(); ctx.translate(178,404); ctx.rotate(-0.5);
+    ell(0,0,20,25,'#b97a3a'); ell(0,2,13,17,'#d99a52'); circ(0,-2,6,'#3a2210');
+    rect(-3,-52,6,34,'#7a4a24'); rect(-6,-60,12,10,'#5e3a1e');
+    ctx.restore();
+    ctx.fillStyle='#ffd23f'; ctx.font='bold 26px Georgia,serif';
+    ctx.fillText('♪',120,352); ctx.font='bold 20px Georgia,serif'; ctx.fillText('♫',152,330);
+    ctx.font='bold 17px Georgia,serif'; ctx.fillText('♪',86,336);
+    candle(52,424,0.9); candle(228,424,0.9);
+  }
+
+  /* ----- bar ----- */
+  wood(296,318,316,8,'#6b4423','#33200f');
+  [322,352,382,528,558,588].forEach((x,i)=>
+    bottle(x,318,34+(i%3)*7,['#7a9c4f','#c94f4f','#4fa3c9','#b45fd9','#e8a13a','#2e8a7a'][i]));
+  [416,448,480].forEach(x=>{ mug(x,318,0.85); });
+  shadow(470,440,210);
+  wood(288,362,372,16,'#96652f','#3a2210');
+  rect(288,362,372,4,'rgba(255,240,200,.35)');
+  wood(300,378,348,56,'#5e3a1e','#2c1808');
+  for(let i=0;i<4;i++){ ctx.strokeStyle='#3a2210'; ctx.lineWidth=4;
+    ctx.strokeRect(316+i*84,386,68,40);
+    ctx.strokeStyle='rgba(255,230,180,.12)'; ctx.lineWidth=2; ctx.strokeRect(321+i*84,391,58,30); }
+  mug(348,362); mug(470,362); mug(596,362);
+  candle(410,362,0.95); candle(540,362,0.95);
+  rect(622,330,34,32,'#8a6a3b'); rect(626,322,26,10,'#c9a86a'); circ(639,316,6,'#ffd23f');
+  rect(630,340,18,12,'#fff3d6'); circ(639,346,3,'#1c0b28');
+  barrel(268,392,0.92);
+  if(!has('cellar')) barrel(686,398,0.85);
+
+  /* ----- private booth ----- */
+  if(has('private-booth')){
+    shadow(712,478,86);
+    wood(640,356,144,10,'#5e3a1e','#2c1808');
+    [640,772].forEach(x=>wood(x,356,12,116,'#5e3a1e','#2c1808'));
+    ctx.fillStyle='rgba(90,50,120,.5)'; rect(652,366,120,106,'rgba(90,50,120,.5)');
+    ctx.strokeStyle='rgba(201,168,106,.65)'; ctx.lineWidth=3;
+    for(let i=0;i<6;i++){ line(652+i*24,366,652+i*24+34,472,'rgba(201,168,106,.4)',3);
+      line(652+i*24+34,366,652+i*24,472,'rgba(201,168,106,.4)',3); }
+    ell(712,438,44,13,'#7a4a24'); rect(707,438,10,30,'#4a2c1a');
+    candle(712,434,0.9); mug(688,436,0.85); mug(736,436,0.85);
+    rect(694,414,36,20,'#e8d9ae'); line(700,421,724,421,'#8a6a3b',2); line(700,427,718,427,'#8a6a3b',2);
+    circ(712,352,7,'#ffd23f');
+  }
+  /* ----- villain booth ----- */
+  if(has('villain-booth')){
+    shadow(868,548,92);
+    ctx.fillStyle='#33102a'; rr(ctx,792,384,152,128,16); ctx.fill();
+    ctx.strokeStyle='#1c0816'; ctx.lineWidth=5; ctx.stroke();
+    for(let i=0;i<6;i++) rect(806+i*23,394,11,108,'rgba(122,46,94,.55)');
+    ell(868,392,76,16,'#4a1a3a');
+    ctx.strokeStyle='#c9a86a'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(868,392,76,16,0,0.15,Math.PI-0.15); ctx.stroke();
+    wood(786,398,14,114,'#3a1030','#1c0816'); wood(936,398,14,114,'#3a1030','#1c0816');
+    ctx.fillStyle='#7a2e5e'; ctx.beginPath(); ctx.moveTo(792,384);
+    ctx.quadraticCurveTo(824,440,806,512); ctx.lineTo(792,512); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(804,392); ctx.quadraticCurveTo(826,446,812,506); ctx.stroke();
+    ell(868,486,58,16,'#4a2c1a'); rect(862,486,12,42,'#33200f');
+    candle(868,480,1); mug(838,484,0.9); mug(900,484,0.9);
+    gem(868,462,'#b45fd9');
+    circ(868,378,6,'#d98fe8');
+  }
+
+  /* ----- patrons seated at tables, helper at the bar ----- */
+  const tables=[{x:150,y:512},{x:445,y:500},{x:688,y:512}];
+  if(has('tables')) tables.push({x:292,y:558,s:0.82});
+  const tension=S.tension||0;
+  function patron(id,cx,bottom,h,lean){
     const im=imgs[id]; if(!im||!im.complete||!im.naturalWidth) return;
-    const hgt=152, wid=hgt*im.naturalWidth/im.naturalHeight;
-    ctx.drawImage(im, spots[i][0]-wid/2, spots[i][1], wid, hgt);
+    const wid=h*im.naturalWidth/im.naturalHeight;
+    shadow(cx,bottom+4,wid*0.42);
+    ctx.save(); ctx.translate(cx,bottom); ctx.rotate(lean||0);
+    ctx.drawImage(im,-wid/2,-h,wid,h);
+    ctx.restore();
+  }
+  const seats=tables.map(t=>({x:t.x,y:t.y+16,h:t.s?118:140}));
+  seats.push({x:596,y:366,h:132});
+  (S.patrons||[]).slice(0,5).forEach((id,i)=>{
+    const st=seats[i]; if(!st) return;
+    const lean=tension>=2 ? (st.x<480?0.055:-0.055)*Math.min(2,tension-1) : 0;
+    patron(id,st.x,st.y,st.h,lean);
+    if(tension>=2&&i<3){
+      const mx=st.x+(st.x<480?52:-52), my=st.y-st.h+34;
+      mug(mx,my,0.95);
+      ctx.strokeStyle='rgba(255,243,214,.8)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(mx,my-12,17,-2.4,-0.7); ctx.stroke();
+      if(tension>=3){ ctx.fillStyle='#ffd23f'; ctx.font='bold 30px Georgia,serif';
+        ctx.textAlign='center'; ctx.fillText('!',st.x,st.y-st.h-12); ctx.textAlign='left'; }
+    }
   });
-  tableX.forEach((x,i)=>{
-    const y=tableY[i];
-    ctx.fillStyle='#7a4a24'; ctx.beginPath(); ctx.ellipse(x,y,86,22,0,0,7); ctx.fill();
-    ctx.fillStyle='#5e3a1e'; ctx.fillRect(x-8,y,16,44);
-    ctx.fillStyle='#c9d4e8'; ctx.fillRect(x-38,y-24,16,19); ctx.fillRect(x+24,y-24,16,19);
-    ctx.fillStyle='#fff3d6'; ctx.fillRect(x-40,y-29,20,7); ctx.fillRect(x+22,y-29,20,7);
-    // candle glow
-    const g=ctx.createRadialGradient(x,y-26,2,x,y-26,52);
-    g.addColorStop(0,'rgba(255,210,63,.55)'); g.addColorStop(1,'rgba(255,210,63,0)');
-    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y-26,52,0,7); ctx.fill();
-    ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.ellipse(x,y-26,5,9,0,0,7); ctx.fill();
+  if(S.helper && !(S.patrons||[]).includes(S.helper.id)){
+    patron(S.helper.id,668,512,118,0);
+    ell(700,442,26,7,'#c9d4e8'); mug(692,442,0.8); mug(712,442,0.8);
+    line(682,452,668,478,'rgba(255,243,214,.0)',1);
+  }
+  /* tables over patrons' laps */
+  tables.forEach(t=>{
+    const s=t.s||1;
+    shadow(t.x,t.y+52*s,92*s);
+    rect(t.x-9*s,t.y,18*s,50*s,'#4a2c1a');
+    ell(t.x,t.y+50*s,34*s,8*s,'#33200f');
+    ell(t.x,t.y,92*s,24*s,'#8a5a30');
+    ell(t.x,t.y-4*s,92*s,24*s,'#a06a38');
+    ctx.strokeStyle='#5e3a1e'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(t.x,t.y-4*s,92*s,24*s,0,0,7); ctx.stroke();
+    ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.lineWidth=2;
+    [-46,0,46].forEach(o=>{ ctx.beginPath();
+      ctx.ellipse(t.x,t.y-4*s,Math.abs(o)*s+8,20*s,0,0.25,Math.PI-0.25); ctx.stroke(); });
+    mug(t.x-46*s,t.y-8*s,s); mug(t.x+40*s,t.y-6*s,s);
+    ell(t.x+2*s,t.y-8*s,20*s,6*s,'#c9d4e8'); loaf(t.x+2*s,t.y-10*s);
+    candle(t.x-8*s,t.y-14*s,0.92*s);
+    /* stools */
+    [-104,104].forEach(o=>{
+      ell(t.x+o*s,t.y+34*s,24*s,8*s,'#7a4a24');
+      rect(t.x+o*s-16*s,t.y+36*s,7*s,22*s,'#4a2c1a');
+      rect(t.x+o*s+9*s,t.y+36*s,7*s,22*s,'#4a2c1a');
+    });
   });
-  // hanging lanterns
+
+  /* ----- cellar trapdoor and barrels ----- */
+  if(has('cellar')){
+    shadow(560,594,104);
+    wood(464,550,192,40,'#4a2c1a','#241305');
+    for(let i=1;i<5;i++) line(464+i*38,552,464+i*38,588,'rgba(0,0,0,.45)',3);
+    rect(464,550,192,6,'#6b4423');
+    ctx.strokeStyle='#c9a86a'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.arc(620,570,13,0,7); ctx.stroke();
+    rect(474,560,30,9,'#3a3f4a'); rect(474,578,30,9,'#3a3f4a');
+    barrel(692,526,1.0); barrel(742,540,0.85);
+  }
+  /* construction crates */
+  if(S.construction){
+    shadow(70,580,64);
+    wood(22,528,74,52,'#8a5a30','#3a2210');
+    line(22,528,96,580,'#5e3a1e',5); line(96,528,22,580,'#5e3a1e',5);
+    wood(88,544,60,36,'#7a4a24','#3a2210');
+    ctx.save(); ctx.translate(112,528); ctx.rotate(0.7);
+    rect(-4,-30,8,34,'#c9a86a'); rect(-13,-40,26,12,'#8a8f9a'); ctx.restore();
+    [0,1,2].forEach(i=>{ ctx.save(); ctx.translate(150,566-i*11); ctx.rotate(-0.04+i*0.03);
+      wood(-52,-5,104,10,'#a06a38','#5e3a1e'); ctx.restore(); });
+  }
+
+  /* ----- hanging lanterns ----- */
   [200,480,760].forEach(x=>{
-    ctx.strokeStyle='#2c1808'; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,64); ctx.stroke();
-    const g=ctx.createRadialGradient(x,84,4,x,84,74);
+    line(x,26,x,66,'#1c0f08',4);
+    const g=ctx.createRadialGradient(x,92,4,x,92,86);
     g.addColorStop(0,'rgba(255,210,63,.5)'); g.addColorStop(1,'rgba(255,210,63,0)');
-    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,84,74,0,7); ctx.fill();
-    ctx.fillStyle='#ffd23f'; rr(ctx,x-13,66,26,36,6); ctx.fill();
-    ctx.strokeStyle='#8a6a3b'; ctx.lineWidth=3; ctx.stroke();
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,92,86,0,7); ctx.fill();
+    rect(x-15,66,30,8,'#3a2a18');
+    ctx.fillStyle='rgba(255,190,70,.92)'; rr(ctx,x-13,74,26,36,7); ctx.fill();
+    ell(x,92,6,11,'#fff3b0');
+    ctx.strokeStyle='#3a2a18'; ctx.lineWidth=3.4; rr(ctx,x-13,74,26,36,7); ctx.stroke();
+    line(x,74,x,110,'#3a2a18',2.4);
+    rect(x-16,110,32,7,'#3a2a18'); circ(x,122,4,'#c9a86a');
   });
+  if(window.GRLighting) GRLighting.sceneChanged();
 }
 window.__GR = {get S(){return S;}, settings, get choices(){return choices;}, get hl(){return hl;}};
 startTitle();
 </script>
+<script src="lighting.js"></script>
 </body>
 </html>

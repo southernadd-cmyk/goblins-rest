@@ -1,78 +1,44 @@
 # The Goblin's Rest
 
-A Switch Game Hub tavern game set in Scree's world.
+A Switch Game Hub tavern tycoon game set in Scree's world.
 The tavern where heroes and villains both drink. They organise themselves.
-You buy their loot, sell them gear, food and drink, and improve the place.
-Your prices decide whose tavern it becomes.
+You run the till, build the place room by room, and politic with the
+heroes guild, villains circle and Goblin King court.
+
+This folder is the v2 rework candidate. The published v1 is untouched.
 
 ## Play
 
-Live: https://southernadd-cmyk.github.io/goblins-rest/
-
-Open `index.html` in a browser (it works from `file://`), or serve the folder:
-
-    python3 -m http.server 8765
-
-then visit http://127.0.0.1:8765/
+Open `index.html` in a browser, or serve the folder and visit it locally.
 
 ## Controls
 
-- One switch (default): choices light up in turn. **Enter** chooses,
-  **Space** pauses or resumes scanning.
-- Two switches: **Space** moves to the next choice, **Enter** chooses.
-  Switch modes in Settings, along with scan speed and speech.
-  Settings are remembered between visits.
-- Clicking or tapping a choice also works.
-- No decision has a timer. Three choices at a time, almost always,
-  and the lit choice explains its consequence before you press.
+One switch: choices light up in turn, Enter chooses, Space pauses.
+Two switches: Space moves, Enter chooses. No screen has more than six
+scan choices, longer lists are grouped with Back present, Repeat
+information is available, and no decision has a timer. Standing price
+policy in Settings turns routine serving into one press.
 
 ## The season
 
-Six weeks to the Goblin King's feast, played as **12 open days**, two a
-week. That shape keeps a season to roughly 20 to 30 minutes of switch
-play, resumable any morning: the game saves automatically each morning
-(localStorage), and the title screen offers Resume or a new season.
+Six weeks, 12 open days. The King wants 300 shards banked and one
+legendary item. Each day: helper and supplier, today's special,
+customers and favourites, room tension, weekly politics, patron-loot
+dilemmas, building and favour spending, banking, tally.
 
-Each day: morning supplier lots, three customers (four with more tables),
-evening loot appraisal with spottable legendary prizes, one improvement,
-then banking into the **tribute chest**. Banked shards are the King's and
-stay banked, so tribute progress never dips when you spend. The King
-wants 120 shards in the chest and one legendary item for his table.
-Several prizes can be held across the season; at the feast you choose
-which one he gets, and the rest stay on your trophy shelf.
-
-Something happens every week: the King's collector (week 1), race day
-with Rivet's tab to settle (week 2), heroes and villains wanting the same
-table (week 3), Echo offering to identify a mystery bundle (week 4), the
-Marquis booking the whole tavern (week 5), then the feast (week 6).
-
-Regulars remember favours, grudges, promises and tabs across the season,
-and customers carrying three grudges stop coming while anyone else will.
-Five endings: Heroes' hall, Villains' den, Neutral ground, The quiet
-place, and The dance, computed from the chest, the prize, and hero and
-villain reputation. Exit to title is always available at the day tally;
-standalone, it returns to the title screen with the season saved.
+Tycoon ledger nightly: takings, costs, wages, upkeep, tribute.
+Base building in slots, ready tomorrow, with upkeep, capacity, comfort
+and faction draw. Favours buy protection, supply, tribute relief,
+secrets and exclusive custom. Patron loot can be returned quietly or
+publicly, displayed, fenced, blackmailed, melted, kept or refused,
+with debts, evidence and confrontations chaining across days.
 
 ## Balance
 
-`node sim.mjs` plays whole seasons with six keeper personalities (fair,
-greedy, hero-leaning, villain-leaning, generous, prize-spotter) against
-the shared tuning in `rules.js`, the same file the game loads. Current
-results (2000 seasons each): fair play pays the full tribute about a
-third of the time and lands mostly in The quiet place; hero, villain and
-prize-spotter routes pay reliably and reach their named endings; greedy
-play fills the chest but holds no prize and dances; generous play dances
-with a full heart and an empty chest. All five endings are reachable.
+`node sim.mjs 2000` plays seasons with fair, greedy, hero, villain,
+generous, spotter, regulars, neutral, guild, circle, broker, court,
+tycoon, honest and blackmailer personalities against `rules.js`.
 
-## Files
-
-- `index.html` — the game (room picture drawn in code, no libraries).
-- `rules.js` — shared tuning, reputation words, ending calculation.
-- `sim.mjs` — balance simulator.
-- `hub.config.json` — Switch Game Hub manifest (not yet listed anywhere).
-- `assets/` — Forgotten Runes patron sprites. See CREDITS.md.
-- `screenshots/` — verified screenshots.
-
-Design doc: ~/workspace/your_files/tavern-keeper-design/DESIGN.md
-Credits and licence: CREDITS.md (Forgotten Runes artwork, non-commercial,
-fan-made, free).
+Files: `index.html`, `rules.js`, `sim.mjs`, `lighting.js`,
+`sprites.js`, `hub.config.json`, `screenshots/`, `CREDITS.md`.
+Forgotten Runes artwork, non-commercial, fan-made, free.
