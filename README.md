@@ -13,8 +13,10 @@ Open `index.html` in a browser, or serve the folder and visit it locally.
 
 ## Controls
 
-One switch: choices light up in turn, Enter chooses, Space pauses.
-Two switches: Space moves, Enter chooses. No screen has more than six
+One switch: wait for the highlight and press your switch to choose.
+Two switches: Next switch moves, Select switch chooses.
+Keyboard-emulating switch mappings remain Space and Enter internally;
+player-facing switch guidance never names keyboard keys. No screen has more than six
 scan choices, longer lists are grouped with Back present, Repeat
 information is available, and no decision has a timer. Standing price
 policy in Settings turns routine serving into one press.
