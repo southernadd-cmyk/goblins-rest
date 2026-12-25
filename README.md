@@ -47,3 +47,22 @@ tycoon, honest and blackmailer personalities against `rules.js`.
 Files: `index.html`, `rules.js`, `sim.mjs`, `lighting.js`, `sound.js`,
 `sprites.js`, `hub.config.json`, `screenshots/`, `CREDITS.md`.
 Forgotten Runes artwork, non-commercial, fan-made, free.
+
+## Switch Hub preparation (0.3)
+
+The manifest follows schema v1; the Switch listing is deliberately disabled until
+the new build has been validated in a real Hub launch. The same-origin Switch Hub
+bridge accepts scan, speech and display preferences, requests them at launch,
+uses a separate per-profile season key, sends completed-game milestone events,
+and provides a reversible Return to Hub action through Read / menu.
+
+Read / menu gives switch-operable pages of story and choice descriptions and can
+repeat information. Long decision screens give the story more room. Completed
+tallies are resumable without replaying the day; an unfinished day resumes from
+its morning checkpoint. Starting a replacement season requires confirmation.
+
+Run the desktop/mobile and same-origin host-fixture regression with
+`python tests/playtest-regression.py` after installing Playwright and Chromium.
+The fixture validates the game's side of the bridge, not the deployed Hub or
+physical switches. Real Hub preview, acoustic checks, and physical-switch
+playtesting remain release gates before switching the manifest flag on.
