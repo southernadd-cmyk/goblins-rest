@@ -41,7 +41,7 @@ def play(page, viewport):
     # Park the pointer on a plaque while auto-scanning: it must advance despite the pointer.
     choices.first.hover()
     expect(selected).not_to_have_text(re.compile('^Open the tavern'), timeout=5000)
-    choices.filter(has_text='Settings').click()
+    choices.filter(has_text=re.compile('^Settings')).click()
     choices.filter(has_text='Scanning: one switch auto').click()
     expect(story).to_contain_text('two switches, manual')
     # The selected option is updated in-place and no pointer hover steals it.
