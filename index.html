@@ -478,6 +478,45 @@ body.tally-mode .tally-page{color:var(--muted);font-weight:bold;}
   body.tally-mode main{grid-template-areas:"story" "dock";grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;}
   body.tally-mode #roomwrap{display:none;}
 }
+
+/* Reading-first layout: keep tavern art, give decisions more room, and make
+   visual access preferences explicit. The Read / menu action pages all text. */
+main{grid-template-columns:minmax(0,55fr) minmax(330px,45fr);}
+#story{scrollbar-gutter:stable;}
+#story p{line-height:1.42;}
+#preview{max-height:7.4rem;}
+body:not(.title-mode) #preview{height:5.6rem;min-height:5.6rem;max-height:5.6rem;}
+#choices button.choice:focus-visible{outline:3px solid white;outline-offset:2px;}
+button.choice{overflow-wrap:anywhere;}
+#hint{white-space:normal;overflow:visible;text-overflow:clip;}
+header{flex-wrap:wrap;gap:.25rem .7rem;}
+header .stat+.stat{padding-left:.65rem;}
+html[data-large-text="true"] #story p,html[data-large-text="true"] #preview{font-size:1.22rem;}
+html[data-large-text="true"] button.choice{font-size:1.15rem;}
+html[data-contrast="high"] #story,html[data-contrast="high"] #preview{background:#000;color:#fff;border-color:#fff;}
+html[data-contrast="high"] #story p,html[data-contrast="high"] #story h1{color:#fff;text-shadow:none;}
+html[data-contrast="high"] button.choice:not(.hl){background:#000;color:#fff;border-color:#fff;text-shadow:none;}
+html[data-contrast="high"] button.choice:not(.hl) small{color:#fff;}
+html[data-highlight="cyan"] button.choice.hl{background:#4ff3ff;color:#001219;}
+html[data-highlight="white"] button.choice.hl{background:#fff;color:#000;}
+html[data-highlight="pink"] button.choice.hl{background:#ff99d8;color:#210015;}
+html[data-highlight] button.choice.hl small{color:#211019;}
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation:none!important;transition:none!important;}
+body.review-mode #roomwrap,body.story-roomless #roomwrap{display:none;}
+body.review-mode main,body.story-roomless main{grid-template-areas:"story" "dock";grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;}
+@media(max-width:820px){
+  main{grid-template-columns:minmax(0,1fr);}
+  body:not(.title-mode) #roomwrap{width:auto;max-height:160px;justify-content:center;align-self:center;}
+  body:not(.title-mode) #roomwrap canvas{width:auto;max-height:144px;}
+  #choices{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #preview{max-height:5.2rem;}
+  body:not(.title-mode) #preview{height:5.2rem;min-height:5.2rem;max-height:5.2rem;}
+  body.title-mode #story .title-feast{display:block;font-size:.85rem;margin:.4rem auto;}
+  body.title-mode #roomwrap{min-height:230px;}
+  body.title-mode .title-sign .carved{font-size:1.35rem;}
+  body.title-mode #story .title-feast{max-width:92%;}
+}
+@media(max-height:540px){body:not(.title-mode) #roomwrap{display:none;}body:not(.title-mode) main{grid-template-areas:"story" "dock";grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;}}
 </style>
 </head>
 <body>
@@ -504,6 +543,7 @@ body.tally-mode .tally-page{color:var(--muted);font-weight:bold;}
 </main>
 <footer id="hint"></footer>
 <div class="sr" id="sr-live" aria-live="assertive"></div>
+<script src="hub-bridge.js"></script>
 <script src="rules.js"></script>
 <script src="sprites.js"></script>
 <script>
@@ -535,29 +575,63 @@ function freshState(){
   };
 }
 let S = freshState();
-const settings = { mode:'auto', interval:2000, speech:true, lighting:true, sound:true, music:true, volume:0.8, scanTick:false, paused:false };
+const settings = { mode:'auto', interval:2000, speech:true, lighting:true, sound:true, music:true, volume:0.8, scanTick:false, paused:false, spaceBrake:true, inputSensitivity:50, waitForSpeech:false, parking:'off', loopsBeforeParking:2, voiceName:null, voiceIndex:-1, rate:1.02, pitch:1, speechVolume:1 };
 try{
   const savedSettings = JSON.parse(localStorage.getItem('goblins-rest-settings')||'null');
   if(savedSettings) Object.assign(settings, savedSettings, {paused:false});
 }catch(e){}
 function saveSettings(){
   try{ localStorage.setItem('goblins-rest-settings',
-    JSON.stringify({mode:settings.mode, interval:settings.interval, speech:settings.speech, lighting:settings.lighting, sound:settings.sound, music:settings.music, volume:settings.volume, scanTick:settings.scanTick})); }catch(e){}
+    JSON.stringify({...JSON.parse(localStorage.getItem('goblins-rest-settings')||'{}'), ...(GRHub.active?{}:{mode:settings.mode,interval:settings.interval,speech:settings.speech}), lighting:settings.lighting, sound:settings.sound, music:settings.music, volume:settings.volume, scanTick:settings.scanTick})); }catch(e){}
 }
 function sfx(name,arg){ if(window.GRSound) GRSound.play(name,arg); }
 function soundUnlock(){ if(window.GRSound) GRSound.unlock(); }
-const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const osReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reducedMotion = osReducedMotion;
 const FX = {doorUntil:0, sparkles:[], shakeUntil:0, phase:'', phaseAt:0};
+function applyHubSettings(type,v){
+  if(!v||typeof v!=='object')return;
+  if(type==='narbe-scan-settings'){
+    if(typeof v.autoScan==='boolean')settings.mode=v.autoScan?'auto':'manual';
+    if([1000,2000,3000,4000,5000].includes(v.scanInterval))settings.interval=v.scanInterval;
+    else if([0,1,2,3,4].includes(v.scanSpeedIndex))settings.interval=(v.scanSpeedIndex+1)*1000;
+    if([50,100,200,300].includes(v.inputSensitivity))settings.inputSensitivity=v.inputSensitivity;
+    if(typeof v.spaceBrake==='boolean')settings.spaceBrake=v.spaceBrake;
+    if(typeof v.waitForSpeech==='boolean')settings.waitForSpeech=v.waitForSpeech;
+    if(['off','chosen','auto'].includes(v.parking))settings.parking=v.parking;
+    if([1,2,3].includes(v.loopsBeforeParking))settings.loopsBeforeParking=v.loopsBeforeParking;
+  }else if(type==='narbe-voice-settings'){
+    if(typeof v.ttsEnabled==='boolean')settings.speech=v.ttsEnabled;
+    if(typeof v.voiceName==='string'||v.voiceName===null)settings.voiceName=v.voiceName;
+    if(Number.isInteger(v.voiceIndex)&&v.voiceIndex>=-1)settings.voiceIndex=v.voiceIndex;
+    if(typeof v.rate==='number'&&v.rate>=.5&&v.rate<=2)settings.rate=v.rate;
+    if(typeof v.pitch==='number'&&v.pitch>=0&&v.pitch<=2)settings.pitch=v.pitch;
+    if(typeof v.volume==='number'&&v.volume>=0&&v.volume<=1)settings.speechVolume=v.volume;
+  }else if(type==='switch-hub-display-settings'){
+    if(typeof v.highContrast==='boolean')document.documentElement.dataset.contrast=v.highContrast?'high':'normal';
+    if(typeof v.largeText==='boolean')document.documentElement.dataset.largeText=String(v.largeText);
+    if(['yellow','cyan','white','pink'].includes(v.highlight))document.documentElement.dataset.highlight=v.highlight;
+    if(typeof v.reducedMotion==='boolean'){reducedMotion=osReducedMotion||v.reducedMotion;document.documentElement.dataset.motion=reducedMotion?'reduced':'normal';}
+  }
+}
+function shareScan(patch){if(GRHub.active)GRHub.send({type:'narbe-scan-settings-changed',settings:patch});else saveSettings();}
+function shareVoice(patch){if(GRHub.active)GRHub.send({type:'narbe-voice-settings-changed',settings:patch});else saveSettings();}
+for(const name of ['narbe-scan-settings','narbe-voice-settings'])applyHubSettings(name,GRHub.shared(name));
+
 function fxSparkle(x,y,n){ if(reducedMotion) return;
   for(let i=0;i<(n||10);i++) FX.sparkles.push({x:x+(Math.random()-0.5)*90,y:y+(Math.random()-0.5)*30,
     vx:(Math.random()-0.5)*36,vy:-26-Math.random()*44,at:performance.now(),life:750+Math.random()*500}); }
-function saveGame(){
-  try{ localStorage.setItem('goblins-rest-save', JSON.stringify(S)); }catch(e){}
+function saveGame(checkpoint){
+  if(!GRHub.saveKey)return;
+  try{ localStorage.setItem(GRHub.saveKey, JSON.stringify({...S,checkpoint})); }catch(e){}
 }
 function loadSave(){
-  try{ return JSON.parse(localStorage.getItem('goblins-rest-save')||'null'); }catch(e){ return null; }
+  if(!GRHub.saveKey)return null;
+  try{ return JSON.parse(localStorage.getItem(GRHub.saveKey)||'null'); }catch(e){ return null; }
 }
-function clearSave(){ try{ localStorage.removeItem('goblins-rest-save'); }catch(e){} }
+function clearSave(){ if(GRHub.saveKey)try{ localStorage.removeItem(GRHub.saveKey); }catch(e){} }
+function atTally(save){return save.checkpoint==='tally'||(!save.checkpoint&&save.tallyDoneDay===save.day);}
+
 function weekOf(day){ return window.GR_RULES.weekOf(day); }
 function daysToFeast(day){ return window.GR_RULES.daysToFeast(day); }
 const CAST = {
@@ -601,7 +675,7 @@ function applyFavourite(id, kind, cat, specialId){
   const known=!!S.knownTastes[id];
   const tip=known?TUNING.favouriteKnownTip:TUNING.favouriteTip;
   S.shards+=tip; ledger('takings',tip); S.totals.earned+=tip; mem(id).favours++;
-  if(!known){ S.knownTastes[id]=true; S.totals.favouritesFound++; earnFavour(cast.side,1,cast.name+' favourite'); sfx('favourite'); fxSparkle(480,300,14); }
+  if(!known){ GRHub.unlock('first-favourite'); S.knownTastes[id]=true; S.totals.favouritesFound++; earnFavour(cast.side,1,cast.name+' favourite'); sfx('favourite'); fxSparkle(480,300,14); }
   S.dayLog.push((known?'Served ':'Discovered ')+cast.name+'\'s favourite. Tip '+tip+' shards.');
   return '<p><b>'+(known?'Favourite served.':'Favourite discovered.')+'</b> '+f.text+
     ' '+cast.name+' tips '+tip+' shards and the room sees a keeper who listens.</p>';
@@ -673,35 +747,92 @@ function payStock(cost){ Object.entries(cost).forEach(([k,v])=>S.shelves[k]-=v);
 /* ---------- scan engine ---------- */
 let choices=[], hl=0, scanTimer=null, interacted=false, pendingResult='';
 const $=id=>document.getElementById(id);
+let speechToken=0, speaking=false, speechLimit=null, parked=false, scanLoops=0, parkAfterScreen=false;
+function stopSpeech(){
+  speechToken++; speaking=false; clearTimeout(speechLimit);
+  if('speechSynthesis' in window)try{speechSynthesis.cancel();}catch(e){}
+  if(window.GRSound) GRSound.duck(false);
+}
 function speak(text){
+  stopSpeech();
   if(!settings.speech || !interacted || !('speechSynthesis' in window)) return;
+  const token=speechToken;
   try{
-    speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.rate=1.02;
-    u.onstart=()=>{ if(window.GRSound) GRSound.duck(true); };
-    const unduck=()=>{ if(window.GRSound) GRSound.duck(false); };
-    u.onend=unduck; u.onerror=unduck;
+    u.rate=settings.rate; u.pitch=settings.pitch; u.volume=settings.speechVolume;
+    const voices=speechSynthesis.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang));
+    const voice=voices.find(v=>v.name===settings.voiceName)||(settings.voiceName?voices[0]:voices[settings.voiceIndex]||voices[0]);
+    if(voice)u.voice=voice;
+    speaking=true;
+    const finish=()=>{if(token!==speechToken)return; speaking=false; clearTimeout(speechLimit); if(window.GRSound)GRSound.duck(false); if(detailedReading){detailedReading=false;restartScan();}};
+    u.onstart=()=>{ if(token===speechToken&&window.GRSound) GRSound.duck(true); };
+    u.onend=finish; u.onerror=finish;
+    speechLimit=setTimeout(finish,Math.min(45000,4000+text.length*100));
     speechSynthesis.speak(u);
-    /* safety: never stay ducked if the browser drops the end event */
-    setTimeout(()=>{ if(!speechSynthesis.speaking) unduck(); }, 4000+text.length*90);
-  }catch(e){}
+  }catch(e){speaking=false;}
 }
-function setChoices(list){
-  let finalList=list.slice();
-  if(finalList.length<6 && !finalList.some(c=>c.repeat)){
-    finalList.push({label:'Repeat information', sub:'Hear this screen again', repeat:true,
-      preview:'Repeat the story and the highlighted consequence. Nothing changes and the day waits.',
-      action:()=>{
-        const storyText=$('storybody').innerText;
-        $('sr-live').textContent=storyText;
-        speak(storyText);
-        setChoices(list);
-      }});
+let currentStoryHTML='', currentStoryText='', reviewActive=false, detailedReading=false;
+function setChoices(list,page=0){
+  // At most six controls, including a reachable utility action. Preserve every choice.
+  const visible = list.length<=5?list:list.slice(page*4,page*4+4);
+  const more=list.length>5;
+  const finalList=visible.slice();
+  if(more)finalList.push({label:'More choices',sub:'Page '+(page+1)+' of '+Math.ceil(list.length/4),
+    preview:'Show the next page of decisions.',action:()=>setChoices(list,(page+1)%Math.ceil(list.length/4))});
+  if(!reviewActive)finalList.push({label:'Read / menu',sub:'Review story, settings'+(GRHub.active?', exit':''),
+    preview:'Read all the story in pages, repeat it aloud, or change settings without advancing the day.',
+    action:()=>reviewMenu(()=>setChoices(list,page),list)});
+  choices=finalList; hl=GRHub.active?-1:0; scanLoops=0;
+  parked=parkAfterScreen&&settings.mode==='auto'&&settings.parking==='chosen';parkAfterScreen=false;
+  renderChoices(true); fitStory(); announce(); restartScan();
+}
+function reviewMenu(back, decisions){
+  const phase=S.phase, html=currentStoryHTML, text=currentStoryText, patrons=S.patrons.slice();
+  const restore=()=>{reviewActive=false;story(phase,html,patrons,true);back();};
+  const pages=[];
+  let line='';
+  const information=text+' '+decisions.map(c=>c.label+'. '+(c.preview||'')).join(' ');
+  for(const word of information.split(/\s+/)){
+    if(line&&(line+' '+word).length>180){pages.push(line);line='';}
+    line+=(line?' ':'')+word;
   }
-  if(finalList.length>6) finalList=finalList.slice(0,6);
-  choices=finalList; hl=0; renderChoices(true); restartScan(); announce();
+  if(line)pages.push(line);
+  if(!pages.length)pages.push('No more information on this screen.');
+  function read(page){
+    reviewActive=true;story('Read screen','<h1>Screen information</h1><p>'+escapeHtml(pages[page])+'</p><p>Page '+(page+1)+' of '+pages.length+'</p>',patrons,true);
+    const nav=[];
+    if(page<pages.length-1)nav.push({label:'Next page',preview:'Continue reading.',action:()=>read(page+1)});
+    if(page>0)nav.push({label:'Previous page',preview:'Read the previous page.',action:()=>read(page-1)});
+    nav.push({label:'Repeat page',preview:'Hear this page again.',action:()=>readAloud(pages[page])});
+    nav.push({label:'Back to decisions',preview:'Return without changing the day.',action:restore});
+    setChoices(nav);
+  }
+  reviewActive=true;
+  story('Read / menu','<h1>Read or pause</h1><p>No time passes here. Read the story, change settings or return to the decisions.</p>',patrons,true);
+  const list=[{label:'Read story',preview:'Read the complete story and choice explanations in short pages.',action:()=>read(0)},
+    {label:'Repeat information',preview:'Hear the complete screen.',action:()=>readAloud(text)},
+    {label:'Settings',preview:'Adjust scanning, speech and sound.',action:()=>{reviewActive=false;settingsScreen(restore);}},
+    {label:'Back to decisions',preview:'Return without changing the day.',action:restore}];
+  if(GRHub.active)list.splice(3,0,{label:'Return to Hub',preview:'Leave the tavern. Only the latest morning or completed day is saved.',action:()=>confirmExit(restore)});
+  setChoices(list);
 }
+function readAloud(text){
+  detailedReading=true; $('sr-live').textContent=text; speak(text); restartScan();
+  if(!speaking)detailedReading=false;
+}
+function confirmExit(back){
+  reviewActive=true;story('Leave the Rest','<h1>Return to the Hub?</h1><p>Your latest morning or completed day is saved. Unfinished decisions since then will be replayed.</p>',S.patrons,true);
+  setChoices([{label:'Cancel',preview:'Stay in the game.',action:back},
+    {label:'Return to Hub',preview:'Leave the game and return to the catalogue.',action:()=>{stopSpeech();GRHub.send({action:'focusBackButton'});}}]);
+}
+function fitStory(){
+  const body=document.body, card=$('story');
+  body.classList.remove('story-roomless');
+  if(!body.classList.contains('title-mode')&&!body.classList.contains('review-mode')&&card.scrollHeight>card.clientHeight+2){
+    body.classList.add('story-roomless');
+  }
+}
+window.addEventListener('resize',fitStory);
 function renderChoices(rebuild=false){
   const box=$('choices');
   if(rebuild){
@@ -726,7 +857,7 @@ function renderChoices(rebuild=false){
       b.innerHTML='';
       b.appendChild(document.createTextNode(c.label));
       if(c.sub){ const s=document.createElement('small'); s.textContent=c.sub; b.appendChild(s); }
-      b.addEventListener('click',()=>{ interacted=true; soundUnlock(); hl=i; renderChoices(); announce(false); choose(); });
+      b.addEventListener('click',()=>{ interacted=true; soundUnlock(); hl=i; parked=false; detailedReading=false; renderChoices(); announce(false); choose(); });
       box.appendChild(b);
     });
   }
@@ -740,55 +871,83 @@ function renderChoices(rebuild=false){
     if(!document.body.classList.contains('title-mode') && (r.bottom>window.innerHeight||r.top<0)) hlBtn.scrollIntoView({block:'nearest'});
   }
   const c=choices[hl];
-  $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '';
+  $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '<b>Ready.</b> '+(settings.mode==='manual'?'Space moves to the first choice.':'Wait for the first choice to light up.');
   updateHeader(); updateHint();
 }
 function escapeHtml(s){ return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 function announce(say=true){
-  const c=choices[hl]; if(!c) return;
+  const c=choices[hl]; if(!c){stopSpeech();$('sr-live').textContent=parked?'Scanning parked.':'Ready. No choice selected.';return;}
   $('sr-live').textContent=c.label+'. '+(c.preview||'');
   if(say) speak(c.label+'. '+(c.preview||''));
 }
+function advance(dir=1){
+  if(!choices.length)return;
+  if(GRHub.active){
+    if(dir===1){hl=hl===choices.length-1?-1:hl+1;if(hl===-1){scanLoops++;if(settings.mode==='auto'&&settings.parking==='auto'&&scanLoops>=settings.loopsBeforeParking)parked=true;}}
+    else hl=hl<=-1?choices.length-1:hl-1;
+  }else hl=(hl+dir+choices.length)%choices.length;
+  if(window.GRSound)GRSound.tick();renderChoices();announce();
+}
 function restartScan(){
-  clearInterval(scanTimer); scanTimer=null;
-  if(settings.mode==='auto' && !settings.paused && choices.length>1){
-    scanTimer=setInterval(()=>{ hl=(hl+1)%choices.length; if(window.GRSound) GRSound.tick(); renderChoices(); announce(); }, settings.interval);
+  clearTimeout(scanTimer);scanTimer=null;
+  if(settings.mode==='auto'&&!settings.paused&&!parked&&!document.hidden&&choices.length){
+    let started=performance.now(),waiting=(detailedReading||settings.waitForSpeech)&&speaking;
+    function tick(){
+      if(document.hidden||settings.paused||parked)return;
+      if((detailedReading||settings.waitForSpeech)&&speaking){waiting=true;scanTimer=setTimeout(tick,100);return;}
+      if(waiting){waiting=false;started=performance.now();scanTimer=setTimeout(tick,settings.interval);return;}
+      if(detailedReading)detailedReading=false;
+      const remaining=settings.interval-(performance.now()-started);
+      if(remaining>0){scanTimer=setTimeout(tick,remaining);return;}
+      advance();restartScan();
+    }
+    scanTimer=setTimeout(tick,settings.interval);
   }
   updateHint();
 }
 function choose(){
-  const c=choices[hl]; if(!c) return;
-  soundUnlock();
-  sfx(/^Back/.test(c.label)?'back':'select');
-  clearInterval(scanTimer);
-  if('speechSynthesis' in window) try{speechSynthesis.cancel();}catch(e){}
-  c.action();
+  if(detailedReading){detailedReading=false;stopSpeech();restartScan();return;}
+  if(parked){parked=false;scanLoops=0;restartScan();return;}
+  const c=choices[hl];if(!c)return;
+  soundUnlock();sfx(/^Back/.test(c.label)?'back':'select');clearTimeout(scanTimer);stopSpeech();
+  parkAfterScreen=GRHub.active&&settings.parking==='chosen';c.action();
 }
+const accepted={};
+function acceptPress(e){
+  if(e.repeat)return false;
+  const key=e.key===' '||e.code==='Space'?'Space':e.key;
+  const time=performance.now(), last=accepted[key];if(GRHub.active&&last&&(!last.released||time-last.at<settings.inputSensitivity))return false;
+  accepted[key]={at:time,released:false};return true;
+}
+document.addEventListener('keyup',e=>{const key=e.key===' '||e.code==='Space'?'Space':e.key;if(accepted[key]){accepted[key].released=true;accepted[key].at=performance.now();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(scanTimer);stopSpeech();}else{for(const key of Object.keys(accepted))delete accepted[key];restartScan();}});
 document.addEventListener('keydown',e=>{
-  if(e.repeat) return;
-  if(e.key==='Enter'){ e.preventDefault(); interacted=true; soundUnlock(); choose(); }
-  else if(e.key===' ' || e.code==='Space'){
-    e.preventDefault(); interacted=true; soundUnlock();
+  if(!['Enter',' ','ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)&&e.code!=='Space')return;
+  e.preventDefault();if(!acceptPress(e))return;interacted=true;soundUnlock();
+  if(detailedReading){detailedReading=false;stopSpeech();restartScan();return;}
+  if(e.key==='Enter'){choose();return;}
+  if(e.key===' '||e.code==='Space'){
     if(settings.mode==='auto'){
-      settings.paused=!settings.paused; restartScan();
-      $('preview').innerHTML = settings.paused
-        ? '<b>Scanning paused.</b> Press Space to carry on, Enter to choose the lit option.'
-        : '<b>Scanning.</b> Press Enter when the choice you want is lit.';
+      if(!settings.spaceBrake)return;
+      settings.paused=!settings.paused;restartScan();
       speak(settings.paused?'Scanning paused.':'Scanning.');
-    }else{
-      hl=(hl+1)%choices.length; if(window.GRSound) GRSound.tick(); renderChoices(); announce();
-    }
-  }
-  else if(e.key==='ArrowDown'||e.key==='ArrowRight'){ e.preventDefault(); hl=(hl+1)%choices.length; renderChoices(); announce(); }
-  else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ e.preventDefault(); hl=(hl-1+choices.length)%choices.length; renderChoices(); announce(); }
+    }else{advance();restartScan();}
+  }else{advance(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1);restartScan();}
 });
 function updateHint(){
-  const mode = settings.mode==='auto'
-    ? (settings.paused?'Auto scanning is <b>paused</b>. <b>Space</b> resumes, <b>Enter</b> chooses.'
-                       :'Auto scanning. <b>Enter</b> chooses the lit option, <b>Space</b> pauses.')
-    : 'Two-switch scanning. <b>Space</b> moves to the next choice, <b>Enter</b> chooses.';
-  $('hint').innerHTML = mode+' Clicking or tapping a choice also works. There is no timer on any decision. The day waits for the keeper.';
+  const mode=parked?'Scanning parked. <b>Enter</b> resumes without choosing.':settings.mode==='auto'
+    ?(settings.paused?'Auto scanning paused. <b>Space</b> resumes, <b>Enter</b> chooses.':'Auto scanning. <b>Enter</b> chooses.'+(settings.spaceBrake?' <b>Space</b> pauses.':''))
+    :'Two-switch scanning. <b>Space</b> moves, <b>Enter</b> chooses.';
+  $('hint').innerHTML=mode+' Click or tap also works. No timed decisions.';
 }
+window.addEventListener('message',e=>{
+  if(!GRHub.validEvent(e)||!e.data||typeof e.data.type!=='string')return;
+  const type=e.data.type.replace(/-changed$/,'');
+  if(!['narbe-scan-settings','narbe-voice-settings','switch-hub-display-settings'].includes(type)||!e.data.type.endsWith('-changed'))return;
+  const before=JSON.stringify(settings);applyHubSettings(type,e.data.settings);
+  if(before!==JSON.stringify(settings)){stopSpeech();parked=false;scanLoops=0;restartScan();}
+  if(type==='switch-hub-display-settings'){fitStory();drawRoom();if(window.GRLighting)GRLighting.refresh();}
+});
 function favourPips(n){
   const full=Math.max(0,Math.min(6,n));
   return '<span class="pips" aria-hidden="true">'+'●'.repeat(full)+'○'.repeat(6-full)+'</span>';
@@ -799,13 +958,11 @@ function updateHeader(){
   $('h-shelves').innerHTML='<span class="ic" title="Shelves">▦</span><span class="lbl">food</span> <b>'+S.shelves.food+'</b> · <span class="lbl">gear</span> <b>'+S.shelves.gear+'</b> · <span class="lbl">curios</span> <b>'+S.shelves.curios+'</b>'+
     (S.special&&S.special.left>0?' ♨<b>x'+S.special.left+'</b>':'')+
     (S.tension>0?' <span title="Room tension">'+'▲'.repeat(Math.min(3,S.tension))+'</span>':'');
-  $('h-favours').innerHTML='<span title="Heroes favour">⚔</span>'+favourPips(S.favours.heroes)+
-    ' <span title="Villains favour">♜</span>'+favourPips(S.favours.villains)+
-    ' <span title="Court favour">♚</span>'+favourPips(S.favours.court);
+  $('h-favours').innerHTML='<span title="Heroes favour">⚔ Heroes '+S.favours.heroes+'</span> · <span title="Villains favour">♜ Villains '+S.favours.villains+'</span> · <span title="Court favour">♚ Court '+S.favours.court+'</span>';
   const pct=Math.max(0,Math.min(100,Math.round(S.chest/TRIBUTE_TARGET*100)));
   $('h-tribute').innerHTML='<span class="ic">⚑</span>Chest <span class="chestbar" aria-hidden="true"><i style="width:'+pct+'%"></i></span><b>'+S.chest+'/'+TRIBUTE_TARGET+'</b>'+(S.prizes.length?' ✦<b>'+S.prizes.length+'</b>':'');
 }
-function story(phase, html, patrons){
+function story(phase, html, patrons, restoring=false){
   const phaseChanged = FX.phase!==phase;
   S.phase=phase; $('phase').textContent=phase;
   if(phaseChanged){ FX.phase=phase; FX.phaseAt=performance.now();
@@ -825,15 +982,17 @@ function story(phase, html, patrons){
   }
   document.body.classList.toggle('title-mode', phase==='The Goblin\'s Rest');
   document.body.classList.toggle('tally-mode', / · Tally$/.test(phase));
+  document.body.classList.toggle('review-mode', ['Read screen','Read / menu','Leave the Rest'].includes(phase));
   if(phase==='The Goblin\'s Rest') window.scrollTo(0,0);
-  html=pendingResult+tutorialNote(phase)+html; pendingResult='';
+  if(!restoring){html=pendingResult+tutorialNote(phase)+html;pendingResult='';}
   const whoMatch=html.match(/class="who">([^<]+)</);
-  if(whoMatch){
+  if(whoMatch&&!restoring){
     const whoEntry=Object.values(CAST).find(c=>c.name===whoMatch[1]);
     if(whoEntry) html=html.replace('<h1>','<figure class="portrait-wrap"><img class="portrait" alt="" src="'+whoEntry.img+'"><figcaption>'+whoEntry.name+'</figcaption></figure><h1>',1);
   }
   $('story').classList.toggle('dense', /Tally/.test(phase) || html.includes('tutorial-note'));
   $('storybody').innerHTML=html; $('story').scrollTop=0;
+  if(!reviewActive){currentStoryHTML=html;currentStoryText=$('storybody').innerText;}
   if(patrons) S.patrons=patrons;
   drawRoom(); updateHeader();
 }
@@ -1025,22 +1184,23 @@ function startTitle(){
     'He wants <b>'+TRIBUTE_TARGET+' shards</b> banked in the tribute chest, '+
     'and one legendary item for his table. You start with <b>'+TUNING.startShards+' shards</b>.</p>'+
     (oldSave ? '<p class="title-note">An older saved season was retired by the loop rework, so its numbers cannot mislead the new game. Start fresh below.</p>' : '')+
-    (resumable ? '<p class="title-note">A season is saved at the morning of day '+save.day+' (week '+weekOf(save.day)+
+    (!GRHub.saveKey?'<p class="title-note">This launch has no valid save profile. Progress will not be saved.</p>':'')+
+    (resumable ? '<p class="title-note">A season is saved at '+(atTally(save)?'the completed tally of day ':'the morning of day ')+save.day+' (week '+weekOf(save.day)+
       '), with '+save.shards+' shards in hand and '+save.chest+' in the tribute chest.</p>' : ''),
     ['rivet','midge','gristle']);
   const list=[];
   if(resumable){
-    list.push({label:'Resume the season', sub:'Morning of day '+save.day+', week '+weekOf(save.day),
-      preview:'Pick up exactly where the saved morning begins: shards, shelves, reputation, improvements, tabs and grudges intact.',
-      action:()=>{ S = Object.assign(freshState(), save); S.version=2; morning(true); }});
+    list.push({label:'Resume the season', sub:(atTally(save)?'Tally of day ':'Morning of day ')+save.day+', week '+weekOf(save.day),
+      preview:'Resume the last saved morning or completed tally with your stock, tribute and reputations intact.',
+      action:()=>{ S = Object.assign(freshState(), save); S.version=2; if(atTally(save))tally();else morning(true); }});
   }
   list.push({label: resumable?'Start a new season':'Open the tavern',
     sub:'Day 1 of '+SEASON_DAYS+', six weeks to the feast',
     preview:'A fresh season. Morning first: the supplier, then customers, then loot, then improvements and the tribute chest. About two minutes a day.'+
       (resumable?' The saved season is replaced.':''),
-    action:()=>{ S = freshState(); clearSave(); morning(); }});
+    action:()=>startNewSeason(resumable,false)});
   list.push({label:'How to play', sub:'The keeper\'s handbook',
-    preview:'Three choices at a time. The lit choice explains itself before you press. No timers, ever.',
+    preview:'The lit choice explains itself before you press. Read / menu is available on every decision. No timers.',
     action:howTo});
   list.push({label:'Regulars handbook', sub:'Known tastes and hints',
     preview:'See what you have learned about each regular, and the hints they have dropped.',
@@ -1050,10 +1210,17 @@ function startTitle(){
     action:()=>settingsScreen(startTitle)});
   setChoices(list);
 }
+function startNewSeason(confirm, guided){
+  const begin=()=>{S=freshState();if(guided)S.tutorial=true;clearSave();morning();};
+  if(!confirm){begin();return;}
+  story('New season','<h1>Start a new season?</h1><p>This replaces the saved tavern in this profile. Cancel to keep your current progress.</p>',S.patrons);
+  setChoices([{label:'Cancel',preview:'Keep the existing season.',action:startTitle},
+    {label:'Start fresh',preview:'Replace the existing season with a new tavern.',action:begin}]);
+}
 function howTo(){
   story('How to play',
     '<h1>Learn by keeping</h1>'+
-    '<p>The first day teaches by playing: scanning, buying, specials, serving, loot dilemmas, building, favours and banking. '+
+    '<p>Run a tavern for 12 days. Bank 300 shards and keep a legendary item for the King\'s feast. The first day teaches by playing: buy stock, serve patrons, trade loot, build and bank tribute. '+
     'One idea per screen, real choices throughout. Skip it any time from the helper screen.</p>'+
     '<p>Tycoon at heart: prices, stock, wages and upkeep feed the nightly ledger. '+
     'Base building in slots. Politicking with guild, circle and court.</p>',
@@ -1061,7 +1228,7 @@ function howTo(){
   setChoices([
     {label:'Play the tutorial day',sub:'Guided first season',
      preview:'Start a fresh season with keeper notes on each new system. The choices are real and the season counts.',
-     action:()=>{ S=freshState(); S.tutorial=true; clearSave(); morning(); }},
+     action:()=>startNewSeason(!!loadSave(),true)},
     {label:'Regulars handbook',sub:'Reference',
      preview:'Known tastes and hints, grouped by guild, circle and court.',
      action:()=>regularsHandbook(howTo)},
@@ -1081,13 +1248,13 @@ function settingsScreen(back){
      preview: settings.mode==='auto'
        ? 'Now: choices light up in turn, Enter chooses, Space pauses. Switch to two-switch: Space moves, Enter chooses.'
        : 'Now: Space moves to the next choice, Enter chooses. Switch to one-switch auto scanning.',
-     action:()=>{ settings.mode = settings.mode==='auto'?'manual':'auto'; settings.paused=false; saveSettings(); settingsScreen(back); }},
+     action:()=>{ settings.mode = settings.mode==='auto'?'manual':'auto'; settings.paused=false; shareScan({autoScan:settings.mode==='auto'}); settingsScreen(back); }},
     {label:'Scan speed: '+(settings.interval/1000)+' seconds', sub:'Tap to change',
-     preview:'Cycles through 1.2, 2 and 3 seconds per choice. Slower is calmer. The game never hurries you either way.',
-     action:()=>{ settings.interval = settings.interval===1200?2000:(settings.interval===2000?3000:1200); saveSettings(); settingsScreen(back); }},
+     preview:'Changes the scan interval. Slower is calmer. The game never hurries you either way.',
+     action:()=>{ settings.interval=GRHub.active?(settings.interval%5000)+1000:(settings.interval===1200?2000:(settings.interval===2000?3000:1200)); shareScan({scanInterval:settings.interval}); settingsScreen(back); }},
     {label:'Speech: '+(settings.speech?'on':'off'), sub:'Tap to switch',
      preview:'Spoken choices and previews, read aloud as each choice lights up. Tavern sound dips while speech speaks.',
-     action:()=>{ settings.speech=!settings.speech; saveSettings(); settingsScreen(back); }},
+     action:()=>{ settings.speech=!settings.speech; shareVoice({ttsEnabled:settings.speech}); settingsScreen(back); }},
     {label:'Sound: '+(settings.sound?'on':'off'), sub:settings.sound?'Tap to mute everything':'Tap for tavern sound',
      preview:'Tavern murmur, fire, rain, coins, bells and stings, all made in the browser. '+
        (settings.sound?'One press mutes all of it. Speech is separate.':'Sound is off. Speech still works.'),
@@ -1188,14 +1355,14 @@ function morningSupplier(resumed){
   let buildLine='';
   if(S.construction && S.construction.readyDay<=S.day){
     const imp=IMPROVEMENTS.find(x=>x.id===S.construction.id);
-    S.improvements.push(imp.id); S.construction=null; sfx('buildDone'); fxSparkle(480,300,16);
+    S.improvements.push(imp.id); S.construction=null; GRHub.unlock('first-improvement'); sfx('buildDone'); fxSparkle(480,300,16);
     if(imp.id==='stage'||imp.id==='hero-table'){ S.rep.heroes+=2; S.rep.villains-=1; }
     if(imp.id==='backroom'||imp.id==='villain-booth'){ S.rep.villains+=2; S.rep.heroes-=1; }
     if(imp.id==='trophy'||imp.id==='noticeboard'){ S.rep.heroes+=1; S.rep.villains+=1; }
     buildLine='<p><b>Building finished:</b> '+imp.label.toLowerCase()+'. '+imp.done+'</p>';
     S.dayLog.push('Building finished: '+imp.label.toLowerCase()+'.');
   }
-  saveGame();
+  saveGame('morning');
   const promiseLines = settlePromises();
   let helperLines='';
   if(S.helper && S.helperDebt>0){
@@ -1820,7 +1987,7 @@ function eventEcho(){
      preview:'Echo unwraps the bundle: a legendary candidate, identified and certain. It joins your prizes for the King.',
      action:()=>{ if(S.shards<cost) return shortShards(cost,()=>{ S.eventsDone=S.eventsDone.filter(x=>x!=='echo'); weeklyEvent(); });
        S.shards-=cost; ledger('costs',cost); S.totals.spent+=cost; mem('echo').favours++;
-       S.prizes.push('the moonlit signet'); S.prizesSpotted++; S.threads.echoIdentified=true;
+       S.prizes.push('the moonlit signet'); GRHub.unlock('legendary-find'); S.prizesSpotted++; S.threads.echoIdentified=true;
        S.dayLog.push('Echo identified the moonlit signet for '+cost+' shards.');
        result('Week 4 · Echo\'s offer','<h1>The moonlit signet</h1><p>Inside the wrapping: a signet ring that '+
          'shows the moon\'s phase in its stone, whatever the sky is doing. "For the King\'s table," Echo says. '+
@@ -1994,7 +2161,7 @@ function lootDecision(haul,prov,paidKind){
          '. At the feast you choose which one he gets.':'That is a legendary candidate for the King\'s table.'),
      action:()=>{ sfx('display'); fxSparkle(480,300,14); S.prizesSpotted++;
        const already=S.prizes.includes(haul.prizeName);
-       if(already){ S.shards+=18; ledger('takings',18); S.totals.earned+=18; } else S.prizes.push(haul.prizeName);
+       if(already){ S.shards+=18; ledger('takings',18); S.totals.earned+=18; } else {S.prizes.push(haul.prizeName);GRHub.unlock('legendary-find');}
        S.dayLog.push('Kept the prize: '+haul.prizeName+'.');
        result('Day '+S.day+' · Evening','<h1>The keeper\'s eye</h1><p>You set '+haul.prizeName+
          ' aside where only you will find it. '+(already?'You already hold one, so the spare goes to a collector for 18 shards.':
@@ -2303,7 +2470,7 @@ function bankChest(){
 }
 function tally(){
   if(S.tallyDoneDay!==S.day){
-    S.tallyDoneDay=S.day;
+    S.tallyDoneDay=S.day; GRHub.unlock('first-day');
     const upkeep=Math.min(S.shards,baseStats().upkeep);
     if(upkeep){ S.shards-=upkeep; ledger('upkeep',upkeep); S.totals.spent+=upkeep;
       S.dayLog.push('Paid base upkeep '+upkeep+' shards.'); }
@@ -2373,7 +2540,7 @@ function tally(){
     story(phase,summary,patrons);
     setChoices(list);
   }
-  saveGame();
+  saveGame('tally');
   const list=[];
   if(last){
     list.push({label:'To the feast', sub:'The King is coming',
@@ -2391,8 +2558,8 @@ function tally(){
   list.push({label:'Settings', sub:'Scanning, speed and speech',
     preview:'Change how choices scan and speak.',
     action:()=>settingsScreen(tally)});
-  list.push({label:'Exit to title', sub:'Season saved at this morning',
-    preview:'Back to the door. Resume from the title picks the season up at the morning of day '+S.day+'.',
+  list.push({label:'Exit to title', sub:'Completed day saved',
+    preview:'Back to the door. Resume from the title picks up the completed tally of day '+S.day+'.',
     action:startTitle});
   showTally();
 }
@@ -2432,7 +2599,7 @@ function feast(){
       : '<p>You hold no legendary item. The King\'s pleased face is doing something else.</p>'),
     ['king','rivet','gristle','marquis']);
   if(S.prizes.length>1){
-    setChoices(S.prizes.slice(0,6).map(name=>({
+    setChoices(S.prizes.map(name=>({
       label:'Give the King '+name, sub:'For his table',
       preview:'Present '+name+'. The other prize'+(S.prizes.length>2?'s stay':' stays')+
         ' on your trophy shelf, part of the Rest\'s story now.',
@@ -2445,7 +2612,7 @@ function feast(){
   }
 }
 function presentTribute(prizeName){
-  S.prizeGiven=prizeName; S.feastDone=true;
+  S.prizeGiven=prizeName; S.feastDone=true; GRHub.unlock('season-complete'); if(prizeName&&S.chest>=TRIBUTE_TARGET)GRHub.unlock('royal-tribute');
   if(prizeName && S.chest>=TRIBUTE_TARGET) S.knownTastes.king=true;
   const id=window.GR_RULES.endingFor(S.chest, !!prizeName, S.rep, {heroes:S.favours.heroes,villains:S.favours.villains,court:S.favours.court,debts:S.debts});
   S.ending=id;
@@ -3087,8 +3254,9 @@ function drawRoom(){
 }
 window.__GR = {get S(){return S;}, settings, get choices(){return choices;}, get hl(){return hl;}};
 /* gentle room animation; scanning and speech keep priority, reduced motion stays still */
-if(!reducedMotion) setInterval(()=>{ if(!document.hidden) drawRoom(); },125);
+setInterval(()=>{ if(!document.hidden&&!reducedMotion) drawRoom(); },125);
 startTitle();
+GRHub.request();
 </script>
 <script src="sound.js"></script>
 <script src="lighting.js"></script>

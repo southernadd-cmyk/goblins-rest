@@ -9,6 +9,7 @@
   var wrap = document.getElementById('roomwrap');
   if(!room || !wrap) return;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function updateReduced(){reduced=(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.dataset.motion==='reduced';stats.reduced=reduced;}
   var glCanvas = document.createElement('canvas');
   glCanvas.id = 'room-gl';
   glCanvas.setAttribute('aria-hidden','true');
@@ -179,6 +180,7 @@
     return !window.__GR || !window.__GR.settings || window.__GR.settings.lighting !== false;
   }
   function applyVisibility(){
+    updateReduced();
     var on = enabled();
     glCanvas.style.display = on ? 'block' : 'none';
     room.style.display = on ? 'none' : 'block';
@@ -206,6 +208,7 @@
     stats.frames++;
   }
   function loop(now){
+    updateReduced();
     if(!enabled()){ running=false; return; }
     /* cap at about 30fps: flicker does not need more, scanning keeps priority */
     if(now - lastT >= 33){

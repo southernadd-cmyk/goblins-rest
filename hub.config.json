@@ -1,1 +1,52 @@
-{"controls":{"oneSwitch":"Auto scanning. Enter chooses, Space pauses or resumes.","speech":true,"timers":false,"twoSwitch":"Space moves to the next choice, Enter chooses."},"description":"The tavern where heroes and villains both drink. They organise themselves. You buy their loot, sell them gear, food and drink, and improve the place. Six weeks, twelve open days, one tribute chest, one legendary item. Playable start to finish with one switch, every consequence spoken before you commit.","hubs":{"switch":true},"id":"the-goblins-rest","launch":"index.html","title":"The Goblin's Rest","version":"0.2.0"}
+{
+  "controls": {
+    "oneSwitch": "Auto scanning. Enter chooses, Space pauses or resumes.",
+    "speech": true,
+    "timers": false,
+    "twoSwitch": "Space moves to the next choice, Enter chooses."
+  },
+  "description": "Run a goblin tavern for twelve days. Serve rival factions, trade loot, build upgrades and prepare a legendary tribute for the King.",
+  "hubs": {
+    "switch": false,
+    "benny": false
+  },
+  "id": "the-goblins-rest",
+  "title": "The Goblin's Rest",
+  "version": "0.3.0",
+  "schemaVersion": 1,
+  "launchPath": "index.html",
+  "standalone": true,
+  "profileSaves": 1,
+  "achievements": [
+    {
+      "id": "first-day",
+      "title": "First Night",
+      "description": "Complete the first day at the Rest."
+    },
+    {
+      "id": "first-favourite",
+      "title": "A Keeper Who Listens",
+      "description": "Discover a regular’s favourite order."
+    },
+    {
+      "id": "first-improvement",
+      "title": "Room to Grow",
+      "description": "Complete a tavern improvement."
+    },
+    {
+      "id": "legendary-find",
+      "title": "Legendary Find",
+      "description": "Set aside a legendary prize for the feast."
+    },
+    {
+      "id": "season-complete",
+      "title": "The Feast",
+      "description": "Reach the King’s feast at the end of the season."
+    },
+    {
+      "id": "royal-tribute",
+      "title": "Royal Tribute",
+      "description": "Present a legendary item and a full tribute chest."
+    }
+  ]
+}
