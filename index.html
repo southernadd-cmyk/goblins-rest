@@ -470,6 +470,14 @@ header .stat .lbl{opacity:.85;font-size:.92em;}
   #story h1{font-size:1.24rem;}
   .portrait-wrap .portrait{width:62px;height:62px;}
 }
+/* The nightly ledger is a reading screen; retain full-sized type on compact screens. */
+body.tally-mode #story.phase-in{animation:none;}
+body.tally-mode #story p{color:var(--cream);}
+body.tally-mode .tally-page{color:var(--muted);font-weight:bold;}
+@media (max-width:820px), (max-height:540px){
+  body.tally-mode main{grid-template-areas:"story" "dock";grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;}
+  body.tally-mode #roomwrap{display:none;}
+}
 </style>
 </head>
 <body>
@@ -692,33 +700,39 @@ function setChoices(list){
       }});
   }
   if(finalList.length>6) finalList=finalList.slice(0,6);
-  choices=finalList; hl=0; renderChoices(); restartScan(); announce();
+  choices=finalList; hl=0; renderChoices(true); restartScan(); announce();
 }
-function renderChoices(){
-  const box=$('choices'); box.innerHTML='';
-  choices.forEach((c,i)=>{
-    const b=document.createElement('button');
-    const kind = /tally|ledger|chest/i.test(S.phase)||/Bank|ledger/i.test(c.label) ? 'ledger'
-      : /politic|collector|demand|guild|marquis|disputed/i.test(S.phase)||/favour|protection|supply deal|secret|exclusive|monopoly|sponsor/i.test(c.label) ? 'letter'
-      : /night|build/i.test(S.phase)||/Build|tables|stage|back room|booth|cellar|kitchen|sign|noticeboard|trophy/i.test(c.label) ? 'sign'
-      : /morning|special/i.test(S.phase) ? 'chalk' : 'plaque';
-    b.className='choice kind-'+kind+(i===hl?' hl':'');
-    b.setAttribute('role','option');
+function renderChoices(rebuild=false){
+  const box=$('choices');
+  if(rebuild){
+    box.replaceChildren();
+    choices.forEach((c,i)=>{
+      const b=document.createElement('button');
+      const kind = /tally|ledger|chest/i.test(S.phase)||/Bank|ledger/i.test(c.label) ? 'ledger'
+        : /politic|collector|demand|guild|marquis|disputed/i.test(S.phase)||/favour|protection|supply deal|secret|exclusive|monopoly|sponsor/i.test(c.label) ? 'letter'
+        : /night|build/i.test(S.phase)||/Build|tables|stage|back room|booth|cellar|kitchen|sign|noticeboard|trophy/i.test(c.label) ? 'sign'
+        : /morning|special/i.test(S.phase) ? 'chalk' : 'plaque';
+      b.className='choice kind-'+kind+(i===hl?' hl':'');
+      b.setAttribute('role','option');
+      b.setAttribute('aria-selected', i===hl?'true':'false');
+      b.dataset.icon = /shard|Bank|price|offer|Fence|Blackmail|Melt|booking|monopoly/i.test(c.label)?'◆'
+        : /Build|table|booth|cellar|kitchen|stage|sign|noticeboard|trophy|room/i.test(c.label)?'⚒'
+        : /favour|Guild|Court|politic|protection|supply|secret|exclusive/i.test(c.label)?'♜'
+        : /Repeat/i.test(c.label)?'↻'
+        : /Back/i.test(c.label)?'←'
+        : /Serve|special|stew|breakfast|supper|tasting/i.test(c.label)?'♨'
+        : /Return|Display|Keep|Probe|loot|haul/i.test(c.label)?'✦'
+        : '●';
+      b.innerHTML='';
+      b.appendChild(document.createTextNode(c.label));
+      if(c.sub){ const s=document.createElement('small'); s.textContent=c.sub; b.appendChild(s); }
+      b.addEventListener('click',()=>{ interacted=true; soundUnlock(); hl=i; renderChoices(); announce(false); choose(); });
+      box.appendChild(b);
+    });
+  }
+  Array.from(box.children).forEach((b,i)=>{
+    b.classList.toggle('hl', i===hl);
     b.setAttribute('aria-selected', i===hl?'true':'false');
-    b.dataset.icon = /shard|Bank|price|offer|Fence|Blackmail|Melt|booking|monopoly/i.test(c.label)?'◆'
-      : /Build|table|booth|cellar|kitchen|stage|sign|noticeboard|trophy|room/i.test(c.label)?'⚒'
-      : /favour|Guild|Court|politic|protection|supply|secret|exclusive/i.test(c.label)?'♜'
-      : /Repeat/i.test(c.label)?'↻'
-      : /Back/i.test(c.label)?'←'
-      : /Serve|special|stew|breakfast|supper|tasting/i.test(c.label)?'♨'
-      : /Return|Display|Keep|Probe|loot|haul/i.test(c.label)?'✦'
-      : '●';
-    b.innerHTML='';
-    b.appendChild(document.createTextNode(c.label));
-    if(c.sub){ const s=document.createElement('small'); s.textContent=c.sub; b.appendChild(s); }
-    b.addEventListener('click',()=>{ interacted=true; soundUnlock(); hl=i; renderChoices(); announce(false); choose(); });
-    b.addEventListener('mouseenter',()=>{ if(hl!==i){ hl=i; renderChoices(); announce(false);} });
-    box.appendChild(b);
   });
   const hlBtn=box.children[hl];
   if(hlBtn && document.activeElement!==hlBtn){
@@ -810,6 +824,7 @@ function story(phase, html, patrons){
     if(/Daytime/.test(phase)){ sfx('door'); if(!reducedMotion) FX.doorUntil=performance.now()+1400; }
   }
   document.body.classList.toggle('title-mode', phase==='The Goblin\'s Rest');
+  document.body.classList.toggle('tally-mode', / · Tally$/.test(phase));
   if(phase==='The Goblin\'s Rest') window.scrollTo(0,0);
   html=pendingResult+tutorialNote(phase)+html; pendingResult='';
   const whoMatch=html.match(/class="who">([^<]+)</);
@@ -1205,10 +1220,10 @@ function morningSupplier(resumed){
     const qty = lot.qty + (lot.cat==='food' && has('kitchen') ? 2 : 0)
       + (S.helper && S.helper.id==='midge' && lot.cat==='food' ? 1 : 0)
       + (S.helper && S.helper.id==='pip' && lot.cat==='gear' ? 1 : 0) + (has('cellar') ? 1 : 0);
-    const lotCost = Math.max(1,lot.cost-(S.politics.supplyDeal?10:0));
+    const lotCost = supplierLotCost(lot);
     const afford = S.shards>=lotCost;
-    return {label:lot.label, sub:lot.sub+(qty!==lot.qty?' · brings '+qty+' with bonuses':''),
-      preview:(afford?'':'You cannot afford this lot. ')+lot.preview+(S.politics.supplyDeal?' Villain supply deal: 10 shards off this lot.':'')+' You would have '+(S.shards-lotCost)+' shards left.',
+    return {label:lot.label, sub:lot.sub.replace(/\d+ shards/,lotCost+' shards')+(S.politics.supplyDeal?' (discounted)':'')+' · '+qty+' '+lot.cat,
+      preview:(afford?'':'You cannot afford this lot. ')+lot.preview.replace(/^Adds \d+ /,'Adds '+qty+' ')+(S.politics.supplyDeal?' Villain supply deal: 10 shards off this lot.':'')+' Pay '+lotCost+' shards. '+(afford?'You would have '+(S.shards-lotCost)+' shards left.':'You need '+(lotCost-S.shards)+' more shards.'),
       action:()=>{
         if(!afford){ morningRefused(lot); return; }
         S.shards-=lotCost; ledger('costs',lotCost); sfx('spend'); if(S.politics.supplyDeal)S.politics.supplyDeal=false; S.shelves[lot.cat]+=qty;
@@ -1226,9 +1241,10 @@ function morningSupplier(resumed){
         regulars, composeSpecial); }});
   setChoices(list);
 }
+function supplierLotCost(lot){ return Math.max(1,lot.cost-(S.politics.supplyDeal?10:0)); }
 function morningRefused(lot){
   result('Day '+S.day+' · Morning','<h1>Short of shards</h1><p>The supplier looks at your purse, then at the lot, '+
-    'then kindly at the sky. That lot costs '+lot.cost+' shards and you have '+S.shards+'.</p>',
+    'then kindly at the sky. That lot costs '+supplierLotCost(lot)+' shards and you have '+S.shards+'.</p>',
     S.patrons, morning);
 }
 function result(phase, html, patrons, next){
@@ -1901,7 +1917,7 @@ function evening(){
     '<h1>The loot hour</h1><p>'+haul.story+'</p>'+
     '<p>The haul: <b>'+stockText2+'</b>, and among it, '+haul.prize+'.</p>'+
     '<p>'+haul.clue+bonus+'</p>'+
-    '<p>Patron piece: <b>'+prov.item+'</b>, among '+haul.prizeName+'. '+
+    '<p>Patron piece: <b>'+haul.prizeName+'</b>. '+
     (haul.crew.includes(prov.owner)?'The seller found it and wants it gone before questions start.':
       'The seller may be the thief, a fence, or lucky. The owner will have opinions.')+' '+
     (S.helper&&S.day%3===0?'Your helper '+helperName()+' goes very quiet. She may have lifted it in the first place. ':'')+'</p>'+
@@ -1920,9 +1936,9 @@ function evening(){
   const list=[];
   if(!S.probe.mark || !S.probe.where){
     list.push({label:'Probe provenance', sub:'Mark and origin in one look',
-      preview:'Read the mark and ask where '+prov.item+' came from before money moves. Reveals owner, origin and dilemma values.',
+      preview:'Read the mark and ask where '+haul.prizeName+' came from before money moves. Reveals owner, origin and dilemma values.',
       action:()=>{ S.probe.mark=true; S.probe.where=true;
-        S.dayLog.push('Probed provenance of '+prov.item+'.');
+        S.dayLog.push('Probed provenance of '+haul.prizeName+'.');
         result('Day '+S.day+' · Evening','<h1>Provenance clear</h1><p>'+prov.mark+
           '. Owner: <b>'+CAST[prov.owner].name+'</b>. It came from '+prov.where+
           '. Return reward '+prov.returnReward+' shards, fence '+prov.fence+', melt '+prov.melt+'.</p>',
@@ -1966,7 +1982,7 @@ function evening(){
 function lootDecision(haul,prov,paidKind){
   const owner=CAST[prov.owner];
   story('Day '+S.day+' · Loot with a past',
-    '<h1>'+prov.item+'</h1><p>The haul is yours. This patron piece is the dilemma. '+
+    '<h1>'+haul.prizeName+'</h1><p>The haul is yours. This patron piece is the dilemma. '+
     (S.probe.mark?'Mark: '+prov.mark+'. Likely owner: <b>'+owner.name+'</b>.':'The mark is still unread.')+' '+
     (S.probe.where?'It came from '+prov.where+'.':'Its origin is still unasked.')+'</p>'+
     '<p>Return quietly or publicly, display it as signal or taunt, fence it, blackmail the owner, melt it safe, or keep it for the King. Evidence held against you: '+S.evidence+'.</p>',
@@ -1987,7 +2003,7 @@ function lootDecision(haul,prov,paidKind){
   ];
   if(S.probe.mark){
     list.push({label:'Return quietly to '+owner.name, sub:'Reward '+prov.returnReward+' shards',
-      preview:'Return '+prov.item+' quietly. Reward '+prov.returnReward+
+      preview:'Return '+haul.prizeName+' quietly. Reward '+prov.returnReward+
         ' shards, 2 '+(prov.owner==='king'?'court':owner.side)+' favours, and '+owner.name+
         ' owes you a debt to call in later. Seller is annoyed and '+(haul.side==='heroes'?'heroes':'villains')+' cool a little.'+
         (S.helperStole?' This also protects '+helperName()+', who may have lifted it.':'')+
@@ -2004,7 +2020,7 @@ function lootDecision(haul,prov,paidKind){
           ' shards, and a favour the room will hear about.</p><p>Shards: <b>'+S.shards+'</b>.</p>',
           [prov.owner].concat(haul.crew).slice(0,4),night); }});
     list.push({label:'Return publicly to '+owner.name, sub:'Reward '+Math.ceil(prov.returnReward/2)+' shards, seller exposed',
-      preview:'Return '+prov.item+' in front of the room. Half reward, '+(owner.side==='heroes'?'heroes':'villains')+
+      preview:'Return '+haul.prizeName+' in front of the room. Half reward, '+(owner.side==='heroes'?'heroes':'villains')+
         ' warm hard, the other side cools, seller is exposed and grudges grow. Evidence against you clears by 1.',
       action:()=>{ sfx('returnWarm'); const reward=Math.ceil(prov.returnReward/2);
         S.shards+=reward; ledger('takings',reward); S.totals.earned+=reward;
@@ -2014,14 +2030,14 @@ function lootDecision(haul,prov,paidKind){
         haul.crew.forEach(id=>mem(id).grudges++);
         if(S.helperStole){ S.helperDebt+=4; }
         S.totals.lootReturned++;
-        S.dayLog.push('Returned '+prov.item+' publicly to '+owner.name+'.');
-        result('Day '+S.day+' · Evening','<h1>Returned in public</h1><p>The room sees '+prov.item+
+        S.dayLog.push('Returned '+haul.prizeName+' publicly to '+owner.name+'.');
+        result('Day '+S.day+' · Evening','<h1>Returned in public</h1><p>The room sees '+haul.prizeName+
           ' go home and sees who brought it in. Reward '+reward+' shards. '+
           (S.helperStole?helperName()+' is exposed and will pocket to cover embarrassment. ':'')+
           '</p><p>Shards: <b>'+S.shards+'</b>.</p>',[prov.owner].concat(haul.crew).slice(0,4),night); }});
     const ransom=Math.round(prov.returnReward*1.5)+6;
     list.push({label:'Blackmail '+owner.name+': '+ransom+' shards', sub:'Ransom, grudge, politics',
-      preview:'Ransom '+prov.item+' back for '+ransom+' shards. Risk: about '+
+      preview:'Ransom '+haul.prizeName+' back for '+ransom+' shards. Risk: about '+
         Math.round(TUNING.loot.blackmailRefuseChance*100)+' in 100, '+owner.name+
         ' refuses, pays nothing, and grudges hard. Either way evidence against you rises and '+
         (owner.side==='heroes'?'heroes':'villains')+' cool.',
@@ -2030,14 +2046,14 @@ function lootDecision(haul,prov,paidKind){
         if(Math.random()<TUNING.loot.blackmailRefuseChance){
           S.dayLog.push('Blackmail refused by '+owner.name+'.');
           result('Day '+S.day+' · Evening','<h1>Refused</h1><p>'+owner.name+
-            ' looks at '+prov.item+', then at you, and walks. No ransom. The grudge stays.</p>',
+            ' looks at '+haul.prizeName+', then at you, and walks. No ransom. The grudge stays.</p>',
             [prov.owner].concat(haul.crew).slice(0,4),night);
           return;
         }
         S.shards+=ransom; ledger('takings',ransom); S.totals.earned+=ransom;
-        S.dayLog.push('Blackmailed '+owner.name+' for '+ransom+' shards over '+prov.item+'.');
+        S.dayLog.push('Blackmailed '+owner.name+' for '+ransom+' shards over '+haul.prizeName+'.');
         result('Day '+S.day+' · Evening','<h1>Ransom paid</h1><p>'+owner.name+' pays '+ransom+
-          ' shards and takes '+prov.item+' without a word. The word will come later.</p><p>Shards: <b>'+S.shards+'</b>.</p>',
+          ' shards and takes '+haul.prizeName+' without a word. The word will come later.</p><p>Shards: <b>'+S.shards+'</b>.</p>',
           [prov.owner].concat(haul.crew).slice(0,4),night); }});
   }else{
     list.push({label:'Probe the mark now', sub:'Learn the owner first',
@@ -2048,18 +2064,18 @@ function lootDecision(haul,prov,paidKind){
   }
   list.push(
     {label:'Display it over the bar', sub:'Draws '+(prov.displaySide==='heroes'?'heroes':'villains'),
-     preview:'Display '+prov.item+' where the street can envy it. It taunts '+owner.name+': if they walk in, expect a confrontation. '+
+     preview:'Display '+haul.prizeName+' where the street can envy it. It taunts '+owner.name+': if they walk in, expect a confrontation. '+
        (prov.displaySide==='heroes'?'Heroes':'Villains')+' warm to you and drift to the front of future days. '+
        (has('trophy')?'Your trophy shelf makes the effect stronger.':'A trophy shelf would make the effect stronger.')+
        ' No cash and no feast prize from this piece.',
-     action:()=>{ sfx('display'); fxSparkle(460,280,12); S.displayed.push({name:prov.item,side:prov.displaySide,owner:prov.owner});
+     action:()=>{ sfx('display'); fxSparkle(460,280,12); S.displayed.push({name:haul.prizeName,side:prov.displaySide,owner:prov.owner});
        S.rep[prov.displaySide]+=has('trophy')?2:1; S.totals.lootDisplayed++; earnFavour(prov.displaySide,1,'displayed loot');
        S.dayLog.push('Displayed '+haul.prizeName+' over the bar.');
        result('Day '+S.day+' · Evening','<h1>On display</h1><p>'+haul.prizeName+
          ' goes over the bar. By tomorrow the right eyes will have found it, and the right regulars will drift in first.</p>',
          haul.crew,night); }},
     {label:'Fence it: '+prov.fence+' shards', sub:'Cash now, stated risk',
-     preview:'Sell '+prov.item+' quietly for '+prov.fence+' shards. Villains approve, heroes cool, evidence rises. Risk: about '+
+     preview:'Sell '+haul.prizeName+' quietly for '+prov.fence+' shards. Villains approve, heroes cool, evidence rises. Risk: about '+
        Math.round(TUNING.loot.fenceRiskChance*100)+' in 100, the collector fines you '+TUNING.loot.fenceFine+' shards.',
      action:()=>{ sfx('fence'); S.shards+=prov.fence; ledger('takings',prov.fence); S.totals.earned+=prov.fence;
        S.rep.villains+=1; S.rep.heroes-=1; S.totals.lootFenced++; S.evidence++;
@@ -2084,11 +2100,11 @@ function lootDecision(haul,prov,paidKind){
          prov.melt+' shards. Safe, profitable, and a little sad.</p><p>Shards: <b>'+S.shards+'</b>.</p>',
          haul.crew,night); }});
   const groups=[
-    {label:'Return it',sub:'Quietly or publicly',preview:'Return '+prov.item+' to '+owner.name+', quietly for reward and debt, or publicly for reputation and exposed seller.',
+    {label:'Return it',sub:'Quietly or publicly',preview:'Return '+haul.prizeName+' to '+owner.name+', quietly for reward and debt, or publicly for reputation and exposed seller.',
      match:c=>c.label.startsWith('Return')},
-    {label:'Profit from it',sub:'Blackmail, fence or melt',preview:'Turn '+prov.item+' into money, with stated risks, evidence and grudges.',
+    {label:'Profit from it',sub:'Blackmail, fence or melt',preview:'Turn '+haul.prizeName+' into money, with stated risks, evidence and grudges.',
      match:c=>/^(Blackmail|Fence|Melt)/.test(c.label)},
-    {label:'Keep or display it',sub:'Prize, signal or taunt',preview:'Keep '+prov.item+' for the King, display it to draw and taunt, or probe the mark first.',
+    {label:'Keep or display it',sub:'Prize, signal or taunt',preview:'Keep '+haul.prizeName+' for the King, display it to draw and taunt, or probe the mark first.',
      match:c=>/^(Keep|Display|Probe)/.test(c.label)},
   ].filter(g=>list.some(g.match));
   const showGroups=()=>setChoices(groups.map(g=>({label:g.label,sub:g.sub,preview:g.preview,
@@ -2311,28 +2327,52 @@ function tally(){
   const diff=S.shards-S.startShards;
   const diffText = diff>0 ? 'up '+diff : (diff<0 ? 'down '+(-diff) : 'level');
   const last = S.day>=SEASON_DAYS;
-  story('Day '+S.day+' · Tally',
-    '<h1>Day '+S.day+' counted</h1>'+
-    '<p>'+S.dayLog.map(escapeHtml).join(' ')+'</p>'+
-    '<p class="ledger"><b>Money flow:</b> '+
-    '<span class="ledger-line">takings '+S.ledger.takings+'</span>, '+
-    '<span class="ledger-line">costs '+S.ledger.costs+'</span>, '+
-    '<span class="ledger-line">wages '+S.ledger.wages+'</span>, '+
-    '<span class="ledger-line">upkeep '+S.ledger.upkeep+'</span>, '+
-    '<span class="ledger-line">tribute '+S.ledger.tribute+'</span>. '+
-    '<span class="ledger-line">Net before tribute: '+
-    (S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep)+' shards.</span></p>'+
-    '<p>Favours: heroes '+S.favours.heroes+', villains '+S.favours.villains+', court '+S.favours.court+
-    (S.debts.length?'. Debts: '+S.debts.join(', '):'')+'. Base built: '+S.improvements.length+'.</p>'+
-    '<p>Shards in hand: <b>'+S.shards+'</b> ('+diffText+' today). Shelves: food '+S.shelves.food+
-    ', gear '+S.shelves.gear+', curios '+S.shelves.curios+'.</p>'+
+  const phase='Day '+S.day+' · Tally';
+  const patrons=['rivet','gristle','marquis'];
+  const summary='<h1>Day '+S.day+' counted</h1>'+
+    '<p><b>Net before tribute: '+(S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep)+' shards.</b></p>'+
+    '<p>Takings '+S.ledger.takings+' · costs '+S.ledger.costs+' · wages '+S.ledger.wages+
+    ' · upkeep '+S.ledger.upkeep+' · banked '+S.ledger.tribute+'</p>'+
+    '<p>In hand: <b>'+S.shards+' shards</b> ('+diffText+' today). Chest: <b>'+S.chest+'/'+TRIBUTE_TARGET+'</b>.</p>'+
+    '<p>'+ (S.prizes.length?'Legendary prizes held: '+S.prizes.length+'.':'No legendary item held yet.')+'</p>'+
+    '<p>'+(last?'Tomorrow is the feast.':'Feast in '+daysToFeast(S.day+1)+' days.')+'</p>';
+  const details=[
+    '<h1>Tavern status</h1><p>Food '+S.shelves.food+' · gear '+S.shelves.gear+' · curios '+S.shelves.curios+'</p>'+
+    '<p>Favours: heroes '+S.favours.heroes+' · villains '+S.favours.villains+' · court '+S.favours.court+'</p>'+
     '<p>Heroes are <b>'+repWord(S.rep.heroes)+'</b>. Villains are <b>'+repWord(S.rep.villains)+'</b>.</p>'+
-    '<p>Tribute chest: <b>'+S.chest+' of '+TRIBUTE_TARGET+' shards</b>'+
-    (S.prizes.length?', and '+S.prizes.join(', ')+' held for his table.':', and no legendary item held yet.')+'</p>'+
-    '<p>'+(last ? 'Tomorrow is the feast. Whatever the Rest has become, the King sees it in the morning.'
-      : 'Week '+weekOf(S.day)+' of six. The feast is in '+daysToFeast(S.day+1)+
-        (daysToFeast(S.day+1)===1?' day':' days')+'. The tavern is becoming something.')+'</p>',
-    ['rivet','gristle','marquis']);
+    '<p>Base built: '+S.improvements.length+'. Week '+weekOf(S.day)+' of six.</p>'
+  ];
+  const records=[
+    ...(S.prizes.length?['Prizes held: '+S.prizes.join(', ')+'.']:[]),
+    ...(S.debts.length?['Debts: '+S.debts.join(', ')+'.']:[]),
+    ...S.dayLog
+  ];
+  // Bound both lines and characters rather than putting a whole day's log in a single paragraph.
+  // Keep text as text until it is escaped in the page renderer.
+  const chunks=[];
+  for(const record of records){
+    let line='';
+    for(const word of record.split(/\s+/)){
+      if(line && (line+' '+word).length>105){ chunks.push(line); line=''; }
+      line+=(line?' ':'')+word;
+    }
+    if(line)chunks.push(line);
+  }
+  for(let i=0;i<chunks.length;i+=2){
+    details.push('<h1>Day '+S.day+' log</h1>'+chunks.slice(i,i+2).map(line=>'<p>'+escapeHtml(line)+'</p>').join(''));
+  }
+  function showDetails(page){
+    story(phase,details[page]+'<p class="tally-page">Details '+(page+1)+' of '+details.length+'</p>',patrons);
+    const nav=[];
+    if(page<details.length-1)nav.push({label:'Next page',sub:(page+2)+' of '+details.length,preview:'Read the next part of the day’s details.',action:()=>showDetails(page+1)});
+    if(page>0)nav.push({label:'Previous page',preview:'Read the previous part of the day’s details.',action:()=>showDetails(page-1)});
+    nav.push({label:'Back to tally',preview:'Return to the financial summary without advancing the day.',action:showTally});
+    setChoices(nav);
+  }
+  function showTally(){
+    story(phase,summary,patrons);
+    setChoices(list);
+  }
   saveGame();
   const list=[];
   if(last){
@@ -2344,6 +2384,7 @@ function tally(){
       preview:'State carries over and the season saves: shards, chest, shelves, reputation, improvements, tabs and grudges.',
       action:()=>{ S.day++; morning(); }});
   }
+  list.push({label:'Day details',sub:'Tavern status and full event log',preview:'Read the status and every event in switch-accessible pages.',action:()=>showDetails(0)});
   list.push({label:'Regulars handbook', sub:'Known tastes and hints',
     preview:'See what you have learned about each regular, and the hints they have dropped.',
     action:()=>regularsHandbook(tally)});
@@ -2353,7 +2394,7 @@ function tally(){
   list.push({label:'Exit to title', sub:'Season saved at this morning',
     preview:'Back to the door. Resume from the title picks the season up at the morning of day '+S.day+'.',
     action:startTitle});
-  setChoices(list);
+  showTally();
 }
 
 /* ---------- feast and endings ---------- */
