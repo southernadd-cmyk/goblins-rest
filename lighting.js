@@ -61,7 +61,7 @@
     '    }',
     '  }',
     '  bloom /= 25.0;',
-    '  col += bloom * 0.30;',
+    '  col += bloom * 0.24;',
     '  /* dynamic lights with occlusion shadows */',
     '  vec2 aspect = vec2(res.x/res.y, 1.0);',
     '  vec3 lightCol = vec3(0.0);',
@@ -94,7 +94,7 @@
     '  col = pow(col, vec3(0.96));',
     '  /* vignette */',
     '  float vig = smoothstep(1.25, 0.45, length((uv-0.5)*vec2(1.15,1.35)));',
-    '  col *= mix(0.72, 1.0, vig);',
+    '  col *= mix(0.78, 1.0, vig);',
     '  /* grain */',
     '  float g = hash(uv*res + fract(time)*7.0) - 0.5;',
     '  col += g * 0.018;',
@@ -152,8 +152,8 @@
     L.push([(W-86)/W, 300/H, 0.26, has('backroom')?0.4:1, has('backroom')?0.8:0.35]); /* door spill */
     if(has('sign')) L.push([0.5, 40/H, 0.36, 1, 0.6]);                              /* lit sign */
     if(has('kitchen')) L.push([716/W, 318/H, 0.20, 1, 0.6]);           /* kitchen pot */
-    if(has('private-booth')) L.push([712/W, 420/H, 0.24, 1, 0.5]);                  /* private booth */
-    if(has('villain-booth')) L.push([868/W, 462/H, 0.24, 0.25, 0.55]);          /* villain booth */
+    if(has('private-booth')) L.push([712/W, 400/H, 0.24, 1, 0.5]);                  /* private booth */
+    if(has('villain-booth')) L.push([868/W, 440/H, 0.26, 0.25, 0.55]);          /* villain booth */
     if(has('hero-table')) L.push([140/W, 392/H, 0.26, 0.75, 0.5]);                  /* hero table */
     if(has('noticeboard')) L.push([715/W, 138/H, 0.20, 1, 0.45]);                   /* noticeboard */
     lightsArr.fill(0); lightIArr.fill(0);
@@ -165,7 +165,7 @@
     O.push([280/W,82/H,628/W,278/H]);          /* shelves */
     O.push([288/W,360/H,660/W,434/H]);         /* bar */
     for(var j=0;j<n;j++) O.push([(tableX[j]-86)/W,(tableY[j]-16)/H,(tableX[j]+86)/W,(tableY[j]+46)/H]);
-    var spots=[[150,388],[445,376],[688,388],[292,440],[596,234]];
+    var spots=[[130,400],[465,388],[668,400],[292,452],[368,252]];
     (S.patrons||[]).slice(0,5).forEach(function(id,k){
       O.push([(spots[k][0]-42)/W, spots[k][1]/H, (spots[k][0]+42)/W, (spots[k][1]+140)/H]);
     });

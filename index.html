@@ -295,6 +295,181 @@ body.title-mode main{padding-bottom:204px;}
 }
 body.title-mode main{padding-bottom:302px;}
 @media (max-width:820px){ body.title-mode main{padding-bottom:312px;} }
+
+/* ===== Graphics and sound pass: transitions, title, tighter panels ===== */
+@keyframes phaseIn{from{opacity:.25;transform:translateY(10px)}to{opacity:1;transform:none}}
+#story.phase-in{animation:phaseIn .38s ease-out}
+@keyframes ledgerIn{from{opacity:.15}to{opacity:1}}
+.ledger-line{display:inline-block;animation:ledgerIn .5s ease-out both}
+.ledger-line:nth-child(2){animation-delay:.12s}.ledger-line:nth-child(3){animation-delay:.24s}
+.ledger-line:nth-child(4){animation-delay:.36s}.ledger-line:nth-child(5){animation-delay:.48s}
+.ledger-line:nth-child(6){animation-delay:.60s}.ledger-line:nth-child(7){animation-delay:.72s}
+@keyframes signSway{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}
+body.title-mode .title-sign .carved{transform-origin:50% -3.2rem;animation:signSway 5.5s ease-in-out infinite alternate}
+body.title-mode .title-sign .tagline{margin-top:1.15rem}
+body.title-mode #story .title-feast{max-width:37rem;font-size:clamp(.92rem,1.8vw,1.02rem);
+  background:rgba(20,8,32,.58);margin-top:.55rem}
+body.title-mode #roomwrap{overflow:hidden}
+@keyframes titlePan{from{transform:scale(1.035) translateX(-6px)}to{transform:scale(1.035) translateX(6px)}}
+body.title-mode #room,body.title-mode #room-gl{animation:titlePan 26s ease-in-out infinite alternate}
+#story{padding:.75rem .95rem}
+#story h1{font-size:clamp(1.35rem,3vw,1.8rem);margin:.05rem 0 .35rem}
+#story p{margin:.28rem 0;line-height:1.38}
+.portrait{width:88px;height:88px}
+#preview{min-height:3.4rem;padding:.65rem .9rem}
+button.choice{min-height:3.85rem}
+.tutorial-note{font-size:.96em}
+@media (prefers-reduced-motion: reduce){
+  #story.phase-in,.ledger-line,body.title-mode .title-sign .carved,
+  body.title-mode #room,body.title-mode #room-gl{animation:none}
+}
+@media (max-width:820px){
+  .portrait{width:72px;height:72px}
+  body.title-mode .title-sign .tagline{margin-top:.7rem}
+}
+
+/* ===== UI layout pass: room first, dock pinned, calm HUD ===== */
+html,body{height:100%;}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;}
+header{flex-wrap:nowrap;gap:.2rem 1.1rem;padding:.42rem .9rem;font-size:1rem;}
+header .brand{font-size:1.3rem;margin-right:.4rem;white-space:nowrap;}
+header .stat{background:none;border:none;box-shadow:none;padding:0;font-size:.92rem;white-space:nowrap;}
+header .stat+.stat{border-left:2px solid rgba(201,168,106,.35);padding-left:1.1rem;}
+header .pips{font-size:.72em;letter-spacing:.1em;}
+header .chestbar{display:inline-block;vertical-align:middle;width:74px;height:11px;margin:0 .35rem;
+  background:#170a24;border:2px solid rgba(201,168,106,.8);border-radius:99px;overflow:hidden;}
+header .chestbar i{display:block;height:100%;background:linear-gradient(90deg,#e8a13a,#ffd23f);}
+main{display:grid;grid-template-areas:"room story" "dock dock";
+  grid-template-columns:minmax(0,63fr) minmax(300px,37fr);
+  grid-template-rows:minmax(0,1fr) auto;gap:.65rem;
+  max-width:1520px;width:100%;height:100%;min-height:0;padding:.6rem .7rem .45rem;align-items:stretch;}
+#roomwrap{grid-area:room;display:flex;align-items:center;min-height:0;width:auto;margin:0;}
+#roomwrap canvas{width:100%;height:auto;max-height:100%;}
+#side{grid-area:story;min-height:0;display:flex;}
+#story{flex:1;min-height:0;overflow-y:auto;padding:.7rem .95rem .8rem;scrollbar-width:thin;}
+#phase{position:sticky;top:-.7rem;z-index:2;}
+#story h1{font-size:clamp(1.4rem,2.6vw,1.85rem);}
+#story p{font-size:clamp(1rem,1.55vw,1.13rem);line-height:1.42;}
+.portrait-wrap{float:right;margin:.1rem 0 .5rem .8rem;text-align:center;}
+.portrait-wrap .portrait{float:none;margin:0;width:96px;height:96px;}
+.portrait-wrap figcaption{margin-top:.25rem;background:linear-gradient(#7a4a24,#54331a);
+  border:3px solid #2c1808;border-radius:6px;color:#ffd23f;font-family:Georgia,serif;
+  font-weight:bold;font-size:.95rem;padding:.12rem .4rem;box-shadow:0 4px 0 #241305;}
+.tutorial-note{position:relative;background:linear-gradient(165deg,#f7e3ac,#ecd28e);color:#3a2408;
+  border:none;border-radius:3px;padding:.55rem .75rem .6rem;transform:rotate(-.6deg);
+  box-shadow:0 8px 16px rgba(0,0,0,.45);font-size:.97em;}
+.tutorial-note::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;
+  margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ff9d9d,#b91c1c 75%);
+  box-shadow:0 3px 5px rgba(0,0,0,.5);}
+.tutorial-note b{color:#5e2c00;}
+#dock{grid-area:dock;display:flex;flex-direction:column;gap:.5rem;min-height:0;}
+#preview{min-height:0;max-height:5.6rem;overflow-y:auto;padding:.5rem .9rem;
+  font-size:clamp(1rem,1.6vw,1.14rem);line-height:1.35;scrollbar-width:thin;}
+#choices{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.55rem;}
+button.choice{min-height:4.35rem;font-size:clamp(1rem,1.5vw,1.16rem);padding:.55rem .6rem .75rem 3.55rem;}
+button.choice small{font-size:.8em;}
+button.choice::before{left:.55rem;width:2.15rem;height:2.15rem;line-height:2.15rem;font-size:1.2rem;}
+button.choice.hl::after{left:3.55rem;right:.6rem;bottom:.38rem;}
+/* plaque types: chalkboard menu, wooden sign, sealed letter, ledger line */
+button.choice.kind-chalk{background:
+   repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px),
+   linear-gradient(165deg,#1d453a,#122e26);border-color:#6b4423;color:#f4ffe9;}
+button.choice.kind-chalk small{color:#cfe8d8;}
+button.choice.kind-sign{border-radius:14px 14px 6px 6px;}
+button.choice.kind-letter{background:linear-gradient(165deg,#f3e2b8,#e3c98f);color:#3a2408;
+  text-shadow:none;border-color:#8a6a3b;}
+button.choice.kind-letter small{color:#6b4a22;}
+button.choice.kind-letter::before{background:radial-gradient(circle at 38% 32%,#e05252,#8f1d1d 78%);
+  color:#ffe9e9;border-color:#5e0f0f;}
+button.choice.kind-ledger{background:
+   repeating-linear-gradient(0deg,transparent 0 21px,rgba(255,210,63,.28) 21px 23px),
+   linear-gradient(165deg,#2c2140,#1a1229);border-color:#8a6a3b;}
+button.choice.hl{background:
+   repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 3px,transparent 3px 18px),
+   linear-gradient(160deg,#ffd23f,#e8a13a 65%,#c97e1e);color:#1c0b28;}
+button.choice.hl small{color:#4a2c00;}
+footer{width:100%;max-width:1520px;padding:.38rem .9rem;font-size:.88rem;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* title: sign over the room, dock below it, everything in view */
+body.title-mode main{display:flex;flex-direction:column;position:relative;max-width:980px;
+  padding:.55rem .7rem .45rem;gap:.55rem;}
+body.title-mode #roomwrap{flex:0 1 auto;min-height:0;width:100%;}
+body.title-mode #side{position:absolute;top:.55rem;left:.7rem;right:.7rem;pointer-events:none;
+  display:block;}
+body.title-mode #story{overflow:visible;}
+body.title-mode .title-sign{margin-top:.9rem;}
+body.title-mode #dock{flex:none;}
+body.title-mode #preview{max-height:4.2rem;}
+body.title-mode #choices{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;}
+body.title-mode button.choice{max-width:none;min-height:4.1rem;}
+@media (max-width:820px){
+  header{flex-wrap:wrap;gap:.15rem .7rem;padding:.38rem .6rem;font-size:.86rem;}
+  header .brand{font-size:1.08rem;}
+  header .stat{font-size:.82rem;}
+  header .stat+.stat{padding-left:.7rem;}
+  header .chestbar{width:46px;}
+  main{grid-template-areas:"room" "story" "dock";grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;padding:.45rem .5rem .4rem;gap:.5rem;}
+  #roomwrap{width:100%;}
+  #story{padding:.55rem .75rem .65rem;}
+  #story h1{font-size:1.32rem;}
+  #story p{font-size:1rem;}
+  .portrait-wrap .portrait{width:70px;height:70px;}
+  #preview{max-height:4.6rem;font-size:1rem;padding:.45rem .7rem;}
+  #choices{grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto;gap:.5rem;}
+  button.choice{min-height:3.65rem;font-size:.99rem;padding:.5rem .5rem .65rem 3.15rem;}
+  button.choice::before{width:1.9rem;height:1.9rem;line-height:1.9rem;left:.45rem;font-size:1.05rem;}
+  button.choice.hl::after{left:3.15rem;}
+  footer{font-size:.8rem;padding:.32rem .6rem;}
+  body.title-mode main{padding:.45rem .5rem .4rem;}
+  body.title-mode #side{top:.45rem;left:.5rem;right:.5rem;}
+  body.title-mode .title-sign{margin-top:.35rem;}
+  body.title-mode .title-sign .carved{font-size:1.5rem;padding:.42rem .85rem .52rem;border-width:5px;}
+  body.title-mode .title-sign .tagline{font-size:.86rem;margin-top:.55rem;padding:.2rem .75rem;}
+  body.title-mode #story .title-feast{display:none;}
+  body.title-mode button.choice{min-height:3.55rem;font-size:.97rem;}
+}
+@media (prefers-contrast: more){
+  button.choice.kind-letter,button.choice.kind-chalk{border-color:#fff3d6;}
+  .tutorial-note{background:#fff3d6;}
+}
+
+/* UI layout pass, iteration 2 */
+#roomwrap{align-self:center;}
+#preview{max-height:6.6rem;}
+body.title-mode #preview{max-height:none;overflow:visible;}
+#story.dense p{font-size:clamp(.96rem,1.4vw,1.04rem);line-height:1.34;}
+#story.dense h1{font-size:clamp(1.3rem,2.3vw,1.65rem);}
+#story.dense .tutorial-note{font-size:.94em;padding:.48rem .7rem .52rem;}
+#story.dense .portrait-wrap .portrait{width:80px;height:80px;}
+header .stat .lbl{opacity:.85;font-size:.92em;}
+@media (max-width:820px){ #roomwrap{align-self:auto;} }
+
+/* UI layout pass, iteration 3: phone title and story space */
+@media (max-width:820px){
+  #roomwrap{width:88%;margin:0 auto;}
+  body.title-mode #roomwrap{width:100%;}
+  #preview{max-height:4.1rem;}
+  button.choice{min-height:3.3rem;}
+  body.title-mode #choices{grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto;}
+  body.title-mode #side{left:.5rem;right:.5rem;width:auto;}
+  body.title-mode .title-sign .carved{font-size:1.42rem;max-width:92vw;}
+  body.title-mode .title-sign .tagline{max-width:92vw;white-space:normal;text-align:center;}
+  body.title-mode #preview{max-height:4.6rem;overflow-y:auto;}
+}
+
+/* UI layout pass, iteration 4: phone story gets real space */
+@media (max-width:820px){
+  main{grid-template-rows:auto minmax(7.6rem,1fr) auto;}
+  #roomwrap{width:76%;}
+  body.title-mode #roomwrap{width:100%;}
+  #preview{max-height:3.55rem;}
+  button.choice{min-height:2.95rem;font-size:.95rem;padding:.42rem .45rem .58rem 3rem;}
+  button.choice small{font-size:.78em;margin-top:.12rem;}
+  button.choice::before{width:1.75rem;height:1.75rem;line-height:1.75rem;font-size:1rem;}
+  #story h1{font-size:1.24rem;}
+  .portrait-wrap .portrait{width:62px;height:62px;}
+}
 </style>
 </head>
 <body>
@@ -313,6 +488,8 @@ body.title-mode main{padding-bottom:302px;}
       <p id="phase">The Goblin's Rest</p>
       <div id="storybody"></div>
     </section>
+  </div>
+  <div id="dock">
     <div id="preview" aria-live="polite"></div>
     <div id="choices" role="listbox" aria-label="Choices"></div>
   </div>
@@ -350,15 +527,22 @@ function freshState(){
   };
 }
 let S = freshState();
-const settings = { mode:'auto', interval:2000, speech:true, lighting:true, paused:false };
+const settings = { mode:'auto', interval:2000, speech:true, lighting:true, sound:true, music:true, volume:0.8, scanTick:false, paused:false };
 try{
   const savedSettings = JSON.parse(localStorage.getItem('goblins-rest-settings')||'null');
   if(savedSettings) Object.assign(settings, savedSettings, {paused:false});
 }catch(e){}
 function saveSettings(){
   try{ localStorage.setItem('goblins-rest-settings',
-    JSON.stringify({mode:settings.mode, interval:settings.interval, speech:settings.speech, lighting:settings.lighting})); }catch(e){}
+    JSON.stringify({mode:settings.mode, interval:settings.interval, speech:settings.speech, lighting:settings.lighting, sound:settings.sound, music:settings.music, volume:settings.volume, scanTick:settings.scanTick})); }catch(e){}
 }
+function sfx(name,arg){ if(window.GRSound) GRSound.play(name,arg); }
+function soundUnlock(){ if(window.GRSound) GRSound.unlock(); }
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FX = {doorUntil:0, sparkles:[], shakeUntil:0, phase:'', phaseAt:0};
+function fxSparkle(x,y,n){ if(reducedMotion) return;
+  for(let i=0;i<(n||10);i++) FX.sparkles.push({x:x+(Math.random()-0.5)*90,y:y+(Math.random()-0.5)*30,
+    vx:(Math.random()-0.5)*36,vy:-26-Math.random()*44,at:performance.now(),life:750+Math.random()*500}); }
 function saveGame(){
   try{ localStorage.setItem('goblins-rest-save', JSON.stringify(S)); }catch(e){}
 }
@@ -409,7 +593,7 @@ function applyFavourite(id, kind, cat, specialId){
   const known=!!S.knownTastes[id];
   const tip=known?TUNING.favouriteKnownTip:TUNING.favouriteTip;
   S.shards+=tip; ledger('takings',tip); S.totals.earned+=tip; mem(id).favours++;
-  if(!known){ S.knownTastes[id]=true; S.totals.favouritesFound++; earnFavour(cast.side,1,cast.name+' favourite'); }
+  if(!known){ S.knownTastes[id]=true; S.totals.favouritesFound++; earnFavour(cast.side,1,cast.name+' favourite'); sfx('favourite'); fxSparkle(480,300,14); }
   S.dayLog.push((known?'Served ':'Discovered ')+cast.name+'\'s favourite. Tip '+tip+' shards.');
   return '<p><b>'+(known?'Favourite served.':'Favourite discovered.')+'</b> '+f.text+
     ' '+cast.name+' tips '+tip+' shards and the room sees a keeper who listens.</p>';
@@ -452,6 +636,7 @@ function ledger(kind,amount){
 function earnFavour(side,amount,why){
   if(!S.favours) S.favours={heroes:0,villains:0,court:0};
   S.favours[side]+=amount;
+  if(amount>0) sfx('favour');
   S.dayLog.push('Earned '+amount+' '+(side==='court'?'court':side)+' favour'+(amount===1?'':'s')+(why?' ('+why+')':'')+'.');
 }
 function favourCost(base){ return has('private-booth')?Math.max(1,base-1):base; }
@@ -485,7 +670,13 @@ function speak(text){
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.rate=1.02; speechSynthesis.speak(u);
+    u.rate=1.02;
+    u.onstart=()=>{ if(window.GRSound) GRSound.duck(true); };
+    const unduck=()=>{ if(window.GRSound) GRSound.duck(false); };
+    u.onend=unduck; u.onerror=unduck;
+    speechSynthesis.speak(u);
+    /* safety: never stay ducked if the browser drops the end event */
+    setTimeout(()=>{ if(!speechSynthesis.speaking) unduck(); }, 4000+text.length*90);
   }catch(e){}
 }
 function setChoices(list){
@@ -507,7 +698,11 @@ function renderChoices(){
   const box=$('choices'); box.innerHTML='';
   choices.forEach((c,i)=>{
     const b=document.createElement('button');
-    b.className='choice'+(i===hl?' hl':'');
+    const kind = /tally|ledger|chest/i.test(S.phase)||/Bank|ledger/i.test(c.label) ? 'ledger'
+      : /politic|collector|demand|guild|marquis|disputed/i.test(S.phase)||/favour|protection|supply deal|secret|exclusive|monopoly|sponsor/i.test(c.label) ? 'letter'
+      : /night|build/i.test(S.phase)||/Build|tables|stage|back room|booth|cellar|kitchen|sign|noticeboard|trophy/i.test(c.label) ? 'sign'
+      : /morning|special/i.test(S.phase) ? 'chalk' : 'plaque';
+    b.className='choice kind-'+kind+(i===hl?' hl':'');
     b.setAttribute('role','option');
     b.setAttribute('aria-selected', i===hl?'true':'false');
     b.dataset.icon = /shard|Bank|price|offer|Fence|Blackmail|Melt|booking|monopoly/i.test(c.label)?'◆'
@@ -521,14 +716,14 @@ function renderChoices(){
     b.innerHTML='';
     b.appendChild(document.createTextNode(c.label));
     if(c.sub){ const s=document.createElement('small'); s.textContent=c.sub; b.appendChild(s); }
-    b.addEventListener('click',()=>{ interacted=true; hl=i; renderChoices(); announce(false); choose(); });
+    b.addEventListener('click',()=>{ interacted=true; soundUnlock(); hl=i; renderChoices(); announce(false); choose(); });
     b.addEventListener('mouseenter',()=>{ if(hl!==i){ hl=i; renderChoices(); announce(false);} });
     box.appendChild(b);
   });
   const hlBtn=box.children[hl];
   if(hlBtn && document.activeElement!==hlBtn){
     const r=hlBtn.getBoundingClientRect();
-    if(r.bottom>window.innerHeight||r.top<0) hlBtn.scrollIntoView({block:'nearest'});
+    if(!document.body.classList.contains('title-mode') && (r.bottom>window.innerHeight||r.top<0)) hlBtn.scrollIntoView({block:'nearest'});
   }
   const c=choices[hl];
   $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '';
@@ -543,21 +738,23 @@ function announce(say=true){
 function restartScan(){
   clearInterval(scanTimer); scanTimer=null;
   if(settings.mode==='auto' && !settings.paused && choices.length>1){
-    scanTimer=setInterval(()=>{ hl=(hl+1)%choices.length; renderChoices(); announce(); }, settings.interval);
+    scanTimer=setInterval(()=>{ hl=(hl+1)%choices.length; if(window.GRSound) GRSound.tick(); renderChoices(); announce(); }, settings.interval);
   }
   updateHint();
 }
 function choose(){
   const c=choices[hl]; if(!c) return;
+  soundUnlock();
+  sfx(/^Back/.test(c.label)?'back':'select');
   clearInterval(scanTimer);
   if('speechSynthesis' in window) try{speechSynthesis.cancel();}catch(e){}
   c.action();
 }
 document.addEventListener('keydown',e=>{
   if(e.repeat) return;
-  if(e.key==='Enter'){ e.preventDefault(); interacted=true; choose(); }
+  if(e.key==='Enter'){ e.preventDefault(); interacted=true; soundUnlock(); choose(); }
   else if(e.key===' ' || e.code==='Space'){
-    e.preventDefault(); interacted=true;
+    e.preventDefault(); interacted=true; soundUnlock();
     if(settings.mode==='auto'){
       settings.paused=!settings.paused; restartScan();
       $('preview').innerHTML = settings.paused
@@ -565,7 +762,7 @@ document.addEventListener('keydown',e=>{
         : '<b>Scanning.</b> Press Enter when the choice you want is lit.';
       speak(settings.paused?'Scanning paused.':'Scanning.');
     }else{
-      hl=(hl+1)%choices.length; renderChoices(); announce();
+      hl=(hl+1)%choices.length; if(window.GRSound) GRSound.tick(); renderChoices(); announce();
     }
   }
   else if(e.key==='ArrowDown'||e.key==='ArrowRight'){ e.preventDefault(); hl=(hl+1)%choices.length; renderChoices(); announce(); }
@@ -583,29 +780,45 @@ function favourPips(n){
   return '<span class="pips" aria-hidden="true">'+'●'.repeat(full)+'○'.repeat(6-full)+'</span>';
 }
 function updateHeader(){
-  $('h-day').innerHTML='<span class="ic">☀</span>Week <b>'+weekOf(Math.min(S.day,SEASON_DAYS))+' of 6</b> · Day <b>'+Math.min(S.day,SEASON_DAYS)+' of '+SEASON_DAYS+'</b> · Feast in <b>'+daysToFeast(S.day)+(daysToFeast(S.day)===1?' day':' days')+'</b>';
-  $('h-shards').innerHTML='<span class="ic">◆</span>Shards <b>'+S.shards+'</b>';
-  $('h-shelves').innerHTML='<span class="ic">▦</span>Shelves <b>food '+S.shelves.food+' · gear '+S.shelves.gear+' · curios '+S.shelves.curios+'</b>'+
-    (S.special&&S.special.left>0?' · ♨ <b>'+escapeHtml(specialById(S.special.id).name)+' x'+S.special.left+'</b>':'')+
-    (S.helper?' · Helper <b>'+CAST[S.helper.id].name+'</b>':'')+
-    (S.tension>0?' · Tension <b>'+'▲'.repeat(Math.min(3,S.tension))+'</b>':'')+
-    '';
-  $('h-favours').innerHTML='<span class="ic">⚔</span>Heroes '+favourPips(S.favours.heroes)+' <b>'+S.favours.heroes+'</b>'+
-    ' · <span class="ic">♜</span>Villains '+favourPips(S.favours.villains)+' <b>'+S.favours.villains+'</b>'+
-    ' · <span class="ic">♚</span>Court '+favourPips(S.favours.court)+' <b>'+S.favours.court+'</b>'+
-    ' · <span class="ic">⚒</span>Base <b>'+S.improvements.length+' built</b>';
-  $('h-tribute').innerHTML='<span class="ic">⚑</span>Tribute chest <b>'+S.chest+' of '+TRIBUTE_TARGET+'</b>'+(S.prizes.length?' · ✦ '+S.prizes.length+(S.prizes.length===1?' prize':' prizes')+' held':' · no prize yet');
+  $('h-day').innerHTML='<span class="ic">☀</span>Day <b>'+Math.min(S.day,SEASON_DAYS)+' of '+SEASON_DAYS+'</b> · feast in <b>'+daysToFeast(S.day)+(daysToFeast(S.day)===1?' day':' days')+'</b>';
+  $('h-shards').innerHTML='<span class="ic">◆</span><b>'+S.shards+'</b> shards';
+  $('h-shelves').innerHTML='<span class="ic" title="Shelves">▦</span><span class="lbl">food</span> <b>'+S.shelves.food+'</b> · <span class="lbl">gear</span> <b>'+S.shelves.gear+'</b> · <span class="lbl">curios</span> <b>'+S.shelves.curios+'</b>'+
+    (S.special&&S.special.left>0?' ♨<b>x'+S.special.left+'</b>':'')+
+    (S.tension>0?' <span title="Room tension">'+'▲'.repeat(Math.min(3,S.tension))+'</span>':'');
+  $('h-favours').innerHTML='<span title="Heroes favour">⚔</span>'+favourPips(S.favours.heroes)+
+    ' <span title="Villains favour">♜</span>'+favourPips(S.favours.villains)+
+    ' <span title="Court favour">♚</span>'+favourPips(S.favours.court);
+  const pct=Math.max(0,Math.min(100,Math.round(S.chest/TRIBUTE_TARGET*100)));
+  $('h-tribute').innerHTML='<span class="ic">⚑</span>Chest <span class="chestbar" aria-hidden="true"><i style="width:'+pct+'%"></i></span><b>'+S.chest+'/'+TRIBUTE_TARGET+'</b>'+(S.prizes.length?' ✦<b>'+S.prizes.length+'</b>':'');
 }
 function story(phase, html, patrons){
+  const phaseChanged = FX.phase!==phase;
   S.phase=phase; $('phase').textContent=phase;
+  if(phaseChanged){ FX.phase=phase; FX.phaseAt=performance.now();
+    const sb=$('story'); sb.classList.remove('phase-in'); void sb.offsetWidth; sb.classList.add('phase-in');
+    if(window.GRSound){
+      const isTitle = phase==='The Goblin\'s Rest';
+      GRSound.music(isTitle);
+      GRSound.ambience(true);
+      if(/Morning/.test(phase)) sfx('morning');
+      if(/Night/.test(phase)) sfx('night');
+      if(/Brawl/.test(phase)) sfx('brawl');
+      if(/Politicking|collector|disputed|Marquis|demand/i.test(phase)) sfx('knock');
+      if(/Loot with a past|appraisal/i.test(phase)) sfx('dilemma');
+      if(/Tally|ledger/i.test(phase)) sfx('ledger');
+    }
+    if(/Daytime/.test(phase)){ sfx('door'); if(!reducedMotion) FX.doorUntil=performance.now()+1400; }
+  }
   document.body.classList.toggle('title-mode', phase==='The Goblin\'s Rest');
+  if(phase==='The Goblin\'s Rest') window.scrollTo(0,0);
   html=pendingResult+tutorialNote(phase)+html; pendingResult='';
   const whoMatch=html.match(/class="who">([^<]+)</);
   if(whoMatch){
     const whoEntry=Object.values(CAST).find(c=>c.name===whoMatch[1]);
-    if(whoEntry) html=html.replace('<h1>','<img class="portrait" alt="" src="'+whoEntry.img+'"><h1>',1);
+    if(whoEntry) html=html.replace('<h1>','<figure class="portrait-wrap"><img class="portrait" alt="" src="'+whoEntry.img+'"><figcaption>'+whoEntry.name+'</figcaption></figure><h1>',1);
   }
-  $('storybody').innerHTML=html;
+  $('story').classList.toggle('dense', /Tally/.test(phase) || html.includes('tutorial-note'));
+  $('storybody').innerHTML=html; $('story').scrollTop=0;
   if(patrons) S.patrons=patrons;
   drawRoom(); updateHeader();
 }
@@ -799,7 +1012,7 @@ function startTitle(){
     (oldSave ? '<p class="title-note">An older saved season was retired by the loop rework, so its numbers cannot mislead the new game. Start fresh below.</p>' : '')+
     (resumable ? '<p class="title-note">A season is saved at the morning of day '+save.day+' (week '+weekOf(save.day)+
       '), with '+save.shards+' shards in hand and '+save.chest+' in the tribute chest.</p>' : ''),
-    ['rivet','midge','gristle','marquis']);
+    ['rivet','midge','gristle']);
   const list=[];
   if(resumable){
     list.push({label:'Resume the season', sub:'Morning of day '+save.day+', week '+weekOf(save.day),
@@ -843,7 +1056,9 @@ function howTo(){
 function settingsScreen(back){
   story('Settings',
     '<h1>Settings</h1><p>Scanning: <b>'+(settings.mode==='auto'?'one switch, auto':'two switches, manual')+'</b>. '+
-    'Speed: <b>'+(settings.interval/1000)+' seconds</b> per choice. Speech: <b>'+(settings.speech?'on':'off')+'</b>. Lighting: <b>'+(settings.lighting?'on':'off')+'</b>.</p>',
+    'Speed: <b>'+(settings.interval/1000)+' seconds</b> per choice. Speech: <b>'+(settings.speech?'on':'off')+'</b>. '+
+    'Sound: <b>'+(settings.sound?'on':'off')+'</b>. Music: <b>'+(settings.music?'on':'off')+'</b>. '+
+    'Lighting: <b>'+(settings.lighting?'on':'off')+'</b>.</p>',
     S.patrons);
   setChoices([
     {label:'Scanning: '+(settings.mode==='auto'?'one switch auto':'two switches manual'),
@@ -856,16 +1071,50 @@ function settingsScreen(back){
      preview:'Cycles through 1.2, 2 and 3 seconds per choice. Slower is calmer. The game never hurries you either way.',
      action:()=>{ settings.interval = settings.interval===1200?2000:(settings.interval===2000?3000:1200); saveSettings(); settingsScreen(back); }},
     {label:'Speech: '+(settings.speech?'on':'off'), sub:'Tap to switch',
-     preview:'Spoken choices and previews, read aloud as each choice lights up.',
+     preview:'Spoken choices and previews, read aloud as each choice lights up. Tavern sound dips while speech speaks.',
      action:()=>{ settings.speech=!settings.speech; saveSettings(); settingsScreen(back); }},
+    {label:'Sound: '+(settings.sound?'on':'off'), sub:settings.sound?'Tap to mute everything':'Tap for tavern sound',
+     preview:'Tavern murmur, fire, rain, coins, bells and stings, all made in the browser. '+
+       (settings.sound?'One press mutes all of it. Speech is separate.':'Sound is off. Speech still works.'),
+     action:()=>{ settings.sound=!settings.sound; saveSettings();
+       if(window.GRSound){ GRSound.unlock(); GRSound.refresh(); if(settings.sound) sfx('select'); }
+       settingsScreen(back); }},
+    {label:'More settings', sub:'Music, volume, lighting, prices',
+     preview:'Music, volume, scan tick, lighting and the standing price policy.',
+     action:()=>settingsMore(back)},
+    {label:'Back', preview:'Back to where you were.', action:back},
+  ]);
+}
+function settingsMore(back){
+  story('Settings',
+    '<h1>More settings</h1><p>Music: <b>'+(settings.music?'on':'off')+'</b>. '+
+    'Volume: <b>'+Math.round(settings.volume*100)+'%</b>. '+
+    'Scan tick: <b>'+(settings.scanTick?'on':'off')+'</b>. '+
+    'Lighting: <b>'+(settings.lighting?'on':'off')+'</b>. '+
+    'Standing price policy: <b>'+S.policy+'</b>.</p>',
+    S.patrons);
+  setChoices([
+    {label:'Music: '+(settings.music?'on':'off'), sub:'Title lute motif',
+     preview:'A sparse plucked motif on the title screen. Tavern ambience and event sounds are separate.',
+     action:()=>{ settings.music=!settings.music; saveSettings();
+       if(window.GRSound){ GRSound.unlock(); GRSound.music(settings.music && document.body.classList.contains('title-mode')); GRSound.refresh(); }
+       settingsMore(back); }},
+    {label:'Volume: '+Math.round(settings.volume*100)+'%', sub:'Tap to change',
+     preview:'Cycles quiet, medium, full. Applies to ambience, music and event sounds. Speech volume is your device setting.',
+     action:()=>{ settings.volume = settings.volume<0.5?0.8:(settings.volume<0.95?1:0.35); saveSettings();
+       if(window.GRSound){ GRSound.unlock(); GRSound.refresh(); sfx('sale',12); }
+       settingsMore(back); }},
+    {label:'Scan tick: '+(settings.scanTick?'on':'off'), sub:'Soft wooden tick as choices light',
+     preview:'Off by default. A very quiet tick each time the highlight moves, for players who like an audible scan rhythm.',
+     action:()=>{ settings.scanTick=!settings.scanTick; saveSettings(); settingsMore(back); }},
     {label:'Lighting: '+(settings.lighting?'on':'off'), sub:'Tap to switch',
      preview:'Warm lantern light, soft shadows and glow in the room picture. Off gives the plain picture. Words and choices stay the same either way.',
-     action:()=>{ settings.lighting=!settings.lighting; saveSettings(); if(window.GRLighting) GRLighting.refresh(); settingsScreen(back); }},
+     action:()=>{ settings.lighting=!settings.lighting; saveSettings(); if(window.GRLighting) GRLighting.refresh(); settingsMore(back); }},
     {label:'Standing price policy: '+S.policy, sub:'Routine serving default',
      preview:'Cycle ask every time, fair dealing, firm prices, generous house. A policy turns each customer into one serve choice, so presses go on politics and building.',
      action:()=>{ const order=['ask','fair','firm','generous'];
-       S.policy=order[(order.indexOf(S.policy)+1)%order.length]; settingsScreen(back); }},
-    {label:'Back', preview:'Back to where you were.', action:back},
+       S.policy=order[(order.indexOf(S.policy)+1)%order.length]; settingsMore(back); }},
+    {label:'Back to settings', preview:'Back to scanning, speed, speech and sound.', action:()=>settingsScreen(back)},
   ]);
 }
 function settlePromises(){
@@ -924,7 +1173,7 @@ function morningSupplier(resumed){
   let buildLine='';
   if(S.construction && S.construction.readyDay<=S.day){
     const imp=IMPROVEMENTS.find(x=>x.id===S.construction.id);
-    S.improvements.push(imp.id); S.construction=null;
+    S.improvements.push(imp.id); S.construction=null; sfx('buildDone'); fxSparkle(480,300,16);
     if(imp.id==='stage'||imp.id==='hero-table'){ S.rep.heroes+=2; S.rep.villains-=1; }
     if(imp.id==='backroom'||imp.id==='villain-booth'){ S.rep.villains+=2; S.rep.heroes-=1; }
     if(imp.id==='trophy'||imp.id==='noticeboard'){ S.rep.heroes+=1; S.rep.villains+=1; }
@@ -962,7 +1211,7 @@ function morningSupplier(resumed){
       preview:(afford?'':'You cannot afford this lot. ')+lot.preview+(S.politics.supplyDeal?' Villain supply deal: 10 shards off this lot.':'')+' You would have '+(S.shards-lotCost)+' shards left.',
       action:()=>{
         if(!afford){ morningRefused(lot); return; }
-        S.shards-=lotCost; ledger('costs',lotCost); if(S.politics.supplyDeal)S.politics.supplyDeal=false; S.shelves[lot.cat]+=qty;
+        S.shards-=lotCost; ledger('costs',lotCost); sfx('spend'); if(S.politics.supplyDeal)S.politics.supplyDeal=false; S.shelves[lot.cat]+=qty;
         S.dayLog.push('Bought '+lot.label.toLowerCase()+' for '+lotCost+' shards.');
         result('Day '+S.day+' · Morning','<h1>Stocked</h1><p>'+lot.line+'</p>'+
           '<p>Shelves now: food '+S.shelves.food+', gear '+S.shelves.gear+', curios '+S.shelves.curios+
@@ -1188,6 +1437,7 @@ function daytime(i){
   setChoices(choicesList);
 }
 function sell(c,i,amount,repDelta,line,tabPaid,kind){
+  sfx(kind==='special'?'sizzle':'sale',amount); if(kind==='special') setTimeout(()=>sfx('sale',amount),260); fxSparkle(480,360,Math.min(16,4+amount));
   const cast=CAST[c.id], m=mem(c.id);
   let specialId=null;
   if(kind==='special' && S.special && S.special.left>0){
@@ -1319,7 +1569,7 @@ function roomTension(){
   ]);
 }
 function brawl(choice,tip){
-  S.totals.brawls++; S.tension=3; drawRoom();
+  S.totals.brawls++; S.tension=3; if(!reducedMotion) FX.shakeUntil=performance.now()+420; drawRoom();
   story('Day '+S.day+' · Brawl',
     '<h1>Chairs up</h1><p>A hero laugh lands wrong. A villain boot finds a hero chair leg. '+
     'The room is one breath from furniture weather. You already banked '+tip+' shards in tips. Now the keeper answers.</p>'+
@@ -1334,7 +1584,7 @@ function brawl(choice,tip){
     {label:'Bang the bar', sub:'Authority, loudly',
      preview:'Bang the bar and use the keeper voice. About '+Math.round(TUNING.tension.bangGoodChance*100)+
        ' in 100, both sides respect it and warm to you. Otherwise broken furniture costs '+TUNING.tension.bangDamage+' shards.',
-     action:()=>{
+     action:()=>{ sfx('bang');
        if(Math.random()<TUNING.tension.bangGoodChance){
          S.rep.heroes+=1; S.rep.villains+=1; S.dayLog.push('Brawl stopped by banging the bar.');
          finish('The keeper voice','The bang rolls round the room. Heroes sit. Villains sit slower, which is their way of applauding. Both sides respect the house.');
@@ -1347,7 +1597,7 @@ function brawl(choice,tip){
      preview:'Ring for last orders and buy calm with a round. Costs '+TUNING.tension.bellCost+
        ' shards for certain. Both sides cool down and warm to the house a little.',
      action:()=>{
-       const cost=Math.min(S.shards,has('private-booth')?0:TUNING.tension.bellCost); S.shards-=cost; ledger('costs',cost);
+       sfx('bell'); const cost=Math.min(S.shards,has('private-booth')?0:TUNING.tension.bellCost); S.shards-=cost; ledger('costs',cost);
        S.rep.heroes+=1; S.rep.villains+=1; S.dayLog.push('Brawl calmed by ringing the bell. Round cost '+cost+' shards.');
        finish('Last orders save the room','The bell cuts through the noise. A round on the house costs '+cost+
          ' shards, and heroes and villains drink to not fighting in a good tavern.');
@@ -1360,7 +1610,7 @@ function brawl(choice,tip){
        if(Math.random()<TUNING.tension.duckGoodChance){
          S.shards+=TUNING.tension.duckRounds; ledger('takings',TUNING.tension.duckRounds); S.totals.earned+=TUNING.tension.duckRounds;
          S.rep.heroes+=1; S.rep.villains+=1; S.dayLog.push('Brawl turned into rounds worth '+TUNING.tension.duckRounds+' shards.');
-         finish('Rounds all round','From behind the bar you hear a chair scrape, a pause, then laughter. Both sides buy rounds to prove they were never rattled. Plus '+TUNING.tension.duckRounds+' shards.');
+         sfx('rounds'); finish('Rounds all round','From behind the bar you hear a chair scrape, a pause, then laughter. Both sides buy rounds to prove they were never rattled. Plus '+TUNING.tension.duckRounds+' shards.');
        }else{
          const cost=Math.min(S.shards,S.politics.protection?0:TUNING.tension.duckDamage); S.shards-=cost; ledger('costs',cost); if(S.politics.protection)S.politics.protection=false;
          S.rep.heroes-=1; S.rep.villains-=1; mem('nix').grudges++; mem('gristle').grudges++;
@@ -1726,7 +1976,7 @@ function lootDecision(haul,prov,paidKind){
      preview:'Set '+haul.prizeName+' aside for the feast. '+
        (S.prizes.length?'You already hold '+S.prizes.length+(S.prizes.length===1?' prize':' prizes')+
          '. At the feast you choose which one he gets.':'That is a legendary candidate for the King\'s table.'),
-     action:()=>{ S.prizesSpotted++;
+     action:()=>{ sfx('display'); fxSparkle(480,300,14); S.prizesSpotted++;
        const already=S.prizes.includes(haul.prizeName);
        if(already){ S.shards+=18; ledger('takings',18); S.totals.earned+=18; } else S.prizes.push(haul.prizeName);
        S.dayLog.push('Kept the prize: '+haul.prizeName+'.');
@@ -1742,7 +1992,7 @@ function lootDecision(haul,prov,paidKind){
         ' owes you a debt to call in later. Seller is annoyed and '+(haul.side==='heroes'?'heroes':'villains')+' cool a little.'+
         (S.helperStole?' This also protects '+helperName()+', who may have lifted it.':'')+
         (prov.owner==='king'?' Returning regalia also credits 10 shards to tribute.':''),
-      action:()=>{ S.shards+=prov.returnReward; ledger('takings',prov.returnReward); S.totals.earned+=prov.returnReward;
+      action:()=>{ sfx('returnWarm'); fxSparkle(480,320,12); S.shards+=prov.returnReward; ledger('takings',prov.returnReward); S.totals.earned+=prov.returnReward;
         mem(prov.owner).favours+=2; S.rep[owner.side]+=1; S.rep[haul.side]-=1;
         earnFavour(prov.owner==='king'?'court':owner.side,2,'returned loot quietly');
         S.ownerDebts.push(prov.owner);
@@ -1756,7 +2006,7 @@ function lootDecision(haul,prov,paidKind){
     list.push({label:'Return publicly to '+owner.name, sub:'Reward '+Math.ceil(prov.returnReward/2)+' shards, seller exposed',
       preview:'Return '+prov.item+' in front of the room. Half reward, '+(owner.side==='heroes'?'heroes':'villains')+
         ' warm hard, the other side cools, seller is exposed and grudges grow. Evidence against you clears by 1.',
-      action:()=>{ const reward=Math.ceil(prov.returnReward/2);
+      action:()=>{ sfx('returnWarm'); const reward=Math.ceil(prov.returnReward/2);
         S.shards+=reward; ledger('takings',reward); S.totals.earned+=reward;
         S.rep[owner.side]+=2; S.rep[owner.side==='heroes'?'villains':'heroes']-=1;
         earnFavour(prov.owner==='king'?'court':owner.side,1,'public return');
@@ -1775,7 +2025,7 @@ function lootDecision(haul,prov,paidKind){
         Math.round(TUNING.loot.blackmailRefuseChance*100)+' in 100, '+owner.name+
         ' refuses, pays nothing, and grudges hard. Either way evidence against you rises and '+
         (owner.side==='heroes'?'heroes':'villains')+' cool.',
-      action:()=>{ S.evidence++; mem(prov.owner).grudges+=3; S.rep[owner.side]-=2;
+      action:()=>{ sfx('blackmail'); S.evidence++; mem(prov.owner).grudges+=3; S.rep[owner.side]-=2;
         earnFavour('villains',1,'blackmail');
         if(Math.random()<TUNING.loot.blackmailRefuseChance){
           S.dayLog.push('Blackmail refused by '+owner.name+'.');
@@ -1802,7 +2052,7 @@ function lootDecision(haul,prov,paidKind){
        (prov.displaySide==='heroes'?'Heroes':'Villains')+' warm to you and drift to the front of future days. '+
        (has('trophy')?'Your trophy shelf makes the effect stronger.':'A trophy shelf would make the effect stronger.')+
        ' No cash and no feast prize from this piece.',
-     action:()=>{ S.displayed.push({name:prov.item,side:prov.displaySide,owner:prov.owner});
+     action:()=>{ sfx('display'); fxSparkle(460,280,12); S.displayed.push({name:prov.item,side:prov.displaySide,owner:prov.owner});
        S.rep[prov.displaySide]+=has('trophy')?2:1; S.totals.lootDisplayed++; earnFavour(prov.displaySide,1,'displayed loot');
        S.dayLog.push('Displayed '+haul.prizeName+' over the bar.');
        result('Day '+S.day+' · Evening','<h1>On display</h1><p>'+haul.prizeName+
@@ -1811,7 +2061,7 @@ function lootDecision(haul,prov,paidKind){
     {label:'Fence it: '+prov.fence+' shards', sub:'Cash now, stated risk',
      preview:'Sell '+prov.item+' quietly for '+prov.fence+' shards. Villains approve, heroes cool, evidence rises. Risk: about '+
        Math.round(TUNING.loot.fenceRiskChance*100)+' in 100, the collector fines you '+TUNING.loot.fenceFine+' shards.',
-     action:()=>{ S.shards+=prov.fence; ledger('takings',prov.fence); S.totals.earned+=prov.fence;
+     action:()=>{ sfx('fence'); S.shards+=prov.fence; ledger('takings',prov.fence); S.totals.earned+=prov.fence;
        S.rep.villains+=1; S.rep.heroes-=1; S.totals.lootFenced++; S.evidence++;
        let fineLine='';
        if(Math.random()<TUNING.loot.fenceRiskChance){
@@ -1827,7 +2077,7 @@ function lootDecision(haul,prov,paidKind){
     {label:'Melt or disguise it: '+prov.melt+' shards', sub:'Safe cash, story destroyed',
      preview:'Melt '+haul.prizeName+' for '+prov.melt+' shards, no risk. '+
        (prov.displaySide==='heroes'?'Heroes':'Villains')+' cool on a keeper who melts history.',
-     action:()=>{ S.shards+=prov.melt; ledger('takings',prov.melt); S.totals.earned+=prov.melt;
+     action:()=>{ sfx('melt'); S.shards+=prov.melt; ledger('takings',prov.melt); S.totals.earned+=prov.melt;
        S.rep[prov.displaySide]-=1; S.totals.lootMelted++;
        S.dayLog.push('Melted '+haul.prizeName+' for '+prov.melt+' shards.');
        result('Day '+S.day+' · Evening','<h1>Melted</h1><p>History becomes ingots, and ingots become '+
@@ -1908,7 +2158,7 @@ function night(){
     action:()=>{ if(S.shards<imp.cost) return shortShards(imp.cost,night);
       if(S.construction) return shortShards(0,night);
       S.shards-=imp.cost; ledger('costs',imp.cost);
-      S.construction={id:imp.id,readyDay:S.day+1};
+      S.construction={id:imp.id,readyDay:S.day+1}; sfx('buildStart');
       S.dayLog.push('Started building: '+imp.label.toLowerCase()+' ('+imp.cost+' shards, ready tomorrow).');
       result('Day '+S.day+' · Night','<h1>Building '+imp.label.toLowerCase()+'</h1><p>Tozz marks the '+
         b.slot+' slot in chalk. By tomorrow morning the Rest will look different, and the room will know why.</p>'+
@@ -2018,7 +2268,7 @@ function bankChest(){
     label:'Bank '+a+' shards', sub:(a===uniq[0]?'Recommended · ':'')+'Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET,
     preview:'Move '+a+' shards from your hand into the tribute chest. You keep '+(S.shards-a)+
       ' in hand for tomorrow. Banked progress never dips.',
-    action:()=>{ S.shards-=a; S.chest+=a; ledger('tribute',a);
+    action:()=>{ sfx('chest'); fxSparkle(480,380,16); S.shards-=a; S.chest+=a; ledger('tribute',a);
       S.dayLog.push('Banked '+a+' shards. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
       tally(); }
   }));
@@ -2026,7 +2276,7 @@ function bankChest(){
     const a=Math.min(S.shards,need);
     list.push({label:'Bank '+a+' shards', sub:'Everything you can spare',
       preview:'Move '+a+' shards into the chest, leaving '+(S.shards-a)+' in hand.',
-      action:()=>{ S.shards-=a; S.chest+=a; ledger('tribute',a);
+      action:()=>{ sfx('chest'); fxSparkle(480,380,16); S.shards-=a; S.chest+=a; ledger('tribute',a);
         S.dayLog.push('Banked '+a+' shards. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
         tally(); }});
   }
@@ -2064,9 +2314,14 @@ function tally(){
   story('Day '+S.day+' · Tally',
     '<h1>Day '+S.day+' counted</h1>'+
     '<p>'+S.dayLog.map(escapeHtml).join(' ')+'</p>'+
-    '<p><b>Money flow:</b> takings '+S.ledger.takings+', costs '+S.ledger.costs+', wages '+S.ledger.wages+
-    ', upkeep '+S.ledger.upkeep+', tribute '+S.ledger.tribute+'. Net before tribute: '+
-    (S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep)+' shards.</p>'+
+    '<p class="ledger"><b>Money flow:</b> '+
+    '<span class="ledger-line">takings '+S.ledger.takings+'</span>, '+
+    '<span class="ledger-line">costs '+S.ledger.costs+'</span>, '+
+    '<span class="ledger-line">wages '+S.ledger.wages+'</span>, '+
+    '<span class="ledger-line">upkeep '+S.ledger.upkeep+'</span>, '+
+    '<span class="ledger-line">tribute '+S.ledger.tribute+'</span>. '+
+    '<span class="ledger-line">Net before tribute: '+
+    (S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep)+' shards.</span></p>'+
     '<p>Favours: heroes '+S.favours.heroes+', villains '+S.favours.villains+', court '+S.favours.court+
     (S.debts.length?'. Debts: '+S.debts.join(', '):'')+'. Base built: '+S.improvements.length+'.</p>'+
     '<p>Shards in hand: <b>'+S.shards+'</b> ('+diffText+' today). Shelves: food '+S.shelves.food+
@@ -2153,6 +2408,8 @@ function presentTribute(prizeName){
   if(prizeName && S.chest>=TRIBUTE_TARGET) S.knownTastes.king=true;
   const id=window.GR_RULES.endingFor(S.chest, !!prizeName, S.rep, {heroes:S.favours.heroes,villains:S.favours.villains,court:S.favours.court,debts:S.debts});
   S.ending=id;
+  sfx({heroes:'endingHeroes',villains:'endingVillains',neutral:'endingNeutral',quiet:'endingQuiet',dance:'endingDance'}[id]||'endingQuiet');
+  fxSparkle(480,280,22);
   const e=ENDINGS[id];
   const built=S.improvements.length
     ? S.improvements.map(x=>IMPROVEMENTS.find(i=>i.id===x).label.toLowerCase()).join(', ')
@@ -2191,6 +2448,13 @@ function drawRoom(){
   const cv=$('room'); if(!cv) return;
   const ctx=cv.getContext('2d'), W=cv.width, H=cv.height, FY=432;
   ctx.imageSmoothingEnabled=false;
+  const nowMs=performance.now(), t=reducedMotion?0:nowMs/1000;
+  ctx.fillStyle='#170a24'; ctx.fillRect(0,0,W,H);
+  ctx.save();
+  if(!reducedMotion && nowMs<FX.shakeUntil){
+    const k=(FX.shakeUntil-nowMs)/420;
+    ctx.translate(Math.sin(nowMs*0.09)*5*k, Math.cos(nowMs*0.11)*3.4*k);
+  }
   let seed=1234567;
   const R=()=>{ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; };
   const rect=(x,y,w,h,c)=>{ ctx.fillStyle=c; ctx.fillRect(x,y,w,h); };
@@ -2231,7 +2495,8 @@ function drawRoom(){
     g.addColorStop(0,'rgba(255,205,80,.55)'); g.addColorStop(1,'rgba(255,205,80,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y-14*s,54*s,0,7); ctx.fill();
     rect(x-5*s,y-12*s,10*s,13*s,'#f3e2b8'); ell(x,y+1,10*s,3*s,'#8a6a3b');
-    ell(x,y-17*s,4*s,7*s,'#ffd23f'); ell(x,y-15*s,2*s,4*s,'#fff3d6');
+    const fl=reducedMotion?1:1+0.20*Math.sin(t*13+x*0.7)+0.08*Math.sin(t*29+x);
+    ell(x+(reducedMotion?0:Math.sin(t*9+x)*1.2*s),y-17*s,4*s,7*s*fl,'#ffd23f'); ell(x,y-15*s,2*s,4*s*fl,'#fff3d6');
   }
   function bottle(x,y,h,c){
     rect(x-7,y-h+12,14,h-12,c); rect(x-3,y-h,6,14,c);
@@ -2355,7 +2620,7 @@ function drawRoom(){
       ctx.quadraticCurveTo(x+i*7,wy+wh-12,x+i*10,wy+wh-20-Math.abs(i)*-3); ctx.stroke(); } });
 
   /* ----- hanging sign over the bar ----- */
-  const sgx=480,sgy=34;
+  const sgx=480+(reducedMotion?0:Math.sin(t*0.9)*2.6),sgy=34;
   line(sgx-120,26,sgx-104,sgy,'#1c0f08',4); line(sgx+120,26,sgx+104,sgy,'#1c0f08',4);
   if(has('sign')){
     const g=ctx.createRadialGradient(sgx,sgy+24,10,sgx,sgy+24,240);
@@ -2386,7 +2651,7 @@ function drawRoom(){
   ['food','gear','curios'].forEach((cat,row)=>{
     const baseY=sy+18+row*58;
     wood(sx-4,baseY+26,sw+8,10,'#7a4a24','#3a2210');
-    const n=Math.min(S.shelves[cat],6);
+    const n=Math.min(S.shelves[cat],5);
     for(let i=0;i<n;i++){
       const x=sx+36+i*50;
       if(cat==='gear'&&(i===0||i===4)) sword(x,baseY+2,i===4?0.16:-0.06);
@@ -2400,10 +2665,10 @@ function drawRoom(){
         ctx.lineTo(cx+44*Math.cos(i*0.5),cy+30*Math.sin(i*0.5+0.3)); ctx.stroke(); }
       [12,24,36].forEach(r=>{ ctx.beginPath(); ctx.arc(cx,cy,r,0.1,1.5); ctx.stroke(); });
     }
-    if(S.shelves[cat]>6){
+    if(S.shelves[cat]>5){
       wood(sx+sw-44,baseY-2,42,28,'#6e4525','#3a2210');
       ctx.fillStyle='#fff3d6'; ctx.font='bold 15px Georgia,serif'; ctx.textAlign='center';
-      ctx.fillText('+'+(S.shelves[cat]-6),sx+sw-23,baseY+17); ctx.textAlign='left';
+      ctx.fillText('+'+(S.shelves[cat]-5),sx+sw-23,baseY+17); ctx.textAlign='left';
     }
   });
   /* trophy cups along the top of the shelf unit */
@@ -2486,6 +2751,17 @@ function drawRoom(){
       circ(dx+dw/2+24*Math.cos(a),dy+66+24*Math.sin(a),4.6,i%3?'#7ab86a':'#c94f6d'); }
   }
   shadow(dx+dw/2,dy+dh+8,64);
+  if(!reducedMotion && nowMs<FX.doorUntil){
+    const k=Math.sin(Math.min(1,(FX.doorUntil-nowMs)/1400)*Math.PI);
+    rect(dx+8,dy+8,dw-16,dh-8,'rgba(10,16,40,'+(0.85*k)+')');
+    ctx.fillStyle='rgba(255,220,150,'+(0.20*k)+')'; ctx.beginPath();
+    ctx.moveTo(dx+10,dy+dh); ctx.lineTo(dx+dw-14,dy+dh); ctx.lineTo(dx+dw+34,600); ctx.lineTo(dx-44,600);
+    ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.translate(dx+10,dy); ctx.transform(1,0,-0.34*k,1,0,0);
+    wood(0,0,dw-20,dh,has('backroom')?'#4e2440':'#54331a','#2c1808');
+    circ(dw-38,172,8,'#ffd23f'); ctx.restore();
+    circ(dx+dw/2,dy+66,20,'rgba(255,238,176,'+(0.8*k)+')');
+  }
 
   /* ----- kitchen hearth ----- */
   if(has('kitchen')){
@@ -2517,8 +2793,9 @@ function drawRoom(){
     rect(kx+kw/2-27,ky+80,54,10,'#2c2f38');
     ell(kx+kw/2,ky+80,27,7,'#e8a13a'); circ(kx+kw/2-10,ky+78,4,'#c94f4f'); circ(kx+kw/2+9,ky+81,4,'#7ab86a');
     ctx.strokeStyle='rgba(255,246,218,.75)'; ctx.lineWidth=4;
-    [-13,0,13].forEach(o=>{ ctx.beginPath(); ctx.moveTo(kx+kw/2+o,ky+66);
-      ctx.quadraticCurveTo(kx+kw/2+o-8,ky+48,kx+kw/2+o+3,ky+32); ctx.stroke(); });
+    [-13,0,13].forEach((o,i)=>{ const ph=reducedMotion?0:Math.sin(t*2.4+i*2.2)*5;
+      ctx.beginPath(); ctx.moveTo(kx+kw/2+o,ky+66);
+      ctx.quadraticCurveTo(kx+kw/2+o-8+ph,ky+48,kx+kw/2+o+3-ph,ky+32); ctx.stroke(); });
     shadow(kx+kw/2,ky+kh+8,76);
   }
 
@@ -2528,7 +2805,9 @@ function drawRoom(){
     ctx.moveTo(56,318); ctx.lineTo(218,318); ctx.lineTo(218,382); ctx.lineTo(137,360); ctx.lineTo(56,382);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle='#ffd23f'; ctx.lineWidth=3; ctx.stroke();
-    circ(137,344,15,'#ffd23f'); sword(137,344);
+    circ(137,346,24,'#ffd23f'); circ(137,346,19,'#2e5e8a'); sword(137,348);
+    line(104,338,116,346,'#ffd23f',5); line(170,338,158,346,'#ffd23f',5);
+    circ(137,322,4,'#ffd23f');
     line(56,318,218,318,'#8a6a3b',6);
     shadow(140,458,128);
     wood(24,404,232,16,'#7a4a24','#3a2210');
@@ -2562,8 +2841,8 @@ function drawRoom(){
 
   /* ----- bar ----- */
   wood(296,318,316,8,'#6b4423','#33200f');
-  [322,352,382,528,558,588].forEach((x,i)=>
-    bottle(x,318,34+(i%3)*7,['#7a9c4f','#c94f4f','#4fa3c9','#b45fd9','#e8a13a','#2e8a7a'][i]));
+  [330,364,548,584].forEach((x,i)=>
+    bottle(x,318,34+(i%3)*7,['#7a9c4f','#c94f4f','#e8a13a','#2e8a7a'][i]));
   [416,448,480].forEach(x=>{ mug(x,318,0.85); });
   shadow(470,440,210);
   wood(288,362,372,16,'#96652f','#3a2210');
@@ -2585,9 +2864,13 @@ function drawRoom(){
     wood(640,356,144,10,'#5e3a1e','#2c1808');
     [640,772].forEach(x=>wood(x,356,12,116,'#5e3a1e','#2c1808'));
     ctx.fillStyle='rgba(90,50,120,.5)'; rect(652,366,120,106,'rgba(90,50,120,.5)');
-    ctx.strokeStyle='rgba(201,168,106,.65)'; ctx.lineWidth=3;
-    for(let i=0;i<6;i++){ line(652+i*24,366,652+i*24+34,472,'rgba(201,168,106,.4)',3);
-      line(652+i*24+34,366,652+i*24,472,'rgba(201,168,106,.4)',3); }
+    rect(684,372,56,100,'rgba(16,6,26,.55)');
+    ctx.strokeStyle='rgba(201,168,106,.5)'; ctx.lineWidth=3;
+    for(let i=0;i<3;i++){ line(652+i*18,366,652+i*18+26,472,'rgba(201,168,106,.32)',3);
+      line(652+i*18+26,366,652+i*18,472,'rgba(201,168,106,.32)',3);
+      line(742+i*18,366,742+i*18+26,472,'rgba(201,168,106,.32)',3);
+      line(742+i*18+26,366,742+i*18,472,'rgba(201,168,106,.32)',3); }
+    circ(712,364,9,'#ffd23f'); ell(712,364,16,5,'rgba(255,210,63,.35)');
     ell(712,438,44,13,'#7a4a24'); rect(707,438,10,30,'#4a2c1a');
     candle(712,434,0.9); mug(688,436,0.85); mug(736,436,0.85);
     rect(694,414,36,20,'#e8d9ae'); line(700,421,724,421,'#8a6a3b',2); line(700,427,718,427,'#8a6a3b',2);
@@ -2609,8 +2892,14 @@ function drawRoom(){
     ctx.beginPath(); ctx.moveTo(804,392); ctx.quadraticCurveTo(826,446,812,506); ctx.stroke();
     ell(868,486,58,16,'#4a2c1a'); rect(862,486,12,42,'#33200f');
     candle(868,480,1); mug(838,484,0.9); mug(900,484,0.9);
-    gem(868,462,'#b45fd9');
-    circ(868,378,6,'#d98fe8');
+    gem(868,458,'#d98fe8');
+    ctx.strokeStyle='#c9a86a'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(868,452,74,Math.PI*1.08,Math.PI*1.92); ctx.stroke();
+    rect(806,500,124,14,'#7a2e5e'); rect(806,500,124,4,'#a84a86');
+    ctx.fillStyle='#5e1f49'; ctx.beginPath(); ctx.moveTo(792,384);
+    ctx.quadraticCurveTo(868,424,944,384); ctx.lineTo(944,404);
+    ctx.quadraticCurveTo(868,442,792,404); ctx.closePath(); ctx.fill();
+    circ(868,374,8,'#d98fe8'); circ(868,374,3.4,'#fff3d6');
   }
 
   /* ----- patrons seated at tables, helper at the bar ----- */
@@ -2620,17 +2909,21 @@ function drawRoom(){
   function patron(id,cx,bottom,h,lean){
     const im=imgs[id]; if(!im||!im.complete||!im.naturalWidth) return;
     const wid=h*im.naturalWidth/im.naturalHeight;
+    const bob=reducedMotion?0:Math.sin(t*2.2+cx*0.05)*2.4;
     shadow(cx,bottom+4,wid*0.42);
-    ctx.save(); ctx.translate(cx,bottom); ctx.rotate(lean||0);
+    ctx.save(); ctx.translate(cx,bottom+bob); ctx.rotate(lean||0);
     ctx.drawImage(im,-wid/2,-h,wid,h);
     ctx.restore();
   }
-  const seats=tables.map(t=>({x:t.x,y:t.y+16,h:t.s?118:140}));
-  seats.push({x:596,y:366,h:132});
+  const seats=tables.map((tb,i)=>({x:tb.x+(i%2?20:-20),y:tb.y+12,h:tb.s?104:122}));
+  seats.push({x:368,y:368,h:116});
   (S.patrons||[]).slice(0,5).forEach((id,i)=>{
     const st=seats[i]; if(!st) return;
     const lean=tension>=2 ? (st.x<480?0.055:-0.055)*Math.min(2,tension-1) : 0;
     patron(id,st.x,st.y,st.h,lean);
+    if(tension<2 && i<3 && !reducedMotion && Math.sin(t*0.55+i*2.3)>0.88){
+      mug(st.x+(st.x<480?46:-46),st.y-st.h+30,0.9);
+    }
     if(tension>=2&&i<3){
       const mx=st.x+(st.x<480?52:-52), my=st.y-st.h+34;
       mug(mx,my,0.95);
@@ -2641,9 +2934,11 @@ function drawRoom(){
     }
   });
   if(S.helper && !(S.patrons||[]).includes(S.helper.id)){
-    patron(S.helper.id,668,512,118,0);
-    ell(700,442,26,7,'#c9d4e8'); mug(692,442,0.8); mug(712,442,0.8);
-    line(682,452,668,478,'rgba(255,243,214,.0)',1);
+    const walk=reducedMotion?0.5:(Math.sin(t*0.42)+1)/2;
+    const hx=330+walk*330, hy=592-(reducedMotion?0:Math.abs(Math.sin(t*5.2))*3);
+    patron(S.helper.id,hx,hy,102,0);
+    const dir=reducedMotion?1:(Math.cos(t*0.42)>=0?1:-1);
+    ell(hx+dir*34,hy-58,26,7,'#c9d4e8'); mug(hx+dir*26,hy-58,0.8); mug(hx+dir*44,hy-58,0.8);
   }
   /* tables over patrons' laps */
   tables.forEach(t=>{
@@ -2678,7 +2973,8 @@ function drawRoom(){
     ctx.strokeStyle='#c9a86a'; ctx.lineWidth=5;
     ctx.beginPath(); ctx.arc(620,570,13,0,7); ctx.stroke();
     rect(474,560,30,9,'#3a3f4a'); rect(474,578,30,9,'#3a3f4a');
-    barrel(692,526,1.0); barrel(742,540,0.85);
+    barrel(700,520,0.92); barrel(748,534,0.78);
+    ctx.strokeStyle='rgba(255,230,180,.28)'; ctx.lineWidth=3; ctx.strokeRect(470,556,180,28);
   }
   /* construction crates */
   if(S.construction){
@@ -2695,7 +2991,7 @@ function drawRoom(){
   /* ----- hanging lanterns ----- */
   [200,480,760].forEach(x=>{
     line(x,26,x,66,'#1c0f08',4);
-    const g=ctx.createRadialGradient(x,92,4,x,92,86);
+    const g=ctx.createRadialGradient(x,92,4,x,92,86*(reducedMotion?1:1+0.07*Math.sin(t*11+x)));
     g.addColorStop(0,'rgba(255,210,63,.5)'); g.addColorStop(1,'rgba(255,210,63,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,92,86,0,7); ctx.fill();
     rect(x-15,66,30,8,'#3a2a18');
@@ -2705,11 +3001,55 @@ function drawRoom(){
     line(x,74,x,110,'#3a2a18',2.4);
     rect(x-16,110,32,7,'#3a2a18'); circ(x,122,4,'#c9a86a');
   });
+  /* shard sparkles on sales and banking */
+  if(FX.sparkles.length){
+    FX.sparkles=FX.sparkles.filter(sp=>nowMs-sp.at<sp.life);
+    FX.sparkles.forEach(sp=>{
+      const age=(nowMs-sp.at)/1000, k=1-(nowMs-sp.at)/sp.life;
+      const x=sp.x+sp.vx*age, y=sp.y+sp.vy*age+60*age*age;
+      ctx.fillStyle='rgba(255,210,63,'+(0.9*k)+')';
+      ctx.save(); ctx.translate(x,y); ctx.rotate(age*4);
+      ctx.fillRect(-5,-1.6,10,3.2); ctx.fillRect(-1.6,-5,3.2,10); ctx.restore();
+      circ(x,y,2.2,'rgba(255,246,218,'+(0.95*k)+')');
+    });
+  }
+  /* dust motes drifting in the lantern light */
+  if(!reducedMotion){
+    for(let i=0;i<26;i++){
+      const mx=(i*173 + t*(6+(i%5)*2.2))%W;
+      const my=90+((i*97)%360)+Math.sin(t*0.7+i*1.7)*9;
+      ctx.fillStyle='rgba(255,230,170,'+(0.10+0.10*Math.sin(t*1.3+i*2.1)**2)+')';
+      ctx.beginPath(); ctx.arc(mx,my,1.6+(i%3)*0.7,0,7); ctx.fill();
+    }
+  }
+  /* steam over today's special on the bar */
+  if(S.special && S.special.left>0){
+    ell(480,352,30,8,'#2c2f38'); ell(480,348,26,7,'#e8a13a');
+    ctx.strokeStyle='rgba(255,246,218,.8)'; ctx.lineWidth=4; ctx.lineCap='round';
+    [-14,0,14].forEach((o,i)=>{
+      const ph=reducedMotion?0:Math.sin(t*2.1+i*2.1)*5;
+      ctx.beginPath(); ctx.moveTo(480+o,340);
+      ctx.quadraticCurveTo(480+o-8+ph,322,480+o+3-ph,304); ctx.stroke();
+    }); ctx.lineCap='butt';
+  }
+  /* phase crossfade: morning warms in, night cools in, never blocks input */
+  if(!reducedMotion && FX.phaseAt){
+    const age=nowMs-FX.phaseAt;
+    if(age<650){
+      const a=0.30*(1-age/650);
+      ctx.fillStyle=/Night|Brawl|Evening/.test(FX.phase)?'rgba(16,6,34,'+a+')':'rgba(255,190,90,'+(a*0.55)+')';
+      ctx.fillRect(-8,-8,W+16,H+16);
+    }
+  }
+  ctx.restore();
   if(window.GRLighting) GRLighting.sceneChanged();
 }
 window.__GR = {get S(){return S;}, settings, get choices(){return choices;}, get hl(){return hl;}};
+/* gentle room animation; scanning and speech keep priority, reduced motion stays still */
+if(!reducedMotion) setInterval(()=>{ if(!document.hidden) drawRoom(); },125);
 startTitle();
 </script>
+<script src="sound.js"></script>
 <script src="lighting.js"></script>
 </body>
 </html>

@@ -18,6 +18,10 @@ Two switches: Space moves, Enter chooses. No screen has more than six
 scan choices, longer lists are grouped with Back present, Repeat
 information is available, and no decision has a timer. Standing price
 policy in Settings turns routine serving into one press.
+Sound is procedural WebAudio (`sound.js`, no audio files): tavern
+ambience, a title lute motif and event stings, ducking under speech.
+Sound, music, volume and an optional scan tick are in Settings;
+mute is one choice in Settings. Nothing plays before first input.
 
 ## The season
 
@@ -39,6 +43,6 @@ with debts, evidence and confrontations chaining across days.
 generous, spotter, regulars, neutral, guild, circle, broker, court,
 tycoon, honest and blackmailer personalities against `rules.js`.
 
-Files: `index.html`, `rules.js`, `sim.mjs`, `lighting.js`,
+Files: `index.html`, `rules.js`, `sim.mjs`, `lighting.js`, `sound.js`,
 `sprites.js`, `hub.config.json`, `screenshots/`, `CREDITS.md`.
 Forgotten Runes artwork, non-commercial, fan-made, free.
