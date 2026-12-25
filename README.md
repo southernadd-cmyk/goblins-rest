@@ -30,7 +30,8 @@ legendary item. Each day: helper and supplier, today's special,
 customers and favourites, room tension, weekly politics, patron-loot
 dilemmas, building and favour spending, banking, tally.
 
-Tycoon ledger nightly: takings, costs, wages, upkeep, tribute.
+Tycoon ledger nightly: takings, costs, wages, upkeep, tribute. The financial
+summary comes first; Day details pages expose the full event log with switches.
 Base building in slots, ready tomorrow, with upkeep, capacity, comfort
 and faction draw. Favours buy protection, supply, tribute relief,
 secrets and exclusive custom. Patron loot can be returned quietly or
