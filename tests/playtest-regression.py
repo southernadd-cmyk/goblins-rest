@@ -132,7 +132,8 @@ def play(page, viewport):
     for event in ['Bought nothing', 'Kept the prize:', 'Called in a villain supply deal', 'Paid Midge wage']:
         assert event in joined, f'Event missing: {event}'
     pick('Back to tally')
-    page.reload()
+    page.reload(wait_until='domcontentloaded', timeout=90000)
+    expect(choices.filter(has_text=re.compile('^Resume the season'))).to_have_count(1, timeout=30000)
     pick('Resume the season')
     expect(story).to_contain_text('Day 2 counted')
     expect(story).to_contain_text('85/300')
