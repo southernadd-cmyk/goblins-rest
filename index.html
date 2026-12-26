@@ -772,6 +772,7 @@ function payStock(cost){ Object.entries(cost).forEach(([k,v])=>S.shelves[k]-=v);
 
 /* ---------- scan engine ---------- */
 let choices=[], hl=0, scanTimer=null, interacted=false, pendingResult='';
+let scanFocus=null;
 const $=id=>document.getElementById(id);
 const readingLayoutMedia=$('reading-layout').media;
 const readingLayout=()=>window.matchMedia($('reading-layout').media).matches;
@@ -834,11 +835,14 @@ function setChoices(list,page=0){
   if(!reviewActive)finalList.push({label:'Read / menu',sub:'Review story, settings'+(GRHub.active?', exit':''),
     preview:'Read all the story in pages, repeat it aloud, or change settings without advancing the day.',
     action:()=>reviewMenu(()=>setChoices(list,page),list)});
+  const hadScanFocus=scanOwnsFocus();
   const hadChoiceFocus=!!document.activeElement?.closest('#choices button.choice:focus-visible');
+  scanFocus=null;
   choices=finalList; hl=GRHub.active?-1:0; scanLoops=0;
   parked=parkAfterScreen&&settings.mode==='auto'&&settings.parking==='chosen';parkAfterScreen=false;
   renderChoices(true); fitStory();
-  if(hadChoiceFocus) $('story').focus({preventScroll:true});
+  if(hadScanFocus) focusFromScan($('story'));
+  else if(hadChoiceFocus) $('story').focus({preventScroll:true});
   if(showNewStory&&readingLayout()){
     if(document.body.classList.contains('title-mode'))window.scrollTo(0,0);
     else $('story').scrollIntoView({block:'start'});
@@ -940,7 +944,7 @@ function renderChoices(rebuild=false){
     if(!GRHub.nativeKeyboard)b.setAttribute('aria-selected', i===hl?'true':'false');
   });
   const hlBtn=box.children[hl];
-  const focused=document.activeElement?.closest('#choices button.choice:focus-visible');
+  const focused=scanOwnsFocus()?null:document.activeElement?.closest('#choices button.choice:focus-visible');
   renderPreview(focused?choices[Array.prototype.indexOf.call(box.children,focused)]:choices[hl]);
   // A new story starts in view. Subsequent switch moves reveal their target,
   // including on the title screen, without chasing the scan past keyboard focus.
@@ -956,10 +960,30 @@ function renderPreview(c){
   $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '<b>Ready.</b> '+(GRHub.nativeKeyboard?'Tab moves to the first choice.':parked?'Press your switch to resume scanning.':settings.mode==='manual'?'Press Next switch to move to the first choice.':'Wait for the first choice to light up.');
 }
 function escapeHtml(s){ return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+function scanOwnsFocus(){return !!scanFocus&&document.activeElement===scanFocus;}
+function focusFromScan(target){
+  target.focus({preventScroll:true});
+  scanFocus=document.activeElement===target?target:null;
+}
+function syncScanFocus(){
+  // The visual cursor alone can leave screen readers on the enclosing Hub.
+  // In the speech-off switch path, expose the same choice as real focus.
+  // An automatic scan may move only focus it owns, never a user's Tab focus.
+  if(!GRHub.active||GRHub.nativeKeyboard||!document.hasFocus())return;
+  const owns=scanOwnsFocus();
+  if(settings.speech||hl<0){
+    if(owns&&scanFocus!==$('story'))scanFocus.blur();
+    return;
+  }
+  if(owns||document.activeElement===document.body)focusFromScan($('choices').children[hl]);
+}
+$('choices').addEventListener('focusout',e=>{if(e.target===scanFocus)scanFocus=null;});
+$('story').addEventListener('blur',()=>{if(scanFocus===$('story'))scanFocus=null;});
 function announce(say=true){
   if(GRHub.nativeKeyboard)return;
   const c=choices[hl]; if(!c){stopSpeech();$('sr-live').textContent=parked?'Scanning parked.':'Ready. No choice selected.';return;}
-  $('sr-live').textContent=settings.speech?'':c.label;
+  const focused=scanOwnsFocus()&&scanFocus===$('choices').children[hl];
+  $('sr-live').textContent=settings.speech||focused?'':c.label;
   if(say) speak(c.label);
 }
 function advance(dir=1){
@@ -968,7 +992,7 @@ function advance(dir=1){
     if(dir===1){hl=hl===choices.length-1?-1:hl+1;if(hl===-1){scanLoops++;if(settings.mode==='auto'&&settings.parking==='auto'&&scanLoops>=settings.loopsBeforeParking)parked=true;}}
     else hl=hl<=-1?choices.length-1:hl-1;
   }else hl=(hl+dir+choices.length)%choices.length;
-  if(window.GRSound)GRSound.tick();renderChoices();announce();
+  if(window.GRSound)GRSound.tick();renderChoices();syncScanFocus();announce();
 }
 function restartScan(){
   clearTimeout(scanTimer);scanTimer=null;
@@ -1004,6 +1028,7 @@ function acceptPress(e){
 document.addEventListener('keyup',e=>{const key=e.key===' '||e.code==='Space'?'Space':e.key;if(accepted[key]){accepted[key].released=true;accepted[key].at=performance.now();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(scanTimer);detailedReading=false;stopSpeech();}else{for(const key of Object.keys(accepted))delete accepted[key];restartScan();}});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Tab')scanFocus=null;
   if(!['Enter',' ','ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)&&e.code!=='Space')return;
   if(GRHub.nativeKeyboard){
     // Keep browser button activation and Tab navigation. A held Enter must not
@@ -1016,7 +1041,7 @@ document.addEventListener('keydown',e=>{
   if(detailedReading){detailedReading=false;stopSpeech();restartScan();return;}
   const focusedChoice=document.activeElement?.closest('#choices button.choice:focus-visible');
   if(e.key==='Enter'){
-    if(focusedChoice)focusedChoice.click();else choose();
+    if(focusedChoice&&!scanOwnsFocus())focusedChoice.click();else choose();
     return;
   }
   if(e.key===' '||e.code==='Space'){
