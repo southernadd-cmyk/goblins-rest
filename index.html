@@ -489,7 +489,11 @@ body:not(.title-mode) #preview{height:5.6rem;min-height:5.6rem;max-height:5.6rem
 #choices button.choice:focus-visible{outline:3px solid white;outline-offset:2px;}
 button.choice{overflow-wrap:anywhere;}
 #hint{white-space:normal;overflow:visible;text-overflow:clip;}
-header{flex-wrap:wrap;gap:.25rem .7rem;}
+/* Keep the whole wrapped HUD in front of the scene, not just its first row. */
+header{flex-wrap:wrap;gap:.25rem .7rem;position:relative;z-index:1;}
+body:not(.title-mode) main{isolation:isolate;}
+body:not(.title-mode) #roomwrap{max-height:100%;overflow:hidden;justify-content:center;}
+body:not(.title-mode) #roomwrap canvas{object-fit:contain;}
 header .stat+.stat{padding-left:.65rem;}
 html[data-large-text="true"] #story p,html[data-large-text="true"] #preview{font-size:1.22rem;}
 html[data-large-text="true"] button.choice{font-size:1.15rem;}
@@ -517,7 +521,25 @@ body.review-mode main,body.story-roomless main{grid-template-areas:"story" "dock
   body.title-mode #story .title-feast{max-width:92%;}
 }
 @media(max-height:540px){body:not(.title-mode) #roomwrap{display:none;}body:not(.title-mode) main{grid-template-areas:"story" "dock";grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;}}
+body.title-mode #roomwrap{order:-1;}
+/* Keyboard focus and switch selection have different visual cues. */
+#choices button.choice:focus-visible{outline:3px dashed #8ff5ff;outline-offset:3px;position:relative;z-index:1;}
+#choices button.choice.hl:focus-visible{outline-color:#8ff5ff;}
+@media (forced-colors:active){
+  html body #choices button.choice{forced-color-adjust:auto;background:ButtonFace;color:ButtonText;
+    border-color:ButtonText;box-shadow:none;text-shadow:none;}
+  html body #choices button.choice small,html body #choices button.choice::before{color:inherit;}
+  html body #choices button.choice.hl{forced-color-adjust:none;background:Highlight;color:HighlightText;
+    border-color:Highlight;outline:2px solid Highlight;outline-offset:1px;box-shadow:none;}
+  html body #choices button.choice.hl::before{background:none;border-color:currentColor;box-shadow:none;text-shadow:none;}
+  html body #choices button.choice.hl::after{background:HighlightText;box-shadow:none;}
+  html body #choices button.choice:focus-visible,html body #choices button.choice.hl:focus-visible{
+    outline:3px dashed ButtonText;outline-offset:3px;}
+  header .chestbar{border-color:CanvasText;}
+  header .chestbar i{forced-color-adjust:none;background:Highlight;}
+}
 </style>
+<link id="reading-layout" rel="stylesheet" media="(max-width: 51.25em), (max-height: 37.5em)" href="reflow.css">
 </head>
 <body>
 <header>
@@ -529,7 +551,6 @@ body.review-mode main,body.story-roomless main{grid-template-areas:"story" "dock
   <span class="stat" id="h-tribute">Tribute chest <b>0 of 120</b></span>
 </header>
 <main>
-  <div id="roomwrap"><canvas id="room" width="960" height="600" aria-label="Picture of the tavern room"></canvas></div>
   <div id="side">
     <section id="story" aria-live="polite">
       <p id="phase">The Goblin's Rest</p>
@@ -537,9 +558,10 @@ body.review-mode main,body.story-roomless main{grid-template-areas:"story" "dock
     </section>
   </div>
   <div id="dock">
-    <div id="preview" aria-live="polite"></div>
+    <div id="preview"></div>
     <div id="choices" role="listbox" aria-label="Choices"></div>
   </div>
+  <div id="roomwrap"><canvas id="room" width="960" height="600" aria-label="Picture of the tavern room"></canvas></div>
 </main>
 <footer id="hint"></footer>
 <div class="sr" id="sr-live" aria-live="assertive"></div>
@@ -561,7 +583,7 @@ function freshState(){
     improvements:[], prizes:[], prizesSpotted:0, prizeGiven:null,
     memory:{}, promises:[], loyalty:{heroes:0, villains:0},
     patrons:[], phase:'title', dayLog:[], eventsDone:[], threads:{},
-    knownTastes:{}, special:null, tension:0, tensionChoice:null,
+    knownTastes:{}, dayGuests:null, special:null, tension:0, tensionChoice:null,
     ledger:{takings:0,costs:0,wages:0,upkeep:0,tribute:0},
     ledgerTotals:{takings:0,costs:0,wages:0,upkeep:0,tribute:0},
     favours:{heroes:0,villains:0,court:0}, debts:[], construction:null,
@@ -609,7 +631,11 @@ function applyHubSettings(type,v){
     if(typeof v.volume==='number'&&v.volume>=0&&v.volume<=1)settings.speechVolume=v.volume;
   }else if(type==='switch-hub-display-settings'){
     if(typeof v.highContrast==='boolean')document.documentElement.dataset.contrast=v.highContrast?'high':'normal';
-    if(typeof v.largeText==='boolean')document.documentElement.dataset.largeText=String(v.largeText);
+    if(typeof v.largeText==='boolean'){
+      document.documentElement.dataset.largeText=String(v.largeText);
+      const layout=document.getElementById('reading-layout');
+      layout.media=v.largeText?'all':readingLayoutMedia;
+    }
     if(['yellow','cyan','white','pink'].includes(v.highlight))document.documentElement.dataset.highlight=v.highlight;
     if(typeof v.reducedMotion==='boolean'){reducedMotion=osReducedMotion||v.reducedMotion;document.documentElement.dataset.motion=reducedMotion?'reduced':'normal';}
   }
@@ -747,31 +773,57 @@ function payStock(cost){ Object.entries(cost).forEach(([k,v])=>S.shelves[k]-=v);
 /* ---------- scan engine ---------- */
 let choices=[], hl=0, scanTimer=null, interacted=false, pendingResult='';
 const $=id=>document.getElementById(id);
+const readingLayoutMedia=$('reading-layout').media;
+const readingLayout=()=>window.matchMedia($('reading-layout').media).matches;
+let showNewStory=false;
+$('story').tabIndex=-1;
+$('story').setAttribute('aria-labelledby','phase');
+if(GRHub.nativeKeyboard)$('choices').setAttribute('role','group');
 let speechToken=0, speaking=false, speechLimit=null, parked=false, scanLoops=0, parkAfterScreen=false;
+let currentStoryHTML='', currentStoryText='', pendingNarration='', reviewActive=false, detailedReading=false;
 function stopSpeech(){
   speechToken++; speaking=false; clearTimeout(speechLimit);
-  if('speechSynthesis' in window)try{speechSynthesis.cancel();}catch(e){}
-  if(window.GRSound) GRSound.duck(false);
+  try{if(!GRHub.speech()?.cancel(window)&&'speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
+  if(window.GRSound)GRSound.duck(false);
 }
-function speak(text){
+function speak(text,done){
   stopSpeech();
-  if(!settings.speech || !interacted || !('speechSynthesis' in window)) return;
+  if(!settings.speech || (!interacted&&!GRHub.active) || !text.trim())return false;
   const token=speechToken;
+  const finish=()=>{
+    if(token!==speechToken||!speaking)return;
+    speaking=false; clearTimeout(speechLimit);
+    if(window.GRSound)GRSound.duck(false);
+    if(done)done();
+  };
+  const duck=()=>{if(token===speechToken&&window.GRSound)GRSound.duck(true);};
+  speaking=true;
+  speechLimit=setTimeout(()=>{if(token===speechToken){stopSpeech();if(done)done();}},Math.min(45000,4000+text.length*100));
+  try{if(GRHub.speech()?.speak(window,text,finish)){if(speaking)duck();return true;}}catch(e){}
   try{
     const u=new SpeechSynthesisUtterance(text);
     u.rate=settings.rate; u.pitch=settings.pitch; u.volume=settings.speechVolume;
     const voices=speechSynthesis.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang));
     const voice=voices.find(v=>v.name===settings.voiceName)||(settings.voiceName?voices[0]:voices[settings.voiceIndex]||voices[0]);
     if(voice)u.voice=voice;
-    speaking=true;
-    const finish=()=>{if(token!==speechToken)return; speaking=false; clearTimeout(speechLimit); if(window.GRSound)GRSound.duck(false); if(detailedReading){detailedReading=false;restartScan();}};
-    u.onstart=()=>{ if(token===speechToken&&window.GRSound) GRSound.duck(true); };
-    u.onend=finish; u.onerror=finish;
-    speechLimit=setTimeout(finish,Math.min(45000,4000+text.length*100));
+    u.onstart=duck;u.onend=finish;u.onerror=finish;
     speechSynthesis.speak(u);
-  }catch(e){speaking=false;}
+    return true;
+  }catch(e){speaking=false;clearTimeout(speechLimit);return false;}
 }
-let currentStoryHTML='', currentStoryText='', reviewActive=false, detailedReading=false;
+function narrate(text){
+  // Pace long screens and leave the full text available in Read / menu.
+  const chunks=text.trim().match(/.{1,650}(?:\s+|$)|.{1,650}/gs)||[];
+  if(!chunks.length)return false;
+  detailedReading=true;
+  function next(){
+    const chunk=chunks.shift();
+    if(chunk&&speak(chunk,next))return;
+    detailedReading=false;restartScan();
+  }
+  next();
+  return detailedReading;
+}
 function setChoices(list,page=0){
   // At most six controls, including a reachable utility action. Preserve every choice.
   const visible = list.length<=5?list:list.slice(page*4,page*4+4);
@@ -782,9 +834,19 @@ function setChoices(list,page=0){
   if(!reviewActive)finalList.push({label:'Read / menu',sub:'Review story, settings'+(GRHub.active?', exit':''),
     preview:'Read all the story in pages, repeat it aloud, or change settings without advancing the day.',
     action:()=>reviewMenu(()=>setChoices(list,page),list)});
+  const hadChoiceFocus=!!document.activeElement?.closest('#choices button.choice:focus-visible');
   choices=finalList; hl=GRHub.active?-1:0; scanLoops=0;
   parked=parkAfterScreen&&settings.mode==='auto'&&settings.parking==='chosen';parkAfterScreen=false;
-  renderChoices(true); fitStory(); announce(); restartScan();
+  renderChoices(true); fitStory();
+  if(hadChoiceFocus) $('story').focus({preventScroll:true});
+  if(showNewStory&&readingLayout()){
+    if(document.body.classList.contains('title-mode'))window.scrollTo(0,0);
+    else $('story').scrollIntoView({block:'start'});
+  }
+  showNewStory=false;
+  const narration=pendingNarration;pendingNarration='';
+  if(!narration||!narrate(narration))announce();else announce(false);
+  restartScan();
 }
 function reviewMenu(back, decisions){
   const phase=S.phase, html=currentStoryHTML, text=currentStoryText, patrons=S.patrons.slice();
@@ -810,15 +872,15 @@ function reviewMenu(back, decisions){
   reviewActive=true;
   story('Read / menu','<h1>Read or pause</h1><p>No time passes here. Read the story, change settings or return to the decisions.</p>',patrons,true);
   const list=[{label:'Read story',preview:'Read the complete story and choice explanations in short pages.',action:()=>read(0)},
-    {label:'Repeat information',preview:'Hear the complete screen.',action:()=>readAloud(text)},
+    {label:'Repeat story',preview:'Hear the story again, without reading out every choice.',action:()=>readAloud(text)},
     {label:'Settings',preview:'Adjust scanning, speech and sound.',action:()=>{reviewActive=false;settingsScreen(restore);}},
     {label:'Back to decisions',preview:'Return without changing the day.',action:restore}];
   if(GRHub.active)list.splice(3,0,{label:'Return to Hub',preview:'Leave the tavern. Only the latest morning or completed day is saved.',action:()=>confirmExit(restore)});
   setChoices(list);
 }
 function readAloud(text){
-  detailedReading=true; $('sr-live').textContent=text; speak(text); restartScan();
-  if(!speaking)detailedReading=false;
+  if(!narrate(text)) $('sr-live').textContent=text;
+  restartScan();
 }
 function confirmExit(back){
   reviewActive=true;story('Leave the Rest','<h1>Return to the Hub?</h1><p>Your latest morning or completed day is saved. Unfinished decisions since then will be replayed.</p>',S.patrons,true);
@@ -828,7 +890,7 @@ function confirmExit(back){
 function fitStory(){
   const body=document.body, card=$('story');
   body.classList.remove('story-roomless');
-  if(!body.classList.contains('title-mode')&&!body.classList.contains('review-mode')&&card.scrollHeight>card.clientHeight+2){
+  if(!readingLayout()&&!body.classList.contains('title-mode')&&!body.classList.contains('review-mode')&&card.scrollHeight>card.clientHeight+2){
     body.classList.add('story-roomless');
   }
 }
@@ -842,10 +904,10 @@ function renderChoices(rebuild=false){
       const kind = /tally|ledger|chest/i.test(S.phase)||/Bank|ledger/i.test(c.label) ? 'ledger'
         : /politic|collector|demand|guild|marquis|disputed/i.test(S.phase)||/favour|protection|supply deal|secret|exclusive|monopoly|sponsor/i.test(c.label) ? 'letter'
         : /night|build/i.test(S.phase)||/Build|tables|stage|back room|booth|cellar|kitchen|sign|noticeboard|trophy/i.test(c.label) ? 'sign'
-        : /morning|special/i.test(S.phase) ? 'chalk' : 'plaque';
+        : /morning|before opening|special/i.test(S.phase) ? 'chalk' : 'plaque';
       b.className='choice kind-'+kind+(i===hl?' hl':'');
-      b.setAttribute('role','option');
-      b.setAttribute('aria-selected', i===hl?'true':'false');
+      b.type='button';
+      if(!GRHub.nativeKeyboard) b.setAttribute('role','option');
       b.dataset.icon = /shard|Bank|price|offer|Fence|Blackmail|Melt|booking|monopoly/i.test(c.label)?'◆'
         : /Build|table|booth|cellar|kitchen|stage|sign|noticeboard|trophy|room/i.test(c.label)?'⚒'
         : /favour|Guild|Court|politic|protection|supply|secret|exclusive/i.test(c.label)?'♜'
@@ -857,28 +919,48 @@ function renderChoices(rebuild=false){
       b.innerHTML='';
       b.appendChild(document.createTextNode(c.label));
       if(c.sub){ const s=document.createElement('small'); s.textContent=c.sub; b.appendChild(s); }
-      b.addEventListener('click',()=>{ interacted=true; soundUnlock(); hl=i; parked=false; detailedReading=false; renderChoices(); announce(false); choose(); });
+      b.addEventListener('click',()=>{
+        interacted=true; soundUnlock(); parked=false; detailedReading=false;
+        if(GRHub.nativeKeyboard){clearTimeout(scanTimer);stopSpeech();sfx(/^Back/.test(c.label)?'back':'select');c.action();return;}
+        hl=i; renderChoices(); announce(false); choose();
+      });
+      if(c.preview)b.setAttribute('aria-description',c.preview);
+      b.addEventListener('focus',()=>{
+        if(!b.matches(':focus-visible'))return;
+        renderPreview(c);
+        const r=b.getBoundingClientRect();
+        if(r.top<7||r.bottom>window.innerHeight-7)b.scrollIntoView({block:'nearest',inline:'nearest'});
+      });
+      b.addEventListener('blur',()=>renderPreview(choices[hl]));
       box.appendChild(b);
     });
   }
   Array.from(box.children).forEach((b,i)=>{
     b.classList.toggle('hl', i===hl);
-    b.setAttribute('aria-selected', i===hl?'true':'false');
+    if(!GRHub.nativeKeyboard)b.setAttribute('aria-selected', i===hl?'true':'false');
   });
   const hlBtn=box.children[hl];
-  if(hlBtn && document.activeElement!==hlBtn){
+  const focused=document.activeElement?.closest('#choices button.choice:focus-visible');
+  renderPreview(focused?choices[Array.prototype.indexOf.call(box.children,focused)]:choices[hl]);
+  // A new story starts in view. Subsequent switch moves reveal their target,
+  // including on the title screen, without chasing the scan past keyboard focus.
+  if(!rebuild && hlBtn && !focused){
     const r=hlBtn.getBoundingClientRect();
-    if(!document.body.classList.contains('title-mode') && (r.bottom>window.innerHeight||r.top<0)) hlBtn.scrollIntoView({block:'nearest'});
+    if(r.top<7||r.bottom>window.innerHeight-7){
+      hlBtn.scrollIntoView({block:r.height>window.innerHeight-14?'start':'nearest',inline:'nearest'});
+    }
   }
-  const c=choices[hl];
-  $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '<b>Ready.</b> '+(parked?'Press your switch to resume scanning.':settings.mode==='manual'?'Press Next switch to move to the first choice.':'Wait for the first choice to light up.');
   updateHeader(); updateHint();
+}
+function renderPreview(c){
+  $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '<b>Ready.</b> '+(GRHub.nativeKeyboard?'Tab moves to the first choice.':parked?'Press your switch to resume scanning.':settings.mode==='manual'?'Press Next switch to move to the first choice.':'Wait for the first choice to light up.');
 }
 function escapeHtml(s){ return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 function announce(say=true){
+  if(GRHub.nativeKeyboard)return;
   const c=choices[hl]; if(!c){stopSpeech();$('sr-live').textContent=parked?'Scanning parked.':'Ready. No choice selected.';return;}
-  $('sr-live').textContent=c.label+'. '+(c.preview||'');
-  if(say) speak(c.label+'. '+(c.preview||''));
+  $('sr-live').textContent=settings.speech?'':c.label;
+  if(say) speak(c.label);
 }
 function advance(dir=1){
   if(!choices.length)return;
@@ -890,7 +972,7 @@ function advance(dir=1){
 }
 function restartScan(){
   clearTimeout(scanTimer);scanTimer=null;
-  if(settings.mode==='auto'&&!settings.paused&&!parked&&!document.hidden&&choices.length){
+  if(!GRHub.nativeKeyboard&&settings.mode==='auto'&&!settings.paused&&!parked&&!document.hidden&&choices.length){
     let started=performance.now(),waiting=(detailedReading||settings.waitForSpeech)&&speaking;
     function tick(){
       if(document.hidden||settings.paused||parked)return;
@@ -920,22 +1002,34 @@ function acceptPress(e){
   accepted[key]={at:time,released:false};return true;
 }
 document.addEventListener('keyup',e=>{const key=e.key===' '||e.code==='Space'?'Space':e.key;if(accepted[key]){accepted[key].released=true;accepted[key].at=performance.now();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(scanTimer);stopSpeech();}else{for(const key of Object.keys(accepted))delete accepted[key];restartScan();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(scanTimer);detailedReading=false;stopSpeech();}else{for(const key of Object.keys(accepted))delete accepted[key];restartScan();}});
 document.addEventListener('keydown',e=>{
   if(!['Enter',' ','ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)&&e.code!=='Space')return;
+  if(GRHub.nativeKeyboard){
+    // Keep browser button activation and Tab navigation. A held Enter must not
+    // activate a choice on the next screen, and native Space fires on keyup.
+    if(e.repeat&&e.key==='Enter')e.preventDefault();
+    if(e.key==='Enter'||e.key===' '||e.code==='Space'){interacted=true;}
+    return;
+  }
   e.preventDefault();if(!acceptPress(e))return;interacted=true;soundUnlock();
   if(detailedReading){detailedReading=false;stopSpeech();restartScan();return;}
-  if(e.key==='Enter'){choose();return;}
+  const focusedChoice=document.activeElement?.closest('#choices button.choice:focus-visible');
+  if(e.key==='Enter'){
+    if(focusedChoice)focusedChoice.click();else choose();
+    return;
+  }
   if(e.key===' '||e.code==='Space'){
     if(settings.mode==='auto'){
       if(!settings.spaceBrake)return;
       settings.paused=!settings.paused;restartScan();
       speak(settings.paused?'Scanning paused.':'Scanning.');
-    }else{advance();restartScan();}
-  }else{advance(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1);restartScan();}
+    }else{if(focusedChoice)focusedChoice.blur();advance();restartScan();}
+  }else{if(focusedChoice)focusedChoice.blur();advance(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1);restartScan();}
 });
 function updateHint(){
-  const mode=parked?'Scanning parked. <b>Press your switch</b> to resume without choosing.':settings.mode==='auto'
+  const mode=GRHub.nativeKeyboard?'<b>Tab</b> or <b>Shift+Tab</b> moves. <b>Enter</b> or <b>Space</b> chooses.':
+    detailedReading?'Story narration. A switch press stops reading without choosing.':parked?'Scanning parked. <b>Press your switch</b> to resume without choosing.':settings.mode==='auto'
     ?(settings.paused?'Auto scanning paused. <b>Pause switch</b> resumes; your switch chooses.':'Auto scanning. Wait for the highlight, then <b>press your switch</b> to choose.')
     :'Two-switch scanning. <b>Next switch</b> moves, <b>Select switch</b> chooses.';
   $('hint').innerHTML=mode+' Click or tap also works. No timed decisions.';
@@ -945,7 +1039,7 @@ window.addEventListener('message',e=>{
   const type=e.data.type.replace(/-changed$/,'');
   if(!['narbe-scan-settings','narbe-voice-settings','switch-hub-display-settings'].includes(type)||!e.data.type.endsWith('-changed'))return;
   const before=JSON.stringify(settings);applyHubSettings(type,e.data.settings);
-  if(before!==JSON.stringify(settings)){stopSpeech();parked=false;scanLoops=0;restartScan();}
+  if(before!==JSON.stringify(settings)){detailedReading=false;stopSpeech();parked=false;scanLoops=0;restartScan();}
   if(type==='switch-hub-display-settings'){fitStory();drawRoom();if(window.GRLighting)GRLighting.refresh();}
 });
 function favourPips(n){
@@ -991,8 +1085,13 @@ function story(phase, html, patrons, restoring=false){
     if(whoEntry) html=html.replace('<h1>','<figure class="portrait-wrap"><img class="portrait" alt="" src="'+whoEntry.img+'"><figcaption>'+whoEntry.name+'</figcaption></figure><h1>',1);
   }
   $('story').classList.toggle('dense', /Tally/.test(phase) || html.includes('tutorial-note'));
-  $('storybody').innerHTML=html; $('story').scrollTop=0;
-  if(!reviewActive){currentStoryHTML=html;currentStoryText=$('storybody').innerText;}
+  $('storybody').innerHTML=html; $('story').scrollTop=0; showNewStory=true;
+  // Portrait captions duplicate the speaker named in the story, so keep them visual.
+  const spokenStory=Array.from($('storybody').childNodes)
+    .filter(node=>!node.matches?.('.portrait-wrap'))
+    .map(node=>(node.innerText??node.textContent).trim()).filter(Boolean).join('\n\n');
+  if(!reviewActive){currentStoryHTML=html;currentStoryText=spokenStory;}
+  if(!restoring)pendingNarration=spokenStory;
   if(patrons) S.patrons=patrons;
   drawRoom(); updateHeader();
 }
@@ -1144,7 +1243,7 @@ const IMPROVEMENTS = [
 function tutorialNote(phase){
   if(!S.seenNotes) S.seenNotes={};
   const notes={
-    morning:['morning',(settings.mode==='auto'?'Keeper note: wait for a choice to light up, then press your switch to choose.':'Keeper note: Next switch moves the highlight and Select switch chooses.')+' Buy stock for the shelves, or keep shards.'],
+    morning:['morning',(settings.mode==='auto'?'Keeper note: wait for a choice to light up, then press your switch to choose.':'Keeper note: Next switch moves the highlight and Select switch chooses.')+' You can buy one lot each morning, so check the shelves before you spend.'],
     special:['special','Keeper note: today special uses stock, sells at a premium, and unsold servings spoil tonight. Menu planning is tycoon work.'],
     daytime:['daytime','Keeper note: serving is pricing plus politics. Favourites earn tips and favours. A standing policy in Settings can make routine serving one press.'],
     room:['room','Keeper note: heroes and villains together raise tension. Seat apart, ply a side, or simmer for tips and stated brawl risk.'],
@@ -1155,7 +1254,7 @@ function tutorialNote(phase){
     bank:['bank','Keeper note: banked tribute never dips. Keep enough in hand for stock, loot, wages and upkeep.'],
   };
   let key=null;
-  if(phase.includes('Morning'))key='morning';
+  if(phase.endsWith(' · Morning'))key='morning';
   else if(phase.includes("Today's special"))key='special';
   else if(phase.includes('Daytime'))key='daytime';
   else if(phase.includes('The room'))key='room';
@@ -1237,13 +1336,14 @@ function howTo(){
 }
 function settingsScreen(back){
   story('Settings',
-    '<h1>Settings</h1><p>Scanning: <b>'+(settings.mode==='auto'?'one switch, auto':'two switches, manual')+'</b>. '+
-    'Speed: <b>'+(settings.interval/1000)+' seconds</b> per choice. Speech: <b>'+(settings.speech?'on':'off')+'</b>. '+
+    '<h1>Settings</h1><p>'+(GRHub.nativeKeyboard?'Hub keyboard mode. ':'Scanning: <b>'+
+      (settings.mode==='auto'?'one switch, auto':'two switches, manual')+'</b>. Speed: <b>'+(settings.interval/1000)+' seconds</b> per choice. ')+
+    'Speech: <b>'+(settings.speech?'on':'off')+'</b>. '+
     'Sound: <b>'+(settings.sound?'on':'off')+'</b>. Music: <b>'+(settings.music?'on':'off')+'</b>. '+
     'Lighting: <b>'+(settings.lighting?'on':'off')+'</b>.</p>',
     S.patrons);
   setChoices([
-    {label:'Scanning: '+(settings.mode==='auto'?'one switch auto':'two switches manual'),
+    ...(GRHub.nativeKeyboard?[]:[{label:'Scanning: '+(settings.mode==='auto'?'one switch auto':'two switches manual'),
      sub:'Tap to switch mode',
      preview: settings.mode==='auto'
        ? 'Now: wait for the highlight and press your switch to choose. Change to manual scanning only if you use two switches.'
@@ -1251,9 +1351,9 @@ function settingsScreen(back){
      action:()=>{ settings.mode = settings.mode==='auto'?'manual':'auto'; settings.paused=false; shareScan({autoScan:settings.mode==='auto'}); settingsScreen(back); }},
     {label:'Scan speed: '+(settings.interval/1000)+' seconds', sub:'Tap to change',
      preview:'Changes the scan interval. Slower is calmer. The game never hurries you either way.',
-     action:()=>{ settings.interval=GRHub.active?(settings.interval%5000)+1000:(settings.interval===1200?2000:(settings.interval===2000?3000:1200)); shareScan({scanInterval:settings.interval}); settingsScreen(back); }},
+     action:()=>{ settings.interval=GRHub.active?(settings.interval%5000)+1000:(settings.interval===1200?2000:(settings.interval===2000?3000:1200)); shareScan({scanInterval:settings.interval}); settingsScreen(back); }}]),
     {label:'Speech: '+(settings.speech?'on':'off'), sub:'Tap to switch',
-     preview:'Spoken choices and previews, read aloud as each choice lights up. Tavern sound dips while speech speaks.',
+     preview:'Hear new story screens and short choice labels. Repeat the story from Read / menu. Tavern sound dips during speech.',
      action:()=>{ settings.speech=!settings.speech; shareVoice({ttsEnabled:settings.speech}); settingsScreen(back); }},
     {label:'Sound: '+(settings.sound?'on':'off'), sub:settings.sound?'Tap to mute everything':'Tap for tavern sound',
      preview:'Tavern murmur, fire, rain, coins, bells and stings, all made in the browser. '+
@@ -1322,11 +1422,12 @@ function morning(resumed){
 }
 function hireHelper(resumed){
   S.startShards=S.shards; S.dayLog=[];
-  story('Day '+S.day+' · Morning',
-    '<h1>A goblin helper?</h1><p>Before the supplier arrives, two goblins are already arguing over who gets to work the Rest this season. '+
-    'A helper costs <b>4 shards wage each night</b>. They warn who is coming, fetch useful things, and occasionally pocket a few shards. '+
-    'The risk is stated now, not hidden later.</p>',
-    ['midge','pip']);
+  story('Day 1 · Before opening',
+    '<h1><span class="who">Rivet</span> is first in line</h1>'+
+    '<p>He knocks on the door. "Got a hot breakfast in racing colours? Stew will do if not."</p>'+
+    '<p>Hire help before the cart arrives? Midge gets extra food, Pip extra gear. '+
+    'Either costs <b>4 shards a night</b> and might pocket a few.</p>',
+    ['rivet','midge','pip']);
   const mk=id=>{
     const h=TUNING.helpers[id];
     return {label:'Hire '+h.name, sub:h.wage+' shards a night',
@@ -1364,6 +1465,9 @@ function morningSupplier(resumed){
   }
   saveGame('morning');
   const promiseLines = settlePromises();
+  // Lock the roster after morning changes, before warning, shopping or service.
+  // A morning reload replays the same settlement and gets the same roster.
+  todaysCustomers();
   let helperLines='';
   if(S.helper && S.helperDebt>0){
     const back=S.helperDebt+2; S.shards+=back; ledger('takings',back); S.totals.earned+=back;
@@ -1381,7 +1485,9 @@ function morningSupplier(resumed){
     '. '+(resumed?'The saved morning, exactly as you left it. ':'')+'</p>'+buildLine+promiseLines+helperLines+
     '<p>Dawn on Goblin Town. The supplier backs her cart to your door and lays out three lots. '+
     'You have <b>'+S.shards+' shards</b>. Shelves hold food '+S.shelves.food+', gear '+S.shelves.gear+
-    ', curios '+S.shelves.curios+'.</p><p>Buy one lot, or keep your shards and trust the shelves.</p>',
+    ', curios '+S.shelves.curios+'.</p>'+
+    (S.day===1?'<p>Rivet is coming for breakfast. The food lot gives you enough stock to cook a special and keep plain food on the shelf. You can also make do with what you have.</p>':
+      '<p>Buy one lot, or keep your shards and trust the shelves.</p>'),
     regulars);
   const list = LOTS.map(lot=>{
     const qty = lot.qty + (lot.cat==='food' && has('kitchen') ? 2 : 0)
@@ -1433,7 +1539,8 @@ function composeSpecial(){
       preview:(ok?'':'Not enough stock. ')+sp.blurb+' Uses '+stockText(sp.cost)+', makes '+sp.servings+
         (sp.servings===1?' serving':' servings')+' at '+sp.price+' shards each. '+
         (sp.side==='both'?'Both sides respect it.':(sp.side==='heroes'?'Heroes':'Villains')+' love it most.')+
-        ' Unsold servings spoil tonight.',
+        ' Unsold servings spoil tonight.'+
+        (S.day===1 && sp.cost.food && sp.cost.food===S.shelves.food?' This uses the last plain food. Once the specials run out, the food shelf will be empty.':''),
       action:()=>{
         if(!ok){ result('Day '+S.day+' · Today\'s special','<h1>Not enough stock</h1><p>'+sp.name+
           ' needs '+stockText(sp.cost)+'. The shelves cannot cover it today.</p>',S.patrons,composeSpecial); return; }
@@ -1453,6 +1560,9 @@ function composeSpecial(){
   setChoices(list);
 }
 function todaysCustomers(){
+  if(S.dayGuests?.day===S.day){
+    return S.dayGuests.ids.map(id=>CUSTOMERS.find(c=>c.id===id));
+  }
   const n = baseStats().capacity;
   const start = ((S.day-1)*3) % CUSTOMERS.length;
   const rotated=[];
@@ -1473,7 +1583,9 @@ function todaysCustomers(){
       return score(b)-score(a);
     });
   }
-  return friends.concat(rest).slice(0,n);
+  const guests=friends.concat(rest).slice(0,n);
+  S.dayGuests={day:S.day,ids:guests.map(c=>c.id)};
+  return guests;
 }
 
 function confrontation(entry){

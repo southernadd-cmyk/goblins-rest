@@ -1,0 +1,57 @@
+/* Reading layout: one scroll surface, no sticky panels or capped text boxes. */
+html{height:auto}
+body{display:block;min-height:100dvh;height:auto;overflow:visible}
+header{gap:.25rem .55rem}
+header .brand{flex-basis:100%;margin:0}
+header .brand,header .stat{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+header .stat+.stat{border-left:0;padding-left:0}
+body main,body:not(.title-mode) main,body.title-mode main,body.review-mode main,body.story-roomless main,body.tally-mode main{
+  display:grid;grid-template-areas:"story" "dock" "room";grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto;height:auto;align-items:start;width:100%;max-width:52rem;
+  padding:10px;gap:12px;
+}
+body #side,body.title-mode #side{
+  position:static;display:block;margin:0;min-width:0;width:auto;pointer-events:auto;
+}
+body #story,body.title-mode #story{
+  height:auto;overflow:visible;scrollbar-gutter:auto;overflow-wrap:anywhere;
+  padding:.6em .7em;background:linear-gradient(160deg,#2e1a42,#1d0f30);
+  border:3px solid #5e3a1e;border-radius:12px;box-shadow:none;
+}
+body.title-mode #story{text-align:center}
+#phase{position:static;letter-spacing:.06em;max-width:100%}
+#story p,#story.dense p{line-height:1.45}
+body.title-mode .title-sign{margin:0}
+body.title-mode .title-sign .carved{
+  max-width:100%;padding:.35em .55em;font-size:1.55rem;animation:none;
+}
+body.title-mode .title-sign .carved::before,body.title-mode .title-sign .carved::after{display:none}
+body.title-mode #story .title-feast{display:block;max-width:100%;font-size:.93rem;padding:.35em .6em}
+body.title-mode .title-sign .tagline{max-width:100%;white-space:normal}
+body #dock{min-width:0;gap:10px}
+body:not(.title-mode) #preview,body.title-mode #preview{
+  height:auto;min-height:0;max-height:none;overflow:visible;overflow-wrap:anywhere;
+  pointer-events:auto;scrollbar-gutter:auto;padding:.55em .7em;
+}
+/* Do not keep the page anchored to a preview whose content changes when scanning. */
+#preview{overflow-anchor:none}
+body #choices,body.title-mode #choices{
+  display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));
+  gap:12px;
+}
+body #choices button.choice{min-width:0;max-width:none;min-height:48px;
+  padding:.6em .65em .65em 42px;scroll-margin:8px;
+}
+body #choices button.choice::before{left:7px;width:26px;height:26px;line-height:24px;font-size:18px}
+body #choices button.choice.hl{transform:none}
+body #choices button.choice.hl::after{display:none}
+body .portrait-wrap,body #story.dense .portrait-wrap{float:right;margin:.1rem 0 .4rem .45rem;max-width:25%}
+body #story .portrait-wrap .portrait,body #story.dense .portrait-wrap .portrait{width:100%;max-width:68px;height:auto;aspect-ratio:1}
+body #story .portrait-wrap figcaption{padding:.1em .18em;box-shadow:none;line-height:1.2;font-size:.8rem}
+body #story .tutorial-note{transform:none}
+body:not(.title-mode) #roomwrap,body.title-mode #roomwrap{
+  display:flex;max-height:none;min-height:0;width:100%;max-width:28rem;justify-self:center;
+}
+body.review-mode #roomwrap,body.tally-mode #roomwrap{display:none}
+body #roomwrap canvas,body:not(.title-mode) #roomwrap canvas{width:100%;height:auto;max-height:none}
+footer{width:calc(100% - 20px);max-width:calc(52rem - 20px);margin:0 auto 10px;white-space:normal}

@@ -17,6 +17,7 @@
   "launchPath": "index.html",
   "standalone": true,
   "profileSaves": 1,
+  "keyboardNavigation": 1,
   "achievements": [
     {
       "id": "first-day",

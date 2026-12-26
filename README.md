@@ -19,18 +19,27 @@ Keyboard-emulating switch mappings remain Space and Enter internally;
 player-facing switch guidance never names keyboard keys. No screen has more than six
 scan choices, longer lists are grouped with Back present, Repeat
 information is available, and no decision has a timer. Standing price
-policy in Settings turns routine serving into one press.
+policy in Settings turns routine serving into one press. If you use Tab to
+focus a choice while scanning, Enter activates that focused choice. Space in
+two-switch mode goes back to using the switch cursor. In the Hub's optional
+native keyboard mode, Tab and Shift+Tab move focus and Enter or Space activate
+it; scanning is off for that launch.
 Sound is procedural WebAudio (`sound.js`, no audio files): tavern
 ambience, a title lute motif and event stings, ducking under speech.
 Sound, music, volume and an optional scan tick are in Settings;
-mute is one choice in Settings. Nothing plays before first input.
+mute is one choice in Settings. Speech reads new story screens and short scan
+labels. Use Read / menu to repeat the story or read details. While story speech
+is playing, a switch press stops speech without choosing. The Hub handles
+speech when its enhanced voice bridge is enabled; otherwise the game uses
+browser speech. Browser autoplay rules can require a first interaction.
 
 ## The season
 
 Six weeks, 12 open days. The King wants 300 shards banked and one
 legendary item. Each day: helper and supplier, today's special,
 customers and favourites, room tension, weekly politics, patron-loot
-dilemmas, building and favour spending, banking, tally.
+dilemmas, building and favour spending, banking, tally. The morning forecast is
+locked in before shopping and stays the same through service.
 
 Tycoon ledger nightly: takings, costs, wages, upkeep, tribute. The financial
 summary comes first; Day details pages expose the full event log with switches.
@@ -65,6 +74,7 @@ its morning checkpoint. Starting a replacement season requires confirmation.
 
 Run the desktop/mobile and same-origin host-fixture regression with
 `python tests/playtest-regression.py` after installing Playwright and Chromium.
+Set `CHROME_PATH` to use an existing Chrome installation.
 The fixture validates the game's side of the bridge, not the deployed Hub or
 physical switches. Real Hub preview, acoustic checks, and physical-switch
 playtesting remain release gates before switching the manifest flag on.
