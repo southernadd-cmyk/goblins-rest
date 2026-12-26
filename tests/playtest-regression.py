@@ -91,6 +91,9 @@ def play(page, viewport, url):
     expect(preview).to_contain_text('the warm brass key')
     pick('Return quietly to Nix')
     pick('More tables')
+    expect(story).to_contain_text('Reserve: 24 shards')
+    expect(story).to_contain_text('Wages 4, upkeep 0, tomorrow’s food lot 16')
+    no_scroll()
     pick('Bank 25 shards')
     expect(story).to_contain_text('Net before tribute')
     expect(story).to_contain_text('25/300')
@@ -135,6 +138,9 @@ def play(page, viewport, url):
     pick('Guild and circle')
     pick('Villain supply deal')
     pick('Save your shards')
+    expect(story).to_contain_text('Reserve: 15 shards')
+    expect(story).to_contain_text('Wages 4, upkeep 1, tomorrow’s food lot 6 (discounted)')
+    no_scroll()
     pick('Bank 50 shards')
     expect(story).to_contain_text('85/300')
     no_scroll()
@@ -258,7 +264,8 @@ def check_hub(browser, base):
     pick('Read / menu');pick('Return to Hub');pick('Cancel')
     expect(story).to_contain_text('Gristle')
     pick('Read / menu');pick('Return to Hub');pick('Return to Hub')
-    assert page.evaluate("events.some(e=>e.action==='focusBackButton')")
+    page.wait_for_function("events.some(e=>e.action==='focusBackButton')")
+
     page.evaluate('id=>launch(id)',PROFILE_B)
     expect(choices.filter(has_text=re.compile('^Open the tavern'))).to_have_count(1)
     expect(choices.filter(has_text=re.compile('^Resume the season'))).to_have_count(0)
@@ -336,6 +343,7 @@ def check_native(browser, base):
     pick('Read / menu');pick('Return to Hub');pick('Cancel','Space')
     expect(frame.locator('#storybody')).to_contain_text('Gristle')
     pick('Read / menu');pick('Return to Hub');pick('Return to Hub')
+    page.wait_for_function("events.some(e=>e.action==='focusBackButton')")
     assert page.evaluate("events.filter(e=>e.action==='focusBackButton').length") == 1
     assert not page.evaluate("events.some(e=>e.type==='narbe-scan-settings-changed')")
     for url in [base+'/switch/?keyboard=1%26hubKeyboard=1', base+'/goblins-rest/index.html?hubKeyboard=1']:
@@ -376,6 +384,105 @@ def check_speech(browser, base):
     print('PASS speech fixture: manager settings, delegated story and concise scan label, safe cancel, replay and browser fallback')
 
 
+def check_sale_and_reserve(browser,url):
+    """Seed specific scenarios, then drive the real game using two-switch key events."""
+    page=browser.new_page(viewport={'width':320,'height':568},reduced_motion='reduce')
+    page.add_init_script("""localStorage.setItem('goblins-rest-settings',JSON.stringify(
+        {speech:false,mode:'manual',sound:false,music:false,lighting:false}));""")
+    errors=[]
+    page.on('pageerror',lambda error: errors.append(str(error)))
+    page.goto(url)
+    story=page.locator('#storybody')
+    choices=page.locator('#choices button')
+    selected=page.locator('#choices button.hl')
+    preview=page.locator('#preview')
+
+    def select(label):
+        for _ in range(8):
+            if selected.count() and selected.evaluate('el=>el.firstChild.textContent')==label:break
+            page.keyboard.press('Space')
+        assert selected.evaluate('el=>el.firstChild.textContent')==label
+
+    def pick(label):
+        select(label)
+        page.keyboard.press('Enter')
+
+    def snapshot(name):
+        if os.environ.get('FIX_SCREENSHOTS'):
+            page.screenshot(path=str(Path(os.environ['FIX_SCREENSHOTS'])/name),full_page=True)
+
+    for policy,label in [('ask','Their offer: 11 shards'),('fair','Serve Gristle: 11 shards')]:
+        page.evaluate("policy=>{S=freshState(); S.tutorial=false; S.policy=policy; S.dayGuests={day:1,ids:['gristle']}; daytime(0)}",policy)
+        expect(story).to_contain_text('Your price is 18 shards')
+        pick(label)
+        expect(story).to_contain_text('11 shards in the till')
+        expect(story).to_contain_text('counts out his offer')
+        expect(story).not_to_contain_text('pays your price')
+        if policy=='ask':snapshot('Tavern - Gristle offer at 320.png')
+
+    def bank(shards,chest=0,day=2):
+        page.evaluate("""({shards,chest,day})=>{
+            S=freshState(); Object.assign(S,{shards,chest,day,startShards:shards,tutorial:false,
+                helper:{id:'midge'},improvements:['tables']});
+            S.politics.supplyDeal=true;
+            Math.random=()=>0;
+            bankChest();
+        }""",dict(shards=shards,chest=chest,day=day))
+
+    bank(62)
+    expect(story).to_contain_text('Reserve: 15 shards')
+    expect(story).to_contain_text('Wages 4, upkeep 1, tomorrow’s food lot 6 (discounted), possible helper borrowing 4')
+    expect(story).to_contain_text('Recommended: bank 47 shards')
+    expect(selected).to_contain_text('Bank 47 shards')
+    expect(selected).to_contain_text('Recommended')
+    expect(preview).to_contain_text('Covers the reserve')
+    assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
+    assert page.locator('#story').evaluate('el=>el.scrollHeight<=el.clientHeight+2')
+    snapshot('Tavern - Bank recommended at 320.png')
+    select('Bank 50 shards')
+    expect(selected).to_contain_text('Below reserve')
+    expect(preview).to_contain_text('3 shards short of the reserve')
+    snapshot('Tavern - Bank shortfall at 320.png')
+    pick('Bank 47 shards')
+    expect(story).to_contain_text('In hand: 6 shards')
+    expect(story).to_contain_text('Chest: 47/300')
+    pick('Open tomorrow')
+    expect(choices.filter(has_text='Stew, ale and chickens')).to_contain_text('6 shards (discounted)')
+    pick('Stew, ale and chickens')
+    expect(story).to_contain_text('Stocked')
+
+    bank(62)
+    pick('More choices')
+    select('Bank 10 shards')
+    expect(preview).to_contain_text('Your helper will also bank 10 at tally')
+    pick('Bank 10 shards')
+    expect(story).to_contain_text('Chest: 20/300')
+    bank(12)
+    expect(selected).to_contain_text('Bank nothing tonight')
+    expect(story).to_contain_text('3 shards short of the reserve')
+    expect(choices.filter(has_text='Recommended')).to_have_count(0)
+    bank(30,chest=298)
+    expect(selected).to_contain_text('Bank 2 shards')
+    expect(story).to_contain_text('Recommended: bank 2 shards')
+    bank(16)
+    expect(selected).to_contain_text('Bank 1 shard')
+    expect(story).to_contain_text('Recommended: bank 1 shard.')
+    bank(62,chest=300)
+    expect(selected).to_contain_text('Bank nothing tonight')
+    expect(choices.filter(has_text=re.compile(r'^Bank \d'))).to_have_count(0)
+    bank(62,day=12)
+    expect(story).to_contain_text('Reserve: 5 shards')
+    expect(story).to_contain_text('No stock needed before the feast')
+    expect(selected).to_contain_text('Bank 57 shards')
+    pick('Bank 57 shards')
+    expect(story).to_contain_text('wages 4 · upkeep 1')
+    pick('To the feast')
+    expect(story).to_contain_text('feast')
+    assert not errors, errors
+    page.close()
+    print('PASS sale and banking: both offer routes, expense and discount math, scan, actual tally/stock buy, helper auto-banking, shortfall, cap, and feast')
+
+
 with sync_playwright() as p:
     server=ThreadingHTTPServer(('127.0.0.1',0),HostHandler)
     Thread(target=server.serve_forever,daemon=True).start()
@@ -386,6 +493,7 @@ with sync_playwright() as p:
         for viewport in [{'width':1366,'height':768}, {'width':390,'height':844}, {'width':320,'height':568}]:
             play(browser.new_page(), viewport, url)
         check_hub(browser, base)
+        check_sale_and_reserve(browser, url)
         check_roster(browser, url)
         check_native(browser, base)
         check_speech(browser, base)
