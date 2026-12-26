@@ -175,7 +175,8 @@ def play(page, viewport, url):
 PROFILE_A='a'*32
 PROFILE_B='b'*32
 HOST_HTML='''<!doctype html><html><body><iframe id="game" style="width:100%;height:95vh;border:none"></iframe><script>
-const scan={autoScan:false,scanInterval:3000,inputSensitivity:50,spaceBrake:true,waitForSpeech:false,parking:'off',loopsBeforeParking:2};
+const query=new URLSearchParams(location.search);
+const scan={autoScan:query.has('auto'),scanInterval:query.has('auto')?900:3000,inputSensitivity:50,spaceBrake:true,waitForSpeech:false,parking:'off',loopsBeforeParking:2};
 const voice={ttsEnabled:new URLSearchParams(location.search).has('speech'),voiceName:null,voiceIndex:0,rate:1.25,pitch:1,volume:.5};
 const display={highContrast:true,largeText:true,reducedMotion:true,highlight:'cyan'};
 localStorage.setItem('narbe-scan-settings',JSON.stringify(scan));
@@ -354,6 +355,55 @@ def check_native(browser, base):
     print('PASS native Hub fixture: focus handoff, Tab, Enter and Space, no scan state or settings writes, exit, and invalid launch fallback')
 
 
+def check_scan_focus(browser, base):
+    page=browser.new_page(reduced_motion='reduce')
+    page.goto(base+'/switch/')
+    frame=page.frame_locator('#game')
+    selected=frame.locator('#choices [aria-selected=true]')
+    story=frame.locator('#storybody')
+    live=frame.locator('#sr-live')
+    frame.locator('body').evaluate("el=>{el.tabIndex=-1;el.focus()}")
+    def press(key):
+        page.keyboard.press(key);page.wait_for_timeout(90)
+    press('Space')
+    expect(selected).to_contain_text('Open the tavern')
+    expect(selected).to_be_focused()
+    expect(live).to_be_empty() # real focus, not two announcements
+    press('Enter')
+    expect(story).to_contain_text('Rivet is first in line')
+    expect(selected).to_have_count(0)
+    press('Enter')
+    expect(story).to_contain_text('Rivet is first in line')
+    press('Space')
+    expect(selected).to_contain_text('Hire Midge')
+    expect(selected).to_be_focused()
+    expect(story).to_contain_text('Hire help before the cart arrives?')
+    press('ArrowLeft')
+    expect(selected).to_have_count(0)
+    press('Enter')
+    expect(story).to_contain_text('Hire help before the cart arrives?')
+    press('Space')
+    press('Enter')
+    expect(story).to_contain_text('Midge joins the Rest')
+    page.close()
+
+    auto=browser.new_page(reduced_motion='reduce')
+    auto.goto(base+'/switch/?auto')
+    game=auto.frame_locator('#game')
+    game.locator('body').evaluate("el=>{el.tabIndex=-1;el.focus()}")
+    expect(game.locator('#choices .hl')).to_be_focused()
+    first=game.locator('#choices button').first
+    expect(first).to_be_focused()
+    auto.keyboard.press('Tab')
+    second=game.locator('#choices button').nth(1)
+    expect(second).to_be_focused()
+    expect(game.locator('#choices button').nth(2)).to_have_attribute('aria-selected','true')
+    expect(second).to_be_focused() # the scanner keeps moving without stealing Tab focus
+    expect(game.locator('#preview')).to_contain_text('How to play')
+    auto.close()
+    print('PASS switch focus: pre-selection, choice transition, neutral Select, no duplicate live text, and auto scan respects Tab')
+
+
 def check_speech(browser, base):
     page=browser.new_page(reduced_motion='reduce')
     page.add_init_script("""if(window!==window.top){window.deviceWords=[];
@@ -496,6 +546,7 @@ with sync_playwright() as p:
         check_sale_and_reserve(browser, url)
         check_roster(browser, url)
         check_native(browser, base)
+        check_scan_focus(browser, base)
         check_speech(browser, base)
     finally:
         browser.close();server.shutdown();server.server_close()
