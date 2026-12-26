@@ -1,21 +1,23 @@
 """Run against the real game via its UI, not private state or mocked game functions."""
 from pathlib import Path
 import re
+import os
 import json
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = (ROOT / 'index.html').as_uri()
 
-def play(page, viewport):
+
+def play(page, viewport, url):
     page.set_viewport_size(viewport)
+    page.emulate_media(reduced_motion="reduce")
     # Deterministic non-brawl/non-pocket outcomes; all accounting/UI uses real game code.
-    page.add_init_script("""Math.random = () => 0.99;""")
+    page.add_init_script("""Math.random = () => 0.99; localStorage.setItem('goblins-rest-settings',JSON.stringify({speech:false,...JSON.parse(localStorage.getItem('goblins-rest-settings')||'{}')}));""")
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto(URL)
+    page.goto(url)
     selected = page.locator('#choices button[aria-selected="true"]')
     choices = page.locator('#choices button')
     story = page.locator('#storybody')
@@ -57,12 +59,17 @@ def play(page, viewport):
     expect(selected).to_contain_text('Speech')
     pick('Back')
     pick('Open the tavern')
+    expect(story).to_contain_text('Rivet is first in line')
+    expect(story).to_contain_text('hot breakfast in racing colours')
+    expect(choices.filter(has_text='Hire nobody')).to_have_count(1)
+    assert_chest(page, viewport['width'] <= 390)
     pick('Hire Midge')
     expect(choices.filter(has_text='Stew, ale and chickens')).to_contain_text('16 shards')
     expect(preview).to_contain_text('Adds 7 food')
     pick('Stew, ale and chickens')
     pick("Hero's breakfast")
     pick("Serve Hero's breakfast")
+    expect(story).to_contain_text('tips 4 shards')
     pick('Your price')
     pick("Serve Hero's breakfast")
     pick('Ply the heroes')
@@ -88,7 +95,13 @@ def play(page, viewport):
     expect(story).to_contain_text('Net before tribute')
     expect(story).to_contain_text('25/300')
     no_scroll()
-    pick('Day details')
+    when_focused=choices.filter(has_text=re.compile('^Day details'))
+    expect(selected).to_contain_text('Open tomorrow')
+    for _ in range(8):
+        page.keyboard.press('Tab')
+        if when_focused.evaluate('el => el === document.activeElement'):break
+    expect(when_focused).to_be_focused()
+    page.keyboard.press('Enter')
     expect(story).to_contain_text('Tavern status')
     no_scroll()
     pick('Next page')
@@ -157,11 +170,19 @@ PROFILE_A='a'*32
 PROFILE_B='b'*32
 HOST_HTML='''<!doctype html><html><body><iframe id="game" style="width:100%;height:95vh;border:none"></iframe><script>
 const scan={autoScan:false,scanInterval:3000,inputSensitivity:50,spaceBrake:true,waitForSpeech:false,parking:'off',loopsBeforeParking:2};
-const voice={ttsEnabled:false,voiceName:null,voiceIndex:0,rate:1.25,pitch:1,volume:.5};
+const voice={ttsEnabled:new URLSearchParams(location.search).has('speech'),voiceName:null,voiceIndex:0,rate:1.25,pitch:1,volume:.5};
 const display={highContrast:true,largeText:true,reducedMotion:true,highlight:'cyan'};
 localStorage.setItem('narbe-scan-settings',JSON.stringify(scan));
 localStorage.setItem('narbe-voice-settings',JSON.stringify(voice));
 window.events=[];
+window.words=[];window.cancelled=0;window.finishVoice=null;window.useHubVoice=true;
+window.NarbeVoiceManager={getSettings:()=>voice};
+window.SwitchHubSpeech={version:1,speak(caller,text,done){
+ if(!window.useHubVoice)return false;
+ if(caller!==document.querySelector('iframe').contentWindow)throw Error('Wrong caller');
+ window.words.push(text);window.finishVoice=done;return true;
+},cancel(caller){if(!window.finishVoice)return false;window.cancelled++;window.finishVoice=null;return true;}};
+window.endVoice=()=>{const done=window.finishVoice;window.finishVoice=null;done?.('ended')};
 const frame=document.getElementById('game');
 function send(type,settings){frame.contentWindow.postMessage({type,settings},location.origin);}
 function push(){send('narbe-scan-settings-changed',scan);send('narbe-voice-settings-changed',voice);send('switch-hub-display-settings-changed',display);}
@@ -173,7 +194,7 @@ if(e.data.type==='narbe-scan-settings-changed'){Object.assign(scan,e.data.settin
 if(e.data.type==='narbe-voice-settings-changed'){Object.assign(voice,e.data.settings);send('narbe-voice-settings-changed',voice);}
 });
 frame.addEventListener('load',push);
-window.launch=id=>frame.src='/goblins-rest/index.html?hubProfile='+id;
+window.launch=id=>frame.src='/goblins-rest/index.html?hubProfile='+id+(new URLSearchParams(location.search).get('keyboard')?'&hubKeyboard='+new URLSearchParams(location.search).get('keyboard'):'');
 launch(new URLSearchParams(location.search).get('profile')||'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
 </script></body></html>'''
 class HostHandler(BaseHTTPRequestHandler):
@@ -186,16 +207,14 @@ class HostHandler(BaseHTTPRequestHandler):
             asset=ROOT/path.removeprefix('/goblins-rest/')
             if not asset.is_file() or asset.parent!=ROOT:
                 self.send_error(404);return
-            data=asset.read_bytes();mime='text/javascript' if asset.suffix=='.js' else 'text/html'
+            data=asset.read_bytes();mime={'.js':'text/javascript','.css':'text/css'}.get(asset.suffix,'text/html')
         else:
             self.send_error(404);return
         self.send_response(200);self.send_header('Content-Type',mime);self.end_headers();self.wfile.write(data)
     def log_message(self,*args):pass
 
-def check_hub(browser):
-    server=ThreadingHTTPServer(('127.0.0.1',0),HostHandler)
-    Thread(target=server.serve_forever,daemon=True).start()
-    url=f'http://127.0.0.1:{server.server_port}/switch/'
+def check_hub(browser, base):
+    url=base+'/switch/'
     page=browser.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce')
     page.add_init_script('Math.random=()=>0.99')
     page.goto(url)
@@ -210,7 +229,7 @@ def check_hub(browser):
     expect(frame.locator('#hint')).to_contain_text('Two-switch scanning')
     expect(frame.locator('#hint')).to_contain_text('Next switch')
     expect(frame.locator('#hint')).not_to_contain_text(re.compile(r'\b(?:Space|Enter|Tab)\b'))
-    choices.first.focus()
+    frame.locator('body').evaluate("el=>{el.tabIndex=-1;el.focus()}")
     def press(key):
         page.keyboard.press(key);page.wait_for_timeout(70)
     def pick(label):
@@ -248,15 +267,127 @@ def check_hub(browser):
     # Invalid profile may play but must never use standalone save storage.
     page.evaluate("launch('invalid')")
     expect(story).to_contain_text('no valid save profile')
-    choices.first.focus();pick('Open the tavern');pick('Hire nobody')
+    frame.locator('body').evaluate("el=>{el.tabIndex=-1;el.focus()}");pick('Open the tavern');pick('Hire nobody')
     assert page.evaluate("localStorage.getItem('goblins-rest-save')") is None
     assert page.evaluate('(k)=>JSON.parse(localStorage.getItem(k)).shards',key)==70
-    page.close();server.shutdown()
+    page.close()
     print('PASS Hub fixture: inherited display and scan preferences, neutral stop, profile saves, achievement event, explicit exit and invalid profile isolation')
 
+def assert_chest(page, wrapped):
+    page.evaluate("window.scrollTo(0,0)")
+    assert page.evaluate("""wrapped=>{
+      const crest=document.querySelector('#h-tribute'),head=document.querySelector('header');
+      const box=crest.getBoundingClientRect(), row=head.querySelector('.brand').getBoundingClientRect();
+      if(box.width<=0||box.left<0||box.right>innerWidth||box.top<0||box.bottom>innerHeight)return false;
+      if(wrapped&&box.top<row.bottom)return false;
+      return [box.left+2,box.left+box.width/2,box.right-2].every(x=>
+        [box.top+2,box.bottom-2].every(y=>head.contains(document.elementFromPoint(x,y))));
+    }""", wrapped), 'Chest meter clipped or not on the expected wrapped row'
+
+
+def check_roster(browser, url):
+    page=browser.new_page(viewport={'width':1280,'height':720},reduced_motion='reduce')
+    page.add_init_script("Math.random=()=>0.99; localStorage.setItem('goblins-rest-settings','{\"speech\":false}')")
+    page.goto(url)
+    def click(label):
+        page.locator('#choices button').filter(has_text=re.compile('^'+re.escape(label))).click()
+    click('Open the tavern');click('Hire Midge')
+    # Change an actual morning save to reproduce the former in-day reranking.
+    page.evaluate("""()=>{const k='goblins-rest-save',s=JSON.parse(localStorage.getItem(k));
+        s.memory.rivet={visits:2,grudges:2,favours:0,tab:0};localStorage.setItem(k,JSON.stringify(s));}""")
+    page.reload();click('Resume the season')
+    story=page.locator('#storybody')
+    expect(story).to_contain_text('Rivet, Gristle, the Marquis')
+    page.add_style_tag(content='header{font-family:monospace;letter-spacing:.07em}')
+    assert_chest(page, True)
+    click('Stew, ale and chickens'); expect(story).to_contain_text('Rivet, Gristle, the Marquis')
+    click('No special today')
+    for customer in ['Rivet','Gristle','the Marquis']:
+        expect(story.locator('.who')).to_have_text(customer)
+        click('Your price' if customer=='Rivet' else ('Apologise properly' if customer=='the Marquis' else 'Their offer'))
+    expect(story).to_contain_text('Rivet, Gristle, the Marquis')
+    page.close()
+    print('PASS locked helper forecast, saved morning replay, menu, service and room tension after a guest hits 3 grudges')
+
+
+def check_native(browser, base):
+    page=browser.new_page(viewport={'width':1280,'height':720},reduced_motion='reduce')
+    page.goto(base+'/switch/?keyboard=1')
+    frame=page.frame_locator('#game')
+    choices=frame.locator('#choices button')
+    expect(frame.locator('#hint')).to_contain_text('Shift+Tab')
+    expect(frame.get_by_role('group',name='Choices')).to_have_count(1)
+    expect(frame.get_by_role('option')).to_have_count(0)
+    frame.locator('#story').focus()
+    def pick(label, key='Enter'):
+        target=choices.filter(has_text=re.compile('^'+re.escape(label)))
+        for _ in range(8):
+            page.keyboard.press('Tab')
+            if target.count()==1 and target.evaluate('el => el === document.activeElement'):break
+        expect(target).to_be_focused()
+        page.keyboard.press(key)
+    page.keyboard.press('Space')
+    expect(choices.filter(has_text='Open the tavern')).to_have_count(1)
+    pick('Open the tavern')
+    expect(frame.locator('#story')).to_be_focused()
+    expect(frame.locator('#choices .hl')).to_have_count(0)
+    pick('Hire Midge','Space');pick('Stew, ale and chickens');pick("Hero's breakfast",'Space');pick("Serve Hero's breakfast")
+    expect(frame.locator('#storybody')).to_contain_text('tips 4 shards')
+    pick('Read / menu');pick('Return to Hub');pick('Cancel','Space')
+    expect(frame.locator('#storybody')).to_contain_text('Gristle')
+    pick('Read / menu');pick('Return to Hub');pick('Return to Hub')
+    assert page.evaluate("events.filter(e=>e.action==='focusBackButton').length") == 1
+    assert not page.evaluate("events.some(e=>e.type==='narbe-scan-settings-changed')")
+    for url in [base+'/switch/?keyboard=1%26hubKeyboard=1', base+'/goblins-rest/index.html?hubKeyboard=1']:
+        page.goto(url)
+        loc=page.frame_locator('#game').locator('#hint') if '/switch/' in url else page.locator('#hint')
+        expect(loc).to_contain_text('scanning')
+    page.close()
+    print('PASS native Hub fixture: focus handoff, Tab, Enter and Space, no scan state or settings writes, exit, and invalid launch fallback')
+
+
+def check_speech(browser, base):
+    page=browser.new_page(reduced_motion='reduce')
+    page.add_init_script("""if(window!==window.top){window.deviceWords=[];
+        speechSynthesis.speak=u=>{deviceWords.push(u.text);setTimeout(()=>u.onend?.(),20)};
+        speechSynthesis.cancel=()=>{};}""")
+    page.goto(base+'/switch/?speech')
+    frame=page.frame_locator('#game'); story=frame.locator('#storybody'); preview=frame.locator('#preview')
+    frame.locator('body').evaluate('el=>{el.tabIndex=-1;el.focus()}')
+    expect(frame.locator('#hint')).to_contain_text('Story narration')
+    assert 'Goblin' in page.evaluate('words[0]')
+    page.keyboard.press('Enter') # dismisses, never selects at neutral
+    assert page.evaluate('cancelled') == 1
+    expect(story).not_to_contain_text('Rivet is first')
+    page.keyboard.press('Space')
+    expect(preview).to_contain_text('A fresh season')
+    assert page.evaluate('words.at(-1)') == 'Open the tavern'
+    page.evaluate('endVoice()');page.wait_for_timeout(70);page.keyboard.press('Enter')
+    expect(story).to_contain_text('Rivet is first')
+    assert 'hot breakfast in racing colours' in page.evaluate('words.at(-1)')
+    page.evaluate('endVoice()')
+    frame.locator('#choices button').filter(has_text='Read / menu').click()
+    frame.locator('#choices button').filter(has_text='Repeat story').click()
+    assert 'hot breakfast in racing colours' in page.evaluate('words.at(-1)')
+    page.evaluate('endVoice();window.useHubVoice=false')
+    frame.locator('#choices button').filter(has_text='Repeat story').click()
+    assert 'hot breakfast in racing colours' in frame.locator('body').evaluate('el=>window.deviceWords.at(-1)')
+    page.close()
+    print('PASS speech fixture: manager settings, delegated story and concise scan label, safe cancel, replay and browser fallback')
+
+
 with sync_playwright() as p:
-    browser = p.chromium.launch()
-    for viewport in [{'width':1366,'height':768}, {'width':390,'height':844}]:
-        play(browser.new_page(reduced_motion='reduce' if viewport['width']<600 else 'no-preference'), viewport)
-    check_hub(browser)
-    browser.close()
+    server=ThreadingHTTPServer(('127.0.0.1',0),HostHandler)
+    Thread(target=server.serve_forever,daemon=True).start()
+    base=f'http://127.0.0.1:{server.server_port}'
+    url=base+'/goblins-rest/index.html'
+    browser = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH'),args=['--disable-dev-shm-usage','--disable-webgl'])
+    try:
+        for viewport in [{'width':1366,'height':768}, {'width':390,'height':844}, {'width':320,'height':568}]:
+            play(browser.new_page(), viewport, url)
+        check_hub(browser, base)
+        check_roster(browser, url)
+        check_native(browser, base)
+        check_speech(browser, base)
+    finally:
+        browser.close();server.shutdown();server.server_close()
