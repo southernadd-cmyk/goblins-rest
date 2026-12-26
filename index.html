@@ -1125,7 +1125,7 @@ const CUSTOMERS = [
   {id:'gristle', cat:'gear', want:'rope, a grapple, and no questions',
    say:'"Rope. Grapple. No questions. And before you say a number, remember I know where the cellar door sticks."',
    happy:'Gristle takes the gear and, after a pause, says "Fair." From Gristle that is practically a love letter.',
-   fair:'Gristle haggles out of habit, pays your price, and tests the rope on a chair leg.',
+   fair:'Gristle counts out his offer, then tests the rope on a chair leg. No more haggling.',
    mean:'Gristle pays with the air of a goblin memorising your face for later.'},
   {id:'marquis', cat:'curios', want:'whatever Gristle cannot afford',
    say:'"Keeper. Show me the piece that would make Gristle quietly furious. Money is no object, within reason, which is to say within my reason."',
@@ -2546,39 +2546,60 @@ function callFavour(){
     ]))})).concat([favourChoices[favourChoices.length-1]]));
   showGroups();
 }
+function helperTribute(shards,chest){
+  return S.helper && shards>50 && chest<TRIBUTE_TARGET ? Math.min(10,shards-40,TRIBUTE_TARGET-chest) : 0;
+}
 function bankChest(){
-  const need = Math.max(0, TRIBUTE_TARGET - S.chest);
+  const coins=n=>n+(n===1?' shard':' shards');
+  const need=Math.max(0,TRIBUTE_TARGET-S.chest);
+  const upkeep=baseStats().upkeep;
+  const helper=S.helper && TUNING.helpers[S.helper.id];
+  const wage=helper ? helper.wage : 0;
+  const last=S.day>=SEASON_DAYS;
+  const food=last ? 0 : supplierLotCost(LOTS.find(lot=>lot.cat==='food'));
+  // On trading days, leave enough even if the helper borrows pocket money.
+  const pocket=helper && !last ? helper.pocketAmount : 0;
+  const reserve=upkeep+wage+food+pocket;
+  const max=Math.min(S.shards,need);
+  function budgetAfter(amount){
+    const hand=S.shards-amount;
+    const auto=helperTribute(Math.max(0,hand-upkeep),S.chest+amount);
+    return {auto, gap:Math.max(0,reserve+auto-hand)};
+  }
+  let recommended=Math.max(0,Math.min(max,S.shards-reserve));
+  while(recommended>0 && budgetAfter(recommended).gap>0) recommended--;
+  const gap=budgetAfter(0).gap;
+  const recommendation=need===0 ? 'The chest is full.' : recommended>0 ? 'Recommended: bank '+coins(recommended)+'.'
+    : gap>0 ? 'Keep everything. You are '+coins(gap)+' short of the reserve.' : 'Recommended: bank nothing tonight.';
   story('Day '+S.day+' · The tribute chest',
     '<h1>Bank for the King</h1>'+
-    '<p>The tribute chest holds <b>'+S.chest+' of '+TRIBUTE_TARGET+' shards</b>. '+
-    'You have <b>'+S.shards+' shards</b> in hand. '+
-    (need===0 ? 'The chest is full. Everything else you earn is yours.'
-              : 'Banked shards are the King\'s and stay banked. What stays in hand buys stock and loot.')+'</p>'+
-    '<p>Prizes held for his table: '+(S.prizes.length?S.prizes.join(', '):'none yet')+'.</p>',
+    '<p>Chest: <b>'+S.chest+' of '+TRIBUTE_TARGET+'</b>. In hand: <b>'+coins(S.shards)+'</b>. Banked shards cannot be taken back.</p>'+
+    '<p><b>Reserve: '+coins(reserve)+'.</b> Wages '+wage+', upkeep '+upkeep+
+    (last ? '. No stock needed before the feast.' : ', tomorrow’s food lot '+food+(S.politics.supplyDeal?' (discounted)':'')+
+      (pocket ? ', possible helper borrowing '+pocket : '')+'.')+'</p>'+
+    '<p><b>'+recommendation+'</b> '+(S.prizes.length?'Prizes held: '+S.prizes.join(', ')+'.':'No prize held yet.')+'</p>',
     ['king','midge']);
-  const amounts=[];
-  [50,25,10].forEach(a=>{ if(S.shards>=a && need>0) amounts.push(Math.min(a,need)); });
-  const uniq=[...new Set(amounts)];
-  const list=uniq.map(a=>({
-    label:'Bank '+a+' shards', sub:(a===uniq[0]?'Recommended · ':'')+'Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET,
-    preview:'Move '+a+' shards from your hand into the tribute chest. You keep '+(S.shards-a)+
-      ' in hand for tomorrow. Banked progress never dips.',
-    action:()=>{ sfx('chest'); fxSparkle(480,380,16); S.shards-=a; S.chest+=a; ledger('tribute',a);
-      S.dayLog.push('Banked '+a+' shards. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
-      tally(); }
-  }));
-  if(need>0 && S.shards>0 && !uniq.includes(Math.min(S.shards,need))){
-    const a=Math.min(S.shards,need);
-    list.push({label:'Bank '+a+' shards', sub:'Everything you can spare',
-      preview:'Move '+a+' shards into the chest, leaving '+(S.shards-a)+' in hand.',
-      action:()=>{ sfx('chest'); fxSparkle(480,380,16); S.shards-=a; S.chest+=a; ledger('tribute',a);
-        S.dayLog.push('Banked '+a+' shards. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
-        tally(); }});
-  }
-  list.push({label:'Bank nothing tonight', sub:'Keep '+S.shards+' shards in hand',
-    preview:'Every shard stays ready for stock and loot. The chest stays at '+S.chest+' of '+TRIBUTE_TARGET+'.',
-    action:()=>{ S.dayLog.push('Banked nothing tonight.'); tally(); }});
-  setChoices(list.slice(0,6));
+  // Both the recommended action and keeping all remaining cash are reachable on page one.
+  const presets=[50,25,10].filter(amount=>S.shards>=amount).map(amount=>Math.min(amount,need));
+  const amounts=[...new Set([recommended,0,...presets,max])];
+  const list=amounts.map(a=>{
+    const {auto,gap}=budgetAfter(a);
+    const status=a===recommended ? (gap ? 'Keep what you have · ' : 'Recommended · ') : gap ? 'Below reserve · ' : '';
+    const preview=(a ? 'Bank '+coins(a)+' and keep '+(S.shards-a)+' before tonight’s expenses.' : 'Keep all '+coins(S.shards)+' before tonight’s expenses.')+
+      (auto ? ' Your helper will also bank '+auto+' at tally.' : '')+
+      (gap ? ' You would be '+coins(gap)+' short of the reserve.' : ' Covers the reserve.');
+    return {label:a ? 'Bank '+coins(a) : 'Bank nothing tonight',
+      sub:status+(a ? 'Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET : 'Keep '+S.shards+' in hand'),
+      preview,
+      action:()=>{
+        if(a){
+          sfx('chest'); fxSparkle(480,380,16); S.shards-=a; S.chest+=a; ledger('tribute',a);
+          S.dayLog.push('Banked '+coins(a)+'. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
+        }else S.dayLog.push('Banked nothing tonight.');
+        tally();
+      }};
+  });
+  setChoices(list);
 }
 function tally(){
   if(S.tallyDoneDay!==S.day){
@@ -2586,11 +2607,9 @@ function tally(){
     const upkeep=Math.min(S.shards,baseStats().upkeep);
     if(upkeep){ S.shards-=upkeep; ledger('upkeep',upkeep); S.totals.spent+=upkeep;
       S.dayLog.push('Paid base upkeep '+upkeep+' shards.'); }
-    if(S.helper && S.shards>50 && S.chest<TRIBUTE_TARGET){
-      const auto=Math.min(10,S.shards-40,TRIBUTE_TARGET-S.chest);
-      if(auto>0){ S.shards-=auto; S.chest+=auto; ledger('tribute',auto);
-        S.dayLog.push(helperName()+' handled small change and banked '+auto+' shards.'); }
-    }
+    const auto=helperTribute(S.shards,S.chest);
+    if(auto>0){ S.shards-=auto; S.chest+=auto; ledger('tribute',auto);
+      S.dayLog.push(helperName()+' handled small change and banked '+auto+' shards.'); }
     if(S.helper){
       const h=TUNING.helpers[S.helper.id];
       const wage=Math.min(S.shards,h.wage); S.shards-=wage; ledger('wages',wage); S.totals.spent+=wage;
