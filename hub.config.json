@@ -7,7 +7,7 @@
   },
   "description": "Run a goblin tavern for twelve days. Serve rival factions, trade loot, build upgrades and prepare a legendary tribute for the King.",
   "hubs": {
-    "switch": false,
+    "switch": true,
     "benny": false
   },
   "id": "the-goblins-rest",
