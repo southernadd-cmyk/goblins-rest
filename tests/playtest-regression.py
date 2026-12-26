@@ -20,6 +20,8 @@ def play(page, viewport):
     choices = page.locator('#choices button')
     story = page.locator('#storybody')
     preview = page.locator('#preview')
+    expect(page.locator('#hint')).to_contain_text('press your switch')
+    expect(page.locator('#hint')).not_to_contain_text(re.compile(r'\b(?:Space|Enter|Tab)\b'))
     def pick(label):
         for _ in range(10):
             matching = choices.filter(has_text=re.compile('^'+re.escape(label)))
@@ -44,6 +46,9 @@ def play(page, viewport):
     choices.filter(has_text=re.compile('^Settings')).click()
     choices.filter(has_text='Scanning: one switch auto').click()
     expect(story).to_contain_text('two switches, manual')
+    expect(page.locator('#hint')).to_contain_text('Next switch')
+    expect(page.locator('#hint')).to_contain_text('Select switch')
+    expect(page.locator('#hint')).not_to_contain_text(re.compile(r'\b(?:Space|Enter|Tab)\b'))
     # The selected option is updated in-place and no pointer hover steals it.
     choices.first.hover()
     page.keyboard.press('Space')
@@ -132,8 +137,9 @@ def play(page, viewport):
     for event in ['Bought nothing', 'Kept the prize:', 'Called in a villain supply deal', 'Paid Midge wage']:
         assert event in joined, f'Event missing: {event}'
     pick('Back to tally')
-    page.reload(wait_until='domcontentloaded', timeout=90000)
-    expect(choices.filter(has_text=re.compile('^Resume the season'))).to_have_count(1, timeout=30000)
+    page.reload(wait_until='commit', timeout=90000)
+    # Wait for the actual reloaded title and saved season, not the renderer's load event.
+    expect(choices.filter(has_text=re.compile('^Resume the season'))).to_have_count(1, timeout=60000)
     pick('Resume the season')
     expect(story).to_contain_text('Day 2 counted')
     expect(story).to_contain_text('85/300')
@@ -202,6 +208,8 @@ def check_hub(browser):
     expect(frame.locator('html')).to_have_attribute('data-large-text','true')
     expect(frame.locator('html')).to_have_attribute('data-motion','reduced')
     expect(frame.locator('#hint')).to_contain_text('Two-switch scanning')
+    expect(frame.locator('#hint')).to_contain_text('Next switch')
+    expect(frame.locator('#hint')).not_to_contain_text(re.compile(r'\b(?:Space|Enter|Tab)\b'))
     choices.first.focus()
     def press(key):
         page.keyboard.press(key);page.wait_for_timeout(70)
@@ -249,6 +257,6 @@ def check_hub(browser):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for viewport in [{'width':1366,'height':768}, {'width':390,'height':844}]:
-        play(browser.new_page(), viewport)
+        play(browser.new_page(reduced_motion='reduce' if viewport['width']<600 else 'no-preference'), viewport)
     check_hub(browser)
     browser.close()

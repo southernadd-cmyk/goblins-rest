@@ -1,9 +1,9 @@
 {
   "controls": {
-    "oneSwitch": "Auto scanning. Enter chooses, Space pauses or resumes.",
+    "oneSwitch": "Wait for the highlight, then press your switch to choose.",
     "speech": true,
     "timers": false,
-    "twoSwitch": "Space moves to the next choice, Enter chooses."
+    "twoSwitch": "Next switch moves the highlight, Select switch chooses."
   },
   "description": "Run a goblin tavern for twelve days. Serve rival factions, trade loot, build upgrades and prepare a legendary tribute for the King.",
   "hubs": {

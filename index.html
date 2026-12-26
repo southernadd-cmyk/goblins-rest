@@ -871,7 +871,7 @@ function renderChoices(rebuild=false){
     if(!document.body.classList.contains('title-mode') && (r.bottom>window.innerHeight||r.top<0)) hlBtn.scrollIntoView({block:'nearest'});
   }
   const c=choices[hl];
-  $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '<b>Ready.</b> '+(settings.mode==='manual'?'Space moves to the first choice.':'Wait for the first choice to light up.');
+  $('preview').innerHTML = c ? '<b>'+escapeHtml(c.label)+'.</b> '+escapeHtml(c.preview||'') : '<b>Ready.</b> '+(parked?'Press your switch to resume scanning.':settings.mode==='manual'?'Press Next switch to move to the first choice.':'Wait for the first choice to light up.');
   updateHeader(); updateHint();
 }
 function escapeHtml(s){ return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
@@ -935,9 +935,9 @@ document.addEventListener('keydown',e=>{
   }else{advance(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1);restartScan();}
 });
 function updateHint(){
-  const mode=parked?'Scanning parked. <b>Enter</b> resumes without choosing.':settings.mode==='auto'
-    ?(settings.paused?'Auto scanning paused. <b>Space</b> resumes, <b>Enter</b> chooses.':'Auto scanning. <b>Enter</b> chooses.'+(settings.spaceBrake?' <b>Space</b> pauses.':''))
-    :'Two-switch scanning. <b>Space</b> moves, <b>Enter</b> chooses.';
+  const mode=parked?'Scanning parked. <b>Press your switch</b> to resume without choosing.':settings.mode==='auto'
+    ?(settings.paused?'Auto scanning paused. <b>Pause switch</b> resumes; your switch chooses.':'Auto scanning. Wait for the highlight, then <b>press your switch</b> to choose.')
+    :'Two-switch scanning. <b>Next switch</b> moves, <b>Select switch</b> chooses.';
   $('hint').innerHTML=mode+' Click or tap also works. No timed decisions.';
 }
 window.addEventListener('message',e=>{
@@ -1144,7 +1144,7 @@ const IMPROVEMENTS = [
 function tutorialNote(phase){
   if(!S.seenNotes) S.seenNotes={};
   const notes={
-    morning:['morning','Keeper note: scanning lights one choice at a time. Enter chooses. Space pauses auto scanning, or moves in two-switch mode. Buy stock for the shelves, or keep shards.'],
+    morning:['morning',(settings.mode==='auto'?'Keeper note: wait for a choice to light up, then press your switch to choose.':'Keeper note: Next switch moves the highlight and Select switch chooses.')+' Buy stock for the shelves, or keep shards.'],
     special:['special','Keeper note: today special uses stock, sells at a premium, and unsold servings spoil tonight. Menu planning is tycoon work.'],
     daytime:['daytime','Keeper note: serving is pricing plus politics. Favourites earn tips and favours. A standing policy in Settings can make routine serving one press.'],
     room:['room','Keeper note: heroes and villains together raise tension. Seat apart, ply a side, or simmer for tips and stated brawl risk.'],
@@ -1246,8 +1246,8 @@ function settingsScreen(back){
     {label:'Scanning: '+(settings.mode==='auto'?'one switch auto':'two switches manual'),
      sub:'Tap to switch mode',
      preview: settings.mode==='auto'
-       ? 'Now: choices light up in turn, Enter chooses, Space pauses. Switch to two-switch: Space moves, Enter chooses.'
-       : 'Now: Space moves to the next choice, Enter chooses. Switch to one-switch auto scanning.',
+       ? 'Now: wait for the highlight and press your switch to choose. Change to manual scanning only if you use two switches.'
+       : 'Now: Next switch moves the highlight and Select switch chooses. Change to one-switch automatic scanning.',
      action:()=>{ settings.mode = settings.mode==='auto'?'manual':'auto'; settings.paused=false; shareScan({autoScan:settings.mode==='auto'}); settingsScreen(back); }},
     {label:'Scan speed: '+(settings.interval/1000)+' seconds', sub:'Tap to change',
      preview:'Changes the scan interval. Slower is calmer. The game never hurries you either way.',
