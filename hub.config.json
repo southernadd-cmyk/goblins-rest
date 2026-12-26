@@ -15,6 +15,7 @@
   "version": "0.3.0",
   "schemaVersion": 1,
   "launchPath": "index.html",
+  "image": "hub-cover.webp",
   "standalone": true,
   "profileSaves": 1,
   "keyboardNavigation": 1,

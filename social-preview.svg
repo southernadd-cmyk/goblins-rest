@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="sky" cx=".31" cy=".41" r=".72"><stop stop-color="#623449"/><stop offset=".58" stop-color="#2a193d"/><stop offset="1" stop-color="#140c25"/></radialGradient>
+    <linearGradient id="wood" x2=".92" y2="1"><stop stop-color="#70412a"/><stop offset=".46" stop-color="#3b231f"/><stop offset="1" stop-color="#231721"/></linearGradient>
+    <linearGradient id="gold" x2=".34" y2="1"><stop stop-color="#fff2b5"/><stop offset=".47" stop-color="#f8c95a"/><stop offset="1" stop-color="#c67834"/></linearGradient>
+    <linearGradient id="rim" x2=".5" y2="1"><stop stop-color="#eeb45e"/><stop offset="1" stop-color="#825034"/></linearGradient>
+    <clipPath id="board"><path d="M90 102h922l90 75v282l-90 62H90l-37-37V141z"/></clipPath>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v630H0z"/>
+  <path fill="none" stroke="#a86651" opacity=".45" d="M22 23h1156v584H22z"/>
+  <path fill="none" stroke="#ecbc68" opacity=".42" d="M22 78V23h56m1044 0h56v55m0 474v55h-56M78 607H22v-55" stroke-width="3"/>
+  <path d="M253-35l-43 143m703-143 43 143" fill="none" stroke="#0e0917" stroke-width="22"/>
+  <path d="M252-35l-43 143m705-143 43 143" fill="none" stroke="#b78151" stroke-width="9" stroke-dasharray="11 10" opacity=".7"/>
+  <path d="M90 116h922l90 75v282l-90 62H90l-37-37V155z" fill="#120b18"/>
+  <path d="M90 102h922l90 75v282l-90 62H90l-37-37V141z" fill="url(#wood)" stroke="#160f16" stroke-width="10"/>
+  <g clip-path="url(#board)" fill="none" opacity=".25">
+    <path d="M40 166h1080M40 242h1080M40 318h1080M40 394h1080M40 470h1080" stroke="#100a12" stroke-width="4"/>
+    <path d="M40 171h1080M40 247h1080M40 323h1080M40 399h1080M40 475h1080" stroke="#bd7e47"/>
+  </g>
+  <path d="M98 125h905l75 63v258l-76 51H101l-25-25V150z" fill="none" stroke="url(#rim)" opacity=".78" stroke-width="3"/>
+  <path d="M397 166v288" stroke="#a76442" stroke-width="2" opacity=".8"/>
+  <g fill="#c7884e"><circle cx="207" cy="127" r="5"/><circle cx="966" cy="127" r="5"/></g>
+  <path d="M228 173h15l86 45v94c0 55-54 90-93 110-38-20-93-55-93-110v-94z" fill="#1c1226" stroke="#100912" stroke-width="13"/>
+  <path d="M236 173l93 45v94c0 55-54 90-93 110-38-20-93-55-93-110v-94z" fill="#2c163c" stroke="url(#rim)" stroke-width="4"/>
+  <path d="M236 192l76 37v82c0 40-37 74-76 94-39-20-76-54-76-94v-82z" fill="none" stroke="#79515c"/>
+  <g transform="translate(166 211) scale(4.65)">
+    <path fill="#dc9643" fill-rule="evenodd" d="M20 12h5l3 2v6l-3 3h-5v-3h4l1-1v-4h-5z"/>
+    <path fill="url(#gold)" d="M6 11h15v12l-2 3H8l-2-3z"/>
+    <path fill="#e08c3b" d="M16 12h5v11l-2 3h-3z"/>
+    <path fill="#8f451d" d="M10 15h2v7h-2zm5 0h2v7h-2z"/>
+    <path fill="#fff1cd" d="M5 9h2V7h4V5h4v2h4v1h3v5h-6v2h-3v-2H5z"/>
+  </g>
+  <g fill="#f0b560">
+    <path d="M234 372l3-7 3 7 7 3-7 3-3 7-3-7-7-3z"/>
+    <path opacity=".56" d="M122 379l2-5 2 5 5 2-5 2-2 5-2-5-5-2zm217-167 2-5 2 5 5 2-5 2-2 5-2-5-5-2z"/>
+    <path opacity=".5" d="M601 560l4-10 4 10 10 4-10 4-4 10-4-10-10-4z"/>
+  </g>
+  <text x="445" y="207" fill="#edb875" font-family="DejaVu Sans,sans-serif" font-size="22" letter-spacing="4" font-weight="700">FANTASY TAVERN TYCOON</text>
+  <g fill="url(#gold)" stroke="#291521" stroke-width="1.5" paint-order="stroke fill" font-family="DejaVu Serif,serif" font-weight="700">
+    <text x="438" y="306" font-size="84" letter-spacing="-4">The Goblin's</text>
+    <text x="438" y="402" font-size="102" letter-spacing="-4">Rest</text>
+  </g>
+  <text x="444" y="457" fill="#fff1cd" font-family="DejaVu Serif,serif" font-style="italic" font-size="23">The tavern where heroes and villains both drink</text>
+</svg>
