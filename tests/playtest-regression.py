@@ -75,6 +75,28 @@ def play(page, viewport, url):
     pick('Ply the heroes')
     expect(story).to_contain_text('the warm brass key')
     expect(story).not_to_contain_text("Nix's lockpicks")
+    if viewport['width'] in (360,390,844):
+        # Follow the switch path through every story block and back to the
+        # original choice. Page turns must leave the ledger and day alone.
+        def visible_blocks():
+            return story.evaluate("""el=>Array.from(el.children)
+                .filter(n=>n.getClientRects().length).map(n=>n.textContent)""")
+        expected=story.evaluate('el=>Array.from(el.children,n=>n.textContent)')
+        original=visible_blocks()
+        before=page.locator('header').inner_text()
+        read=[]
+        for _ in range(20):
+            assert choices.count()<=6
+            assert page.evaluate('scrollY===0 && document.documentElement.scrollHeight<=innerHeight')
+            read.extend(visible_blocks())
+            if choices.filter(has_text='First story page').count():
+                pick('First story page')
+                break
+            pick('Next story page')
+        else:
+            raise AssertionError('Story did not wrap')
+        assert read==expected and visible_blocks()==original
+        assert page.locator('header').inner_text()==before
     pick('Read / menu')
     pick('Read story')
     expect(story).to_contain_text('Screen information')
@@ -540,7 +562,7 @@ with sync_playwright() as p:
     url=base+'/goblins-rest/index.html'
     browser = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH'),args=['--disable-dev-shm-usage','--disable-webgl'])
     try:
-        for viewport in [{'width':1366,'height':768}, {'width':390,'height':844}, {'width':320,'height':568}]:
+        for viewport in [{'width':1366,'height':768}, {'width':390,'height':844}, {'width':360,'height':740}, {'width':844,'height':390}, {'width':320,'height':568}]:
             play(browser.new_page(), viewport, url)
         check_hub(browser, base)
         check_sale_and_reserve(browser, url)

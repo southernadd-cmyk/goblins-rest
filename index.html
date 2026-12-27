@@ -852,16 +852,30 @@ function narrate(text){
   next();
   return detailedReading;
 }
-function setChoices(list,page=0){
-  // At most six controls, including a reachable utility action. Preserve every choice.
-  const visible = list.length<=5?list:list.slice(page*4,page*4+4);
-  const more=list.length>5;
-  const finalList=visible.slice();
-  if(more)finalList.push({label:'More choices',sub:'Page '+(page+1)+' of '+Math.ceil(list.length/4),
-    preview:'Show the next page of decisions.',action:()=>setChoices(list,(page+1)%Math.ceil(list.length/4))});
-  if(!reviewActive)finalList.push({label:'Read / menu',sub:'Review story, settings'+(GRHub.active?', exit':''),
+// Keep the decision list separate from reading position. A page turn must
+// never call a game action, replay a result, or change the saved day.
+let decisionList=[], decisionPage=0, compactChoices=false, storyPage=0, storyPages=[];
+function decisionButtons(paged){
+  const list=decisionList, limit=compactChoices?4:5, step=limit-1;
+  const more=list.length>limit;
+  const page=more?Math.min(decisionPage,Math.ceil(list.length/step)-1):0;
+  const buttons=more?list.slice(page*step,page*step+step):list.slice();
+  if(more)buttons.push({label:'More choices',sub:'Page '+(page+1)+' of '+Math.ceil(list.length/step),
+    preview:'Show the next page of decisions.',action:()=>setChoices(list,(page+1)%Math.ceil(list.length/step),compactChoices)});
+  if(paged)buttons.push({label:'Next story page',preview:'Read on without choosing.',action:turnStoryPage});
+  if(!reviewActive)buttons.push({label:'Read / menu',sub:'Review story, settings'+(GRHub.active?', exit':''),
     preview:'Read all the story in pages, repeat it aloud, or change settings without advancing the day.',
-    action:()=>reviewMenu(()=>setChoices(list,page),list)});
+    action:()=>setReview(list,page)});
+  return buttons;
+}
+function setReview(list,page){
+  const savedPage=storyPage, compact=compactChoices;
+  reviewMenu(()=>{storyPage=savedPage;setChoices(list,page,compact);},list);
+}
+function setChoices(list,page=0,compact=false){
+  compactChoices=compact;
+  decisionList=list;decisionPage=page;
+  const finalList=decisionButtons(false);
   const hadScanFocus=scanOwnsFocus();
   const hadChoiceFocus=!!document.activeElement?.closest('#choices button.choice:focus-visible');
   scanFocus=null;
@@ -875,7 +889,8 @@ function setChoices(list,page=0){
     else $('story').scrollIntoView({block:'start'});
   }
   showNewStory=false;
-  const narration=pendingNarration;pendingNarration='';
+  const narration=pendingNarration&&storyPages.length?pageNarration():pendingNarration;
+  pendingNarration='';
   if(!narration||!narrate(narration))announce();else announce(false);
   restartScan();
 }
@@ -919,14 +934,102 @@ function confirmExit(back){
     {label:'Return to Hub',preview:'Leave the game and return to the catalogue.',action:()=>{stopSpeech();GRHub.send({action:'focusBackButton'});}}]);
 }
 function fitStory(){
-  const body=document.body, card=$('story');
-  body.classList.remove('story-roomless','compact-story');
-  if(readingLayout() && document.documentElement.scrollHeight>innerHeight){
-    body.classList.add('compact-story');
+  const body=document.body, card=$('story'), preview=$('preview');
+  const focus=document.activeElement?.closest('#choices button');
+  const owned=scanOwnsFocus(), old=choices[hl], focused=choices[focusIndex(focus)];
+  const wasPaged=storyPages.length>0;
+  storyPages=[];
+  $('phase').textContent=S.phase;
+  const blocks=Array.from($('storybody').children);
+  blocks.forEach(el=>el.hidden=false);
+  preview.style.removeProperty('min-height');
+  body.classList.remove('story-roomless','compact-story','paged-story');
+  if(wasPaged){choices=decisionButtons(false);hl=Math.min(hl,choices.length-1);renderChoices(true);}
+  if(!readingLayout()){
+    if(!body.matches('.title-mode,.review-mode')&&card.scrollHeight>card.clientHeight+2)
+      body.classList.add('story-roomless');
+  }else if(body.matches('.title-mode,.review-mode')){
+    body.classList.toggle('compact-story',document.documentElement.scrollHeight>innerHeight);
+  }else if(innerWidth>=352&&innerHeight>=336&&blocks.length){
+    // Size for the longest explanation so scanning cannot move the buttons.
+    function reservePreview(){
+      preview.style.removeProperty('min-height');
+      let height=preview.offsetHeight;
+      for(const c of choices){renderPreview(c);height=Math.max(height,preview.offsetHeight);}
+      renderPreview(choices[hl]);
+      preview.style.minHeight=height+'px';
+    }
+    reservePreview();
+    const over=()=>document.documentElement.scrollHeight>innerHeight;
+    if(over()){
+      body.classList.add('compact-story');
+      reservePreview();
+    }
+    if(over()&&blocks.length>1){
+      // A shorter group on the next More choices screen must use the
+      // same stride, even if its shorter previews leave more story space.
+      body.classList.add('paged-story');
+      compactChoices=true;
+      choices=decisionButtons(true);
+      hl=Math.min(hl,choices.length-1);
+      renderChoices(true);
+      reservePreview();
+      $('phase').textContent=S.phase+' · 99/99';
+      blocks.forEach(el=>el.hidden=true);
+      let group=[];
+      for(const el of blocks){
+        el.hidden=false;
+        if(group.length&&over()){
+          storyPages.push(group);
+          group.forEach(node=>node.hidden=true);
+          group=[];
+        }
+        group.push(el);
+      }
+      storyPages.push(group);
+      storyPage=Math.min(storyPage,storyPages.length-1);
+      if(storyPages.length>1)displayStoryPage();
+      else{
+        storyPages=[];
+        $('phase').textContent=S.phase;
+        choices=decisionButtons(false);
+        hl=Math.min(hl,choices.length-1);
+        renderChoices(true);
+        reservePreview();
+      }
+    }
   }
-  if(!readingLayout()&&!body.classList.contains('title-mode')&&!body.classList.contains('review-mode')&&card.scrollHeight>card.clientHeight+2){
-    body.classList.add('story-roomless');
+  if(wasPaged||storyPages.length){
+    const index=choices.findIndex(c=>c===old||c.action===old?.action||c.label===old?.label);
+    hl=index>=0?index:GRHub.active?-1:0;
+    renderChoices();
+    if(focus){
+      const target=$('choices').children[choices.findIndex(c=>c===focused||c.label===focused?.label)]||card;
+      if(owned)focusFromScan(target);else target.focus({preventScroll:true});
+    }
   }
+}
+function focusIndex(button){return Array.prototype.indexOf.call($('choices').children,button);}
+function displayStoryPage(){
+  storyPages.forEach((group,i)=>group.forEach(el=>el.hidden=i!==storyPage));
+  $('phase').textContent=S.phase+' · '+(storyPage+1)+'/'+storyPages.length;
+  const i=choices.findIndex(c=>c.action===turnStoryPage);
+  const last=storyPage===storyPages.length-1;
+  choices[i].label=last?'First story page':'Next story page';
+  choices[i].preview=last?'Read again from the start.':'Read on without choosing.';
+  $('choices').children[i].textContent=choices[i].label;
+  $('choices').children[i].setAttribute('aria-description',choices[i].preview);
+}
+function turnStoryPage(){
+  storyPage=(storyPage+1)%storyPages.length;
+  displayStoryPage();
+  renderChoices();
+  narrate(pageNarration());
+  restartScan();
+}
+function pageNarration(){
+  const text=storyPages[storyPage].filter(el=>!el.matches('.portrait-wrap')).map(el=>el.innerText).join(' ');
+  return 'Page '+(storyPage+1)+' of '+storyPages.length+'. '+text;
 }
 window.addEventListener('resize',fitStory);
 function renderChoices(rebuild=false){
@@ -1112,6 +1215,7 @@ function updateHeader(){
   $('h-tribute').innerHTML='<span class="ic">⚑</span>Chest <span class="chestbar" aria-hidden="true"><i style="width:'+pct+'%"></i></span><b>'+S.chest+'/'+TRIBUTE_TARGET+'</b>'+(S.prizes.length?' ✦<b>'+S.prizes.length+'</b>':'');
 }
 function story(phase, html, patrons, restoring=false){
+  storyPage=0;storyPages=[];
   const phaseChanged = FX.phase!==phase;
   S.phase=phase; $('phase').textContent=phase;
   if(phaseChanged){ FX.phase=phase; FX.phaseAt=performance.now();
@@ -1336,8 +1440,7 @@ function startTitle(){
     'and one legendary item for his table. You start with <b>'+TUNING.startShards+' shards</b>.</p>'+
     (oldSave ? '<p class="title-note">An older saved season was retired by the loop rework, so its numbers cannot mislead the new game. Start fresh below.</p>' : '')+
     (!GRHub.saveKey?'<p class="title-note">This launch has no valid save profile. Progress will not be saved.</p>':'')+
-    (resumable ? '<p class="title-note">A season is saved at '+(atTally(save)?'the completed tally of day ':'the morning of day ')+save.day+' (week '+weekOf(save.day)+
-      '), with '+save.shards+' shards in hand and '+save.chest+' in the tribute chest.</p>' : ''),
+    (resumable ? '<p class="title-note">Saved: day '+save.day+(atTally(save)?' tally':' morning')+' · '+save.shards+' shards · '+save.chest+' in the chest.</p>' : ''),
     ['rivet','midge','gristle']);
   const list=[];
   if(resumable){
