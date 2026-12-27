@@ -59,8 +59,28 @@ def check(page, size, name, double=False, forced=False):
     if double:page.screenshot(path=str(OUT/'Goblins Rest - Double text at 320.png'))
     print('PASS',name,': all choices fit, title and gameplay scan target visible, Tab focus distinct, Enter respects focus, no nested overflow')
 
+def check_opening(browser, width, height):
+    page=browser.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
+    page.add_init_script("""localStorage.setItem('goblins-rest-settings',JSON.stringify({
+      speech:false,mode:'manual',sound:false,music:false,lighting:false}))""")
+    page.goto(URL)
+    for first in ['Open the tavern','Hire Midge','Stew, ale and chickens']:
+        active=page.locator('#choices .hl')
+        expect(active).to_contain_text(first)
+        for _ in range(page.locator('button.choice').count()):
+            geometry(page)
+            on_screen(active)
+            assert page.evaluate('scrollY===0 && document.documentElement.scrollHeight<=innerHeight'), (
+                width,height,first,active.inner_text())
+            page.keyboard.press('Space')
+        page.keyboard.press('Enter')
+    page.close()
+    print('PASS opening without scrolling',width,height)
+
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME_PATH'),args=['--disable-dev-shm-usage','--disable-webgl'])
+    for size in [(390,844),(844,390),(768,1024),(1280,720),(1366,768)]:
+        check_opening(b,*size)
     for double,forced in [(False,False),(True,False),(False,True)]:
         check(b.new_page(),{'width':320,'height':568},'320-'+('double' if double else 'forced' if forced else 'normal'),double,forced)
     check(b.new_page(),{'width':320,'height':213},'320-short')

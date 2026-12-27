@@ -55,3 +55,80 @@ body:not(.title-mode) #roomwrap,body.title-mode #roomwrap{
 body.review-mode #roomwrap,body.tally-mode #roomwrap{display:none}
 body #roomwrap canvas,body:not(.title-mode) #roomwrap canvas{width:100%;height:auto;max-height:none}
 footer{width:calc(100% - 20px);max-width:calc(52rem - 20px);margin:0 auto 10px;white-space:normal}
+
+/* Let the text and controls claim their space first. The room uses the
+   remaining height, with a single page scroll for unusually long content. */
+@media (min-width: 22em) and (min-height: 21em) {
+  body {
+    display:grid;grid-template-rows:auto 1fr auto;
+  }
+  header{gap:.15rem .6rem;padding:.25rem .5rem}
+  header .brand{flex-basis:auto}
+  .extra-hint{display:none}
+  body:not(.title-mode) header .brand{display:none}
+  body.title-mode main,body:not(.title-mode) main{
+    grid-template-areas:"story" "room" "dock";
+    grid-template-rows:auto minmax(0,1fr) auto;
+    padding:6px 8px;gap:6px;height:100%;min-height:min-content;
+  }
+  body #story,body.title-mode #story{padding:.35rem .55rem}
+  #story p,#story.dense p{line-height:1.28;margin:.25rem 0}
+  #story h1,#story.dense h1{margin:.25rem 0;font-size:1.25rem}
+  #story #phase{font-size:.86rem;margin:0}
+  body #dock{gap:7px}
+  body:not(.title-mode) #preview,body.title-mode #preview{
+    padding:.35rem .55rem;line-height:1.25;font-size:1rem;
+  }
+  #preview::before{display:none}
+  body #choices,body.title-mode #choices{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+  }
+  body #choices button.choice{padding:.3em .35em .35em 32px;line-height:1.15}
+  body #choices button.choice::before{left:5px;width:24px;height:24px;line-height:21px}
+  body:not(.title-mode) #roomwrap,body.title-mode #roomwrap{
+    contain:size;align-self:stretch;overflow:hidden;border:0;padding:0;box-shadow:none;background:none;
+  }
+  body #roomwrap canvas,body:not(.title-mode) #roomwrap canvas{
+    height:100%;width:100%;object-fit:contain;
+  }
+  footer{margin:0 auto;padding:.2rem .4rem}
+}
+@media (min-width: 35em) {
+  body #choices,body.title-mode #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width: 40em) and (max-height: 37.5em) and (min-height:21em) {
+  body.title-mode main,body:not(.title-mode) main{
+    grid-template-areas:"story dock" "room dock";grid-template-columns:1fr 1fr;
+    grid-template-rows:auto minmax(0,1fr);max-width:90rem;gap:8px;
+  }
+  body #choices,body.title-mode #choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body #dock{align-self:end;gap:5px}
+  body #choices,body.title-mode #choices{gap:7px}
+  body #story.dense .tutorial-note{padding:.25rem .45rem}
+  body #story h1,body #story.dense h1{font-size:1.15rem}
+  body:not(.title-mode) #preview,body.title-mode #preview{line-height:1.18;padding:.25rem .45rem}
+  body #choices button.choice{padding:.16rem .3rem;min-height:46px}
+  body #choices button.choice::before{display:none}
+  body #story p,body #story.dense p{line-height:1.2}
+  body.title-mode .title-sign .carved{font-size:1.3rem;padding:.25rem}
+  body.title-mode #story .title-feast{margin:.25rem 0;padding:.2rem}
+  body:not(.title-mode) main,body.title-mode main{padding-block:3px}
+  footer{max-width:90rem;padding:0 .4rem}
+}
+@media (min-width:22em) and (max-width:34.99em), (min-width:40em) and (max-height:37.5em){
+  body #choices button.choice:last-child:nth-child(odd){grid-column:1/-1}
+  body #choices button.choice:last-child:nth-child(odd) small{display:inline;margin-left:.5em}
+}
+
+/* Keep long decisions readable without shrinking the type or dropping text. */
+@media (min-width:22em) and (min-height:21em) {
+  body.compact-story main{padding-block:4px;gap:4px}
+  body.compact-story #story p{margin:.15rem 0;line-height:1.2}
+  body.compact-story #story .tutorial-note{padding:.25rem .45rem}
+  body.compact-story #story h1{margin:.2rem 0;font-size:1.15rem}
+  body.compact-story #choices button.choice{padding:.16rem .3rem;min-height:46px}
+  body.compact-story #choices button.choice::before{display:none}
+  body.compact-story #preview{padding:.2rem .45rem;line-height:1.18}
+  body.compact-story #dock{gap:5px}
+  body.compact-story footer{padding-block:0}
+}

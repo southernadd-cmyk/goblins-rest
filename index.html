@@ -411,10 +411,17 @@ button.choice.hl small{color:#4a2c00;}
 footer{width:100%;max-width:1520px;padding:.38rem .9rem;font-size:.88rem;line-height:1.35;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 /* title: sign over the room, dock below it, everything in view */
-body.title-mode main{display:flex;flex-direction:column;position:relative;max-width:980px;
+body.title-mode footer{grid-row:3;}
+body.title-mode main{grid-row:2;display:flex;flex-direction:column;position:relative;max-width:980px;
   padding:.55rem .7rem .45rem;gap:.55rem;}
-body.title-mode #roomwrap{flex:0 1 auto;min-height:0;width:100%;}
-body.title-mode #side{position:absolute;top:.55rem;left:.7rem;right:.7rem;pointer-events:none;
+body.title-mode #roomwrap{flex:1 1 0;min-height:0;width:100%;justify-content:center;}
+body.title-mode #roomwrap canvas{object-fit:contain;}
+@media (min-width:51.26em) and (min-height:37.51em){
+  body.title-mode #choices button.choice{padding:.45em .45em .6em 2.6rem;font-size:1rem}
+  body.title-mode #choices button.choice::before{width:1.6rem;height:1.6rem;line-height:1.45rem;left:.4rem}
+  body.title-mode #choices button.choice.hl::after{left:2.6rem}
+}
+body.title-mode #side{position:absolute;bottom:auto;top:.55rem;left:.7rem;right:.7rem;pointer-events:none;
   display:block;}
 body.title-mode #story{overflow:visible;}
 body.title-mode .title-sign{margin-top:.9rem;}
@@ -505,7 +512,7 @@ main{grid-template-columns:minmax(0,55fr) minmax(330px,45fr);}
 #story{scrollbar-gutter:stable;}
 #story p{line-height:1.42;}
 #preview{max-height:7.4rem;}
-body:not(.title-mode) #preview{height:5.6rem;min-height:5.6rem;max-height:5.6rem;}
+body:not(.title-mode) #preview{height:auto;min-height:5.6rem;max-height:none;}
 #choices button.choice:focus-visible{outline:3px solid white;outline-offset:2px;}
 button.choice{overflow-wrap:anywhere;}
 #hint{white-space:normal;overflow:visible;text-overflow:clip;}
@@ -751,9 +758,9 @@ function helperName(){ return S.helper?CAST[S.helper.id].name:null; }
 function helperWarning(){
   if(!S.helper) return '';
   const names=todaysCustomers().map(c=>CAST[c.id].name).join(', ');
-  return '<p><b>'+helperName()+' warns you:</b> today brings '+names+'. '+
-    (S.helper.id==='midge'?'Midge will read the room tension exactly before you choose.':
-      'Pip will spot loot provenance before the evening appraisal.')+'</p>';
+  return '<p><b>'+helperName()+' spots:</b> '+names+'. '+
+    (S.helper.id==='midge'?'Midge reads tension exactly.':
+      'Pip knows where loot came from.')+'</p>';
 }
 
 function ledger(kind,amount){
@@ -913,7 +920,10 @@ function confirmExit(back){
 }
 function fitStory(){
   const body=document.body, card=$('story');
-  body.classList.remove('story-roomless');
+  body.classList.remove('story-roomless','compact-story');
+  if(readingLayout() && document.documentElement.scrollHeight>innerHeight){
+    body.classList.add('compact-story');
+  }
   if(!readingLayout()&&!body.classList.contains('title-mode')&&!body.classList.contains('review-mode')&&card.scrollHeight>card.clientHeight+2){
     body.classList.add('story-roomless');
   }
@@ -1077,7 +1087,7 @@ function updateHint(){
     detailedReading?'Story narration. A switch press stops reading without choosing.':parked?'Scanning parked. <b>Press your switch</b> to resume without choosing.':settings.mode==='auto'
     ?(settings.paused?'Auto scanning paused. <b>Pause switch</b> resumes; your switch chooses.':'Auto scanning. Wait for the highlight, then <b>press your switch</b> to choose.')
     :'Two-switch scanning. <b>Next switch</b> moves, <b>Select switch</b> chooses.';
-  $('hint').innerHTML=mode+' Click or tap also works. No timed decisions.';
+  $('hint').innerHTML=mode+'<span class="extra-hint"> Click or tap also works. No timed decisions.</span>';
 }
 window.addEventListener('message',e=>{
   if(!GRHub.validEvent(e)||!e.data||typeof e.data.type!=='string')return;
@@ -1144,16 +1154,13 @@ function story(phase, html, patrons, restoring=false){
 /* ---------- content ---------- */
 const LOTS = [
   {id:'food', cat:'food', qty:6, cost:16, label:'Stew, ale and chickens',
-   sub:'Food and drink lot · 16 shards',
-   preview:'Adds 6 food to the shelves. Steady money. Rivet and Midge will come hungry, and hungry regulars pay without fuss.',
+   preview:'Adds 6 food. Hungry Rivet and Midge pay without fuss.',
    line:'The supplier unloads crates of stew veg, ale and one indignant chicken per crate.'},
   {id:'gear', cat:'gear', qty:4, cost:26, label:'Swords, rope and grapples',
-   sub:'Equipment lot · 26 shards',
-   preview:'Adds 4 gear to the shelves. Sneaky crews pay well for rope. Gristle will try to haggle, loudly, in front of everyone.',
+   preview:'Adds 4 gear for sneaky crews. Gristle haggles loudly.',
    line:'Blades wrapped in sacking, rope in neat coils. The supplier asks no questions and answers fewer.'},
   {id:'curios', cat:'curios', qty:3, cost:20, label:'Maps, charms and a crown',
-   sub:'Curios lot · 20 shards',
-   preview:'Adds 3 curios to the shelves. The Marquis loves a shiny thing. Echo loves telling people what shiny things really are.',
+   preview:'Adds 3 curios for the Marquis. Echo can identify them.',
    line:'A map with the interesting part torn off, three charms, and a crown that may once have been important.'},
 ];
 const CUSTOMERS = [
@@ -1288,7 +1295,7 @@ const IMPROVEMENTS = [
 function tutorialNote(phase){
   if(!S.seenNotes) S.seenNotes={};
   const notes={
-    morning:['morning',(settings.mode==='auto'?'Keeper note: wait for a choice to light up, then press your switch to choose.':'Keeper note: Next switch moves the highlight and Select switch chooses.')+' You can buy one lot each morning, so check the shelves before you spend.'],
+    morning:['morning','Keeper note: one lot per morning. Check your shelves first.'],
     special:['special','Keeper note: today special uses stock, sells at a premium, and unsold servings spoil tonight. Menu planning is tycoon work.'],
     daytime:['daytime','Keeper note: serving is pricing plus politics. Favourites earn tips and favours. A standing policy in Settings can make routine serving one press.'],
     room:['room','Keeper note: heroes and villains together raise tension. Seat apart, ply a side, or simmer for tips and stated brawl risk.'],
@@ -1476,12 +1483,11 @@ function hireHelper(resumed){
   const mk=id=>{
     const h=TUNING.helpers[id];
     return {label:'Hire '+h.name, sub:h.wage+' shards a night',
-      preview:h.name+' '+h.benefit+'. Wage is '+h.wage+' shards each night. Risk: about '+
-        Math.round(h.pocketChance*100)+' in 100 nights, '+h.name+' '+h.pocket+'.',
+      preview:h.name+' '+h.benefit+'. On '+
+        Math.round(h.pocketChance*100)+'% of nights, '+h.name+' '+h.pocket+'.',
       action:()=>{ S.helper={id:id,wage:h.wage}; S.helperAsked=true;
         S.dayLog.push('Hired '+h.name+' as helper for '+h.wage+' shards a night.');
-        result('Day '+S.day+' · Morning','<h1>'+h.name+' joins the Rest</h1><p>'+h.name+
-          ' ties on an apron with three pockets too many and gets straight to work.</p>',
+        result('Day '+S.day+' · Morning','<p><b>'+h.name+' joins the Rest</b> in an apron with three pockets too many.</p>',
           [id,'rivet'],()=>morningSupplier(resumed)); }};
   };
   const hireChoices=[mk('midge'),mk('pip'),
@@ -1526,12 +1532,10 @@ function morningSupplier(resumed){
   const regulars = S.day%2 ? ['rivet','midge'] : ['gristle','pip'];
   story('Day '+S.day+' · Morning',
     '<h1>The supplier\'s cart</h1>'+
-    '<p>Week '+weekOf(S.day)+' of six. The feast is in '+daysToFeast(S.day)+(daysToFeast(S.day)===1?' day':' days')+
-    '. '+(resumed?'The saved morning, exactly as you left it. ':'')+'</p>'+buildLine+promiseLines+helperLines+
-    '<p>Dawn on Goblin Town. The supplier backs her cart to your door and lays out three lots. '+
-    'You have <b>'+S.shards+' shards</b>. Shelves hold food '+S.shelves.food+', gear '+S.shelves.gear+
-    ', curios '+S.shelves.curios+'.</p>'+
-    (S.day===1?'<p>Rivet is coming for breakfast. The food lot gives you enough stock to cook a special and keep plain food on the shelf. You can also make do with what you have.</p>':
+    '<p>Week '+weekOf(S.day)+' of six. '+(resumed?'Morning restored. ':'')+
+    'You have <b>'+S.shards+' shards</b> and '+S.shelves.food+' food, '+S.shelves.gear+' gear, '+
+    S.shelves.curios+' curios.</p>'+buildLine+promiseLines+helperLines+
+    (S.day===1?'<p>Buy food for Rivet’s special or use your stock.</p>':
       '<p>Buy one lot, or keep your shards and trust the shelves.</p>'),
     regulars);
   const list = LOTS.map(lot=>{
@@ -1540,8 +1544,8 @@ function morningSupplier(resumed){
       + (S.helper && S.helper.id==='pip' && lot.cat==='gear' ? 1 : 0) + (has('cellar') ? 1 : 0);
     const lotCost = supplierLotCost(lot);
     const afford = S.shards>=lotCost;
-    return {label:lot.label, sub:lot.sub.replace(/\d+ shards/,lotCost+' shards')+(S.politics.supplyDeal?' (discounted)':'')+' · '+qty+' '+lot.cat,
-      preview:(afford?'':'You cannot afford this lot. ')+lot.preview.replace(/^Adds \d+ /,'Adds '+qty+' ')+(S.politics.supplyDeal?' Villain supply deal: 10 shards off this lot.':'')+' Pay '+lotCost+' shards. '+(afford?'You would have '+(S.shards-lotCost)+' shards left.':'You need '+(lotCost-S.shards)+' more shards.'),
+    return {label:lot.label, sub:lotCost+' shards'+(S.politics.supplyDeal?' (discounted)':'')+' · '+qty+' '+lot.cat,
+      preview:(afford?'':'You cannot afford this lot. ')+lot.preview.replace(/^Adds \d+ /,'Adds '+qty+' ')+(S.politics.supplyDeal?' Villain supply deal: 10 shards off this lot.':'')+' Pay '+lotCost+' shards. '+(afford?(S.shards-lotCost)+' shards left.':'You need '+(lotCost-S.shards)+' more shards.'),
       action:()=>{
         if(!afford){ morningRefused(lot); return; }
         S.shards-=lotCost; ledger('costs',lotCost); sfx('spend'); if(S.politics.supplyDeal)S.politics.supplyDeal=false; S.shelves[lot.cat]+=qty;
