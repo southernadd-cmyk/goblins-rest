@@ -24,6 +24,14 @@ focus a choice while scanning, Enter activates that focused choice. Space in
 two-switch mode goes back to using the switch cursor. In the Hub's optional
 native keyboard mode, Tab and Shift+Tab move focus and Enter or Space activate
 it; scanning is off for that launch.
+
+On compact screens, long stories can appear in pages. The phase heading
+shows the current page and total. Choose Next story page to read on, then
+First story page to return to the beginning. Decisions stay available
+throughout. More choices changes the decision list. Read / menu offers
+the full story and explanations. Very small screens and enlarged text can
+still use normal page scrolling.
+
 Sound is procedural WebAudio (`sound.js`, no audio files): tavern
 ambience, a title lute motif and event stings, ducking under speech.
 Sound, music, volume and an optional scan tick are in Settings;

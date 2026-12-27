@@ -132,3 +132,22 @@ footer{width:calc(100% - 20px);max-width:calc(52rem - 20px);margin:0 auto 10px;w
   body.compact-story #dock{gap:5px}
   body.compact-story footer{padding-block:0}
 }
+body.paged-story #storybody > [hidden]{display:none}
+body.paged-story #storybody{display:flow-root}
+@media (min-width:40em) and (max-height:37.5em) and (min-height:21em){
+  body.paged-story main{
+    grid-template-areas:"story choices" "room choices" "preview choices";
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+  body.paged-story #dock{display:contents}
+  body.paged-story #preview{grid-area:preview}
+  body.paged-story #choices{grid-area:choices;align-self:end}
+}
+/* A sliver of remaining space cannot show a legible tavern. */
+@media (min-width:22em) and (min-height:21em){
+  #roomwrap{container-type:size}
+  @container (height < 5rem){
+    #roomwrap canvas{visibility:hidden}
+  }
+  body.paged-story #preview{align-content:center}
+}
