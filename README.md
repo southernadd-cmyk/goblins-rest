@@ -78,3 +78,7 @@ Set `CHROME_PATH` to use an existing Chrome installation.
 The fixture validates the game's side of the bridge, not the deployed Hub or
 physical switches. Real Hub preview, acoustic checks, and physical-switch
 playtesting remain release gates before switching the manifest flag on.
+
+## Licence
+
+The [MIT licence](LICENSE) covers this game's own source code only. The Forgotten Runes artwork is not covered by it and is for non-commercial use only: see [CREDITS.md](CREDITS.md).
