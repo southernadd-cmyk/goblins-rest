@@ -1,153 +1,94 @@
-/* Reading layout: one scroll surface, no sticky panels or capped text boxes. */
+/* Small screens and large text: one page scroll, no nested scrolling. */
 html{height:auto}
 body{display:block;min-height:100dvh;height:auto;overflow:visible}
-header{gap:.25rem .55rem}
-header .brand{flex-basis:100%;margin:0}
-header .brand,header .stat{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-header .stat+.stat{border-left:0;padding-left:0}
-body main,body:not(.title-mode) main,body.title-mode main,body.review-mode main,body.story-roomless main,body.tally-mode main{
-  display:grid;grid-template-areas:"story" "dock" "room";grid-template-columns:minmax(0,1fr);
-  grid-template-rows:auto;height:auto;align-items:start;width:100%;max-width:52rem;
-  padding:10px;gap:12px;
-}
-body #side,body.title-mode #side{
-  position:static;display:block;margin:0;min-width:0;width:auto;pointer-events:auto;
-}
-body #story,body.title-mode #story{
-  height:auto;overflow:visible;scrollbar-gutter:auto;overflow-wrap:anywhere;
-  padding:.6em .7em;background:linear-gradient(160deg,#2e1a42,#1d0f30);
-  border:3px solid #5e3a1e;border-radius:12px;box-shadow:none;
-}
-body.title-mode #story{text-align:center}
-#phase{position:static;letter-spacing:.06em;max-width:100%}
-#story p,#story.dense p{line-height:1.45}
-body.title-mode .title-sign{margin:0}
-body.title-mode .title-sign .carved{
-  max-width:100%;padding:.35em .55em;font-size:1.55rem;animation:none;
-}
-body.title-mode .title-sign .carved::before,body.title-mode .title-sign .carved::after{display:none}
-body.title-mode #story .title-feast{display:block;max-width:100%;font-size:.93rem;padding:.35em .6em}
-body.title-mode .title-sign .tagline{max-width:100%;white-space:normal}
-body #dock{min-width:0;gap:10px}
-body:not(.title-mode) #preview,body.title-mode #preview{
-  height:auto;min-height:0;max-height:none;overflow:visible;overflow-wrap:anywhere;
-  pointer-events:auto;scrollbar-gutter:auto;padding:.55em .7em;
-}
-/* Do not keep the page anchored to a preview whose content changes when scanning. */
-#preview{overflow-anchor:none}
-body #choices,body.title-mode #choices{
-  display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));
-  gap:12px;
-}
-body #choices button.choice{min-width:0;max-width:none;min-height:48px;
-  padding:.6em .65em .65em 42px;scroll-margin:8px;
-}
-body #choices button.choice::before{left:7px;width:26px;height:26px;line-height:24px;font-size:18px}
-body #choices button.choice.hl{transform:none}
-body #choices button.choice.hl::after{display:none}
-body .portrait-wrap,body #story.dense .portrait-wrap{float:right;margin:.1rem 0 .4rem .45rem;max-width:25%}
-body #story .portrait-wrap .portrait,body #story.dense .portrait-wrap .portrait{width:100%;max-width:68px;height:auto;aspect-ratio:1}
-body #story .portrait-wrap figcaption{padding:.1em .18em;box-shadow:none;line-height:1.2;font-size:.8rem}
-body #story .tutorial-note{transform:none}
-body:not(.title-mode) #roomwrap,body.title-mode #roomwrap{
-  display:flex;max-height:none;min-height:0;width:100%;max-width:28rem;justify-self:center;
-}
+header{gap:.15rem .9rem;padding:.35rem .6rem;font-size:.9rem}
+header .stat{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+header #h-shards{font-size:1rem}
+header #h-tribute{margin-left:0}
+header .chestbar{width:60px}
+body main,body.title-mode main,body.review-mode main,body.tally-mode main{
+  display:grid;grid-template-areas:"story" "room" "dock";grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto;height:auto;align-items:start;max-width:52rem;margin:0 auto}
+#side,body.title-mode #side{grid-area:story;display:block;pointer-events:auto}
+#story,body.title-mode #story{height:auto;overflow:visible;padding:.6rem .8rem;background:var(--plum)}
+#phase{max-width:100%}
+.title-sign img{width:240px;max-width:100%}
+#dock{gap:.55rem;padding:.6rem .7rem .7rem}
+#preview{padding:.45rem .7rem}
+#choices{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:12px}
+button.choice{min-height:48px;padding:.5rem .65rem;scroll-margin:8px}
+#roomwrap{height:11rem}
 body.review-mode #roomwrap,body.tally-mode #roomwrap{display:none}
-body #roomwrap canvas,body:not(.title-mode) #roomwrap canvas{width:100%;height:auto;max-height:none}
-footer{width:calc(100% - 20px);max-width:calc(52rem - 20px);margin:0 auto 10px;white-space:normal}
+footer{padding:.35rem .7rem}
 
-/* Let the text and controls claim their space first. The room uses the
-   remaining height, with a single page scroll for unusually long content. */
-@media (min-width: 22em) and (min-height: 21em) {
-  body {
-    display:grid;grid-template-rows:auto 1fr auto;
-  }
-  header{gap:.15rem .6rem;padding:.25rem .5rem}
-  header .brand{flex-basis:auto}
+/* Text and controls claim their space first. The room uses what remains. */
+@media (min-width:22em) and (min-height:21em){
+  body{display:grid;grid-template-rows:auto 1fr auto}
   .extra-hint{display:none}
-  body:not(.title-mode) header .brand{display:none}
-  body.title-mode main,body:not(.title-mode) main{
-    grid-template-areas:"story" "room" "dock";
-    grid-template-rows:auto minmax(0,1fr) auto;
-    padding:6px 8px;gap:6px;height:100%;min-height:min-content;
-  }
-  body #story,body.title-mode #story{padding:.35rem .55rem}
-  #story p,#story.dense p{line-height:1.28;margin:.25rem 0}
-  #story h1,#story.dense h1{margin:.25rem 0;font-size:1.25rem}
-  #story #phase{font-size:.86rem;margin:0}
-  body #dock{gap:7px}
-  body:not(.title-mode) #preview,body.title-mode #preview{
-    padding:.35rem .55rem;line-height:1.25;font-size:1rem;
-  }
-  #preview::before{display:none}
-  body #choices,body.title-mode #choices{
-    grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
-  }
-  body #choices button.choice{padding:.3em .35em .35em 32px;line-height:1.15}
-  body #choices button.choice::before{left:5px;width:24px;height:24px;line-height:21px}
-  body:not(.title-mode) #roomwrap,body.title-mode #roomwrap{
-    contain:size;align-self:stretch;overflow:hidden;border:0;padding:0;box-shadow:none;background:none;
-  }
-  body #roomwrap canvas,body:not(.title-mode) #roomwrap canvas{
-    height:100%;width:100%;object-fit:contain;
-  }
-  footer{margin:0 auto;padding:.2rem .4rem}
+  header{gap:.1rem .8rem;padding:.3rem .75rem;font-size:.84rem}
+  header #h-favours{order:1}
+  header .chestbar{width:44px;margin:0 .3rem}
+  body main,body.title-mode main,body.review-mode main,body.tally-mode main{
+    grid-template-rows:auto minmax(0,1fr) auto;height:100%;min-height:min-content}
+  #story,body.title-mode #story{padding:.45rem .75rem}
+  #story p{line-height:1.34;margin:.32rem 0;font-size:1rem}
+  #story h1{margin:.15rem 0 .3rem;font-size:1.3rem}
+  #storybody>:not(:first-child):is(h1){margin-top:.5rem;padding-top:.45rem}
+  #phase{font-size:.86rem;margin:0 0 .15rem}
+  #story .tagline{font-size:1.05rem;margin-top:.35rem}
+  body.title-mode #story :is(.tagline,.title-feast,.title-note){background:none;padding:0}
+  #preview{line-height:1.28;font-size:1rem;align-content:center}
+  #choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  button.choice{padding:.35rem .55rem;line-height:1.18;font-size:1rem}
+  button.choice small{margin-top:.1rem}
+  #roomwrap{contain:size;height:auto;align-self:stretch}
+  footer{padding:.2rem .7rem;font-size:.84rem}
 }
-@media (min-width: 35em) {
-  body #choices,body.title-mode #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Tall phones always keep a view of the room and whoever is at the bar. */
+@media (min-width:22em) and (min-height:44em){
+  body:not(.review-mode,.tally-mode,.room-yields) main{grid-template-rows:auto minmax(5.5rem,1fr) auto}
 }
-@media (min-width: 40em) and (max-height: 37.5em) and (min-height:21em) {
-  body.title-mode main,body:not(.title-mode) main{
+@media (min-width:35em){#choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:40em) and (max-height:37.5em) and (min-height:21em){
+  body main,body.title-mode main,body.review-mode main,body.tally-mode main{
     grid-template-areas:"story dock" "room dock";grid-template-columns:1fr 1fr;
-    grid-template-rows:auto minmax(0,1fr);max-width:90rem;gap:8px;
-  }
-  body #choices,body.title-mode #choices{grid-template-columns:repeat(2,minmax(0,1fr))}
-  body #dock{align-self:end;gap:5px}
-  body #choices,body.title-mode #choices{gap:7px}
-  body #story.dense .tutorial-note{padding:.25rem .45rem}
-  body #story h1,body #story.dense h1{font-size:1.15rem}
-  body:not(.title-mode) #preview,body.title-mode #preview{line-height:1.18;padding:.25rem .45rem}
-  body #choices button.choice{padding:.16rem .3rem;min-height:46px}
-  body #choices button.choice::before{display:none}
-  body #story p,body #story.dense p{line-height:1.2}
-  body.title-mode .title-sign .carved{font-size:1.3rem;padding:.25rem}
-  body.title-mode #story .title-feast{margin:.25rem 0;padding:.2rem}
-  body:not(.title-mode) main,body.title-mode main{padding-block:3px}
-  footer{max-width:90rem;padding:0 .4rem}
+    grid-template-rows:auto minmax(0,1fr);max-width:none}
+  #choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #dock{align-self:stretch;justify-content:flex-end;gap:7px;padding:.4rem .7rem .5rem}
+  #story,body.title-mode #story{padding:.3rem .7rem}
+  #story h1{font-size:1.15rem}
+  #story p{line-height:1.24}
+  .title-sign img{width:160px}
+  #preview{line-height:1.2;padding:.25rem .5rem}
+  button.choice{padding:.2rem .5rem;min-height:46px}
 }
-@media (min-width:22em) and (max-width:34.99em), (min-width:40em) and (max-height:37.5em){
-  body #choices button.choice:last-child:nth-child(odd){grid-column:1/-1}
-  body #choices button.choice:last-child:nth-child(odd) small{display:inline;margin-left:.5em}
+@media (min-width:22em) and (max-width:34.99em),(min-width:40em) and (max-height:37.5em){
+  #choices button.choice:last-child:nth-child(odd){grid-column:1/-1}
+  #choices button.choice:last-child:nth-child(odd) small{display:inline;margin-left:.5em}
 }
 
 /* Keep long decisions readable without shrinking the type or dropping text. */
-@media (min-width:22em) and (min-height:21em) {
-  body.compact-story main{padding-block:4px;gap:4px}
-  body.compact-story #story p{margin:.15rem 0;line-height:1.2}
-  body.compact-story #story .tutorial-note{padding:.25rem .45rem}
-  body.compact-story #story h1{margin:.2rem 0;font-size:1.15rem}
-  body.compact-story #choices button.choice{padding:.16rem .3rem;min-height:46px}
-  body.compact-story #choices button.choice::before{display:none}
-  body.compact-story #preview{padding:.2rem .45rem;line-height:1.18}
-  body.compact-story #dock{gap:5px}
-  body.compact-story footer{padding-block:0}
+@media (min-width:22em) and (min-height:21em){
+  body.compact-story #story{padding:.25rem .7rem}
+  body.compact-story #story p{margin:.18rem 0;line-height:1.22}
+  body.compact-story #story .tutorial-note{padding:.25rem .5rem}
+  body.compact-story #story h1{margin:.1rem 0 .2rem;font-size:1.15rem}
+  body.compact-story button.choice{padding:.2rem .5rem;min-height:46px}
+  body.compact-story #preview{padding:.2rem .5rem;line-height:1.2}
+  body.compact-story #dock{gap:7px;padding-block:.35rem .45rem}
 }
-body.paged-story #storybody > [hidden]{display:none}
 body.paged-story #storybody{display:flow-root}
 @media (min-width:40em) and (max-height:37.5em) and (min-height:21em){
   body.paged-story main{
     grid-template-areas:"story choices" "room choices" "preview choices";
-    grid-template-rows:auto minmax(0,1fr) auto;
-  }
+    grid-template-rows:auto minmax(0,1fr) auto}
+  body.paged-story main{background:var(--wood)}
   body.paged-story #dock{display:contents}
   body.paged-story #preview{grid-area:preview}
-  body.paged-story #choices{grid-area:choices;align-self:end}
+  body.paged-story #choices{grid-area:choices;align-self:end;padding:.4rem .6rem}
 }
 /* A sliver of remaining space cannot show a legible tavern. */
 @media (min-width:22em) and (min-height:21em){
   #roomwrap{container-type:size}
-  @container (height < 5rem){
-    #roomwrap canvas{visibility:hidden}
-  }
-  body.paged-story #preview{align-content:center}
+  @container (height < 4.5rem){#roomwrap canvas{visibility:hidden}}
 }

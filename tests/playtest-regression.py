@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import os
+import sys
 import json
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from threading import Thread
@@ -555,6 +556,46 @@ def check_sale_and_reserve(browser,url):
     print('PASS sale and banking: both offer routes, expense and discount math, scan, actual tally/stock buy, helper auto-banking, shortfall, cap, and feast')
 
 
+def check_tavern(browser,url):
+    """The room stays in view through long stories, and answers the lit choice."""
+    page=browser.new_page(viewport={'width':1280,'height':720},reduced_motion='reduce')
+    page.add_init_script("localStorage.setItem('goblins-rest-settings',JSON.stringify({speech:false,mode:'manual',sound:false,music:false}))")
+    errors=[]
+    page.on('pageerror',lambda error: errors.append(str(error)))
+    page.goto(url)
+    page.wait_for_timeout(300)
+    room=page.locator('#room')
+    picture=lambda: room.evaluate('c=>c.toDataURL()')
+    def seen(least):
+        box=room.bounding_box()
+        assert box and box['width']>=least[0] and box['height']>=least[1], box
+    fresh="S=freshState();S.tutorial=false;S.helper={id:'midge',wage:4};"
+    long_scenes=["S.dayGuests={day:1,ids:['gristle']};S.special={id:TUNING.specials[0].id,left:1};S.shards=70;"
+        "sell(CUSTOMERS[0],-1,14,0,'Rivet takes the breakfast.',0,'special')","evening()","night()"]
+    for size,least in [((1280,720),(480,300)),((1366,768),(480,300)),((390,844),(380,80))]:
+        page.set_viewport_size(dict(zip(('width','height'),size)))
+        for scene in long_scenes:
+            page.evaluate('()=>{'+fresh+scene+'}')
+            seen(least)
+            assert page.locator('#story').evaluate('el=>el.scrollHeight<=el.clientHeight+2'),(size,scene)
+    page.set_viewport_size({'width':1280,'height':720})
+    # Each of these highlights changes the picture, and moving back restores it.
+    for scene in ["S.helper=null;S.helperAsked=false;morning()","morning()","S.dayGuests={day:1,ids:['gristle']};daytime(0)","night()","S.shards=90;bankChest()"]:
+        page.evaluate('()=>{'+fresh+scene+'}')
+        first=picture();state=page.evaluate('JSON.stringify(S)')
+        page.keyboard.press('Space')
+        assert picture()!=first,'No preview in the room: '+scene
+        page.keyboard.press('ArrowLeft')
+        assert picture()==first,'Preview did not clear: '+scene
+        assert page.evaluate('JSON.stringify(S)')==state,'Preview changed the game: '+scene
+    assert not errors, errors
+    page.close()
+    print('PASS tavern: room visible through long stories, highlight previews change only the picture')
+
+
+# Name sections to run some of them, for example: 390 844 hub. No names runs everything.
+ONLY=set(sys.argv[1:])
+def wanted(name):return not ONLY or name in ONLY
 with sync_playwright() as p:
     server=ThreadingHTTPServer(('127.0.0.1',0),HostHandler)
     Thread(target=server.serve_forever,daemon=True).start()
@@ -563,12 +604,13 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH'),args=['--disable-dev-shm-usage','--disable-webgl'])
     try:
         for viewport in [{'width':1366,'height':768}, {'width':390,'height':844}, {'width':360,'height':740}, {'width':844,'height':390}, {'width':320,'height':568}]:
-            play(browser.new_page(), viewport, url)
-        check_hub(browser, base)
-        check_sale_and_reserve(browser, url)
-        check_roster(browser, url)
-        check_native(browser, base)
-        check_scan_focus(browser, base)
-        check_speech(browser, base)
+            if wanted(str(viewport['width'])):play(browser.new_page(), viewport, url)
+        if wanted('hub'):check_hub(browser, base)
+        if wanted('sale'):check_sale_and_reserve(browser, url)
+        if wanted('roster'):check_roster(browser, url)
+        if wanted('native'):check_native(browser, base)
+        if wanted('focus'):check_scan_focus(browser, base)
+        if wanted('speech'):check_speech(browser, base)
+        if wanted('tavern'):check_tavern(browser, url)
     finally:
         browser.close();server.shutdown();server.server_close()

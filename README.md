@@ -57,13 +57,23 @@ secrets and exclusive custom. Patron loot can be returned quietly or
 publicly, displayed, fenced, blackmailed, melted, kept or refused,
 with debts, evidence and confrontations chaining across days.
 
+## The tavern view
+
+You see the room from behind the bar. `tavern.js` draws it as pixel art on the
+patrons' own grid, at whatever size the page gives it. The person you are
+dealing with stands at the bar, the window keeps the time of day, and shelves,
+chest and till show the real numbers. The room also previews the highlighted
+choice: a building appears in its slot, stock fills its shelf, the shards for a
+sale are laid on the bar. A choice sets this with `show`; it never changes the
+game. Reduced motion keeps the picture still.
+
 ## Balance
 
 `node sim.mjs 2000` plays seasons with fair, greedy, hero, villain,
 generous, spotter, regulars, neutral, guild, circle, broker, court,
 tycoon, honest and blackmailer personalities against `rules.js`.
 
-Files: `index.html`, `rules.js`, `sim.mjs`, `lighting.js`, `sound.js`,
+Files: `index.html`, `rules.js`, `sim.mjs`, `tavern.js`, `tavern.css`, `reflow.css`, `sound.js`,
 `sprites.js`, `hub.config.json`, `screenshots/`, `CREDITS.md`.
 Forgotten Runes artwork, non-commercial, fan-made, free.
 
@@ -82,7 +92,8 @@ its morning checkpoint. Starting a replacement season requires confirmation.
 
 Run the desktop/mobile and same-origin host-fixture regression with
 `python tests/playtest-regression.py` after installing Playwright and Chromium.
-Set `CHROME_PATH` to use an existing Chrome installation.
+Set `CHROME_PATH` to use an existing Chrome installation. Add section names
+to run part of it, for example `390 hub tavern`.
 The fixture validates the game's side of the bridge, not the deployed Hub or
 physical switches. Real Hub preview, acoustic checks, and physical-switch
 playtesting remain release gates before switching the manifest flag on.

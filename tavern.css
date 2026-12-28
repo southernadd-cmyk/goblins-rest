@@ -1,0 +1,121 @@
+/* The Goblin's Rest: the page is the keeper's side of the bar. The room fills
+   the space above; the counter's front holds the slate and the choices.
+   reflow.css rearranges this for small screens and large text. */
+:root{
+  --cream:#fff3d6; --lilac:#d9c7ea; --gold:#ffd23f; --ink:#1c0b28;
+  --night:#1b0d2b; --plum:#27143c; --wood:#5f3a1b; --wood-dark:#2c1808; --slate:#14302a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+@media (min-width:100em) and (min-height:55em){html{font-size:125%}}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;
+  background:var(--night);color:var(--cream);font-family:Verdana,Geneva,Tahoma,sans-serif}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* What the keeper carries in their head */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.1rem;padding:.55rem 1.1rem;
+  background:var(--wood-dark);font-size:.95rem;position:relative;z-index:1}
+header .brand{display:none}
+header .stat{white-space:nowrap}
+header .stat b{color:var(--gold)}
+header .ic{color:var(--gold);margin-right:.35rem}
+header #h-shards{font-size:1.15rem}
+header #h-tribute{margin-left:auto}
+header .chestbar{display:inline-block;vertical-align:middle;width:92px;height:13px;margin:0 .45rem;
+  background:var(--night);border:2px solid #c9a86a;overflow:hidden}
+header .chestbar i{display:block;height:100%;background:var(--gold)}
+body.title-mode header{display:none}
+body.title-mode main{grid-row:2}
+body.title-mode footer{grid-row:3}
+
+main{display:grid;grid-template-areas:"room story" "dock dock";
+  grid-template-columns:minmax(0,3fr) minmax(24rem,2fr);grid-template-rows:minmax(0,1fr) auto;
+  width:100%;height:100%;min-height:0;isolation:isolate}
+#roomwrap{grid-area:room;position:relative;min-width:0;min-height:0;overflow:hidden;background:#26123a}
+#roomwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+
+#side{grid-area:story;display:flex;min-width:0;min-height:0}
+#story{flex:1;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin;overflow-wrap:anywhere;
+  padding:1.1rem 1.4rem;background:var(--plum)}
+#story:focus{outline:none}
+#phase{margin:0 0 .5rem;color:var(--lilac);font-size:.95rem}
+#story h1{margin:0 0 .5rem;font:bold 1.65rem/1.18 Georgia,'Times New Roman',serif;color:var(--gold);text-wrap:balance}
+#story p{margin:.55rem 0;font-size:1.06rem;line-height:1.5;max-width:66ch}
+/* What just happened comes first; the next decision starts under a rule. */
+#storybody>:not(:first-child):is(h1){margin-top:1rem;padding-top:.9rem;border-top:2px solid #59397a}
+.tutorial-note{background:#f7e3ac;color:#3a2408;padding:.55rem .8rem;border-radius:3px}
+.tutorial-note b{font-weight:normal}
+.tutorial-note+h1{border:0!important;margin-top:.8rem!important;padding-top:0!important}
+.tally-page{color:var(--lilac)}
+/* Long stories take width from the room, never the whole room. */
+body.story-wide main{grid-template-columns:minmax(0,2fr) minmax(24rem,3fr)}
+body.compact-story #story{padding:.7rem 1.1rem}
+body.compact-story #story p{font-size:1rem;line-height:1.36;margin:.38rem 0;max-width:none}
+body.compact-story #story h1{font-size:1.4rem}
+
+/* The front of the bar */
+#dock{grid-area:dock;display:flex;flex-direction:column;gap:.7rem;min-width:0;padding:.75rem 1.1rem .9rem;
+  background:repeating-linear-gradient(90deg,transparent 0 158px,var(--wood-dark) 158px 161px),
+    linear-gradient(#6b4019,var(--wood) 1rem)}
+#preview{background:var(--slate);color:#f4ffe9;border:3px solid var(--wood-dark);border-radius:3px;
+  padding:.5rem .9rem;font-size:1.06rem;line-height:1.4;overflow-wrap:anywhere;overflow-anchor:none}
+#preview b{color:var(--gold)}
+#choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.8rem}
+button.choice{appearance:none;cursor:pointer;min-width:0;min-height:4.6rem;padding:.6rem .85rem;text-align:left;
+  font:bold 1.08rem/1.25 Verdana,Geneva,Tahoma,sans-serif;overflow-wrap:anywhere;color:var(--cream);
+  background:var(--plum);border:3px solid var(--wood-dark);border-radius:5px;box-shadow:0 5px 0 var(--wood-dark)}
+button.choice small{display:block;margin-top:.25rem;font-weight:normal;font-size:.84em;line-height:1.3;color:var(--lilac)}
+button.choice.hl{background:var(--gold);color:var(--ink);border-color:var(--ink);
+  outline:5px solid #fff;outline-offset:0;box-shadow:none}
+button.choice.hl small{color:#3a2408}
+/* Keyboard focus and switch selection have different visual cues. */
+#choices button.choice:focus-visible{outline:4px dashed #8ff5ff;outline-offset:3px;position:relative;z-index:1}
+
+footer{background:var(--wood-dark);color:var(--lilac);padding:.4rem 1.1rem;font-size:.9rem;line-height:1.4}
+footer b{color:var(--cream)}
+
+/* Title: the whole room, with the sign hung from its beam */
+body.title-mode main{grid-template-areas:"room" "dock";grid-template-columns:minmax(0,1fr)}
+body.title-mode #side{grid-area:room;z-index:1;pointer-events:none}
+body.title-mode #story{background:none;padding:0 1rem;overflow:visible;text-align:center}
+body.title-mode #phase,.title-intro{display:none}
+.title-sign img{display:block;margin:0 auto;width:330px;height:auto;image-rendering:pixelated}
+#story .tagline{margin:.6rem auto 0;font:italic 1.25rem/1.3 Georgia,'Times New Roman',serif;max-width:none}
+body.title-mode #story :is(.tagline,.title-feast,.title-note){width:fit-content;max-width:46rem;
+  padding:.35rem .9rem;background:rgba(27,13,43,.88)}
+body.title-mode #story :is(.title-feast,.title-note){margin:0 auto;font-size:1rem;line-height:1.45}
+@media (min-height:52em){.title-sign img{width:440px}}
+
+@keyframes turn{from{opacity:.2}to{opacity:1}}
+#story.phase-in #storybody{animation:turn .3s ease-out}
+@media (prefers-reduced-motion:reduce){#story.phase-in #storybody{animation:none}}
+
+/* Preferences from the Hub */
+html[data-large-text="true"] #story p,html[data-large-text="true"] #preview{font-size:1.22rem}
+html[data-large-text="true"] button.choice{font-size:1.15rem}
+html[data-contrast="high"] :is(#story,#preview,header,footer,#dock){background:#000;color:#fff}
+html[data-contrast="high"] #preview{border-color:#fff}
+html[data-contrast="high"] :is(#story p,#story h1,#phase){color:#fff}
+html[data-contrast="high"] .tutorial-note{background:#000;border:2px solid #fff}
+html[data-contrast="high"] button.choice:not(.hl){background:#000;color:#fff;border-color:#fff;box-shadow:none}
+html[data-contrast="high"] button.choice:not(.hl) small{color:#fff}
+html[data-highlight="cyan"] button.choice.hl{background:#4ff3ff;color:#001219}
+html[data-highlight="white"] button.choice.hl{background:#fff;color:#000;outline-color:#000;box-shadow:0 0 0 8px #fff}
+html[data-highlight="pink"] button.choice.hl{background:#ff99d8;color:#210015}
+html[data-highlight] button.choice.hl small{color:#211019}
+html[data-motion="reduced"] *{animation:none!important;transition:none!important}
+@media (prefers-contrast:more){
+  #preview,button.choice:not(.hl){border-color:#fff}
+  button.choice:not(.hl) small{color:#fff}
+}
+@media (forced-colors:active){
+  html body #choices button.choice{forced-color-adjust:auto;background:ButtonFace;color:ButtonText;
+    border-color:ButtonText;box-shadow:none}
+  html body #choices button.choice small{color:inherit}
+  html body #choices button.choice.hl{forced-color-adjust:none;background:Highlight;color:HighlightText;
+    border-color:Highlight;outline:2px solid Highlight;outline-offset:1px}
+  html body #choices button.choice:focus-visible,html body #choices button.choice.hl:focus-visible{
+    outline:3px dashed ButtonText;outline-offset:3px}
+  header .chestbar{border-color:CanvasText}
+  header .chestbar i{forced-color-adjust:none;background:Highlight}
+}
