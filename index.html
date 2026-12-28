@@ -482,6 +482,8 @@ function fitStory(){
       if(owned)focusFromScan(target);else target.focus({preventScroll:true});
     }
   }
+  // The slate and story have their final size now, so the room does too.
+  drawRoom();
 }
 function focusIndex(button){return Array.prototype.indexOf.call($('choices').children,button);}
 function displayStoryPage(){
