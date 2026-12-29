@@ -669,14 +669,14 @@ function favourPips(n){
   return '<span class="pips" aria-hidden="true">'+'●'.repeat(full)+'○'.repeat(6-full)+'</span>';
 }
 function updateHeader(){
-  $('h-day').innerHTML='<span class="ic">☀</span>Day <b>'+Math.min(S.day,SEASON_DAYS)+' of '+SEASON_DAYS+'</b>, feast in <b>'+daysToFeast(S.day)+(daysToFeast(S.day)===1?' day':' days')+'</b>';
-  $('h-shards').innerHTML='<span class="ic">◆</span><b>'+S.shards+'</b> shards';
-  $('h-shelves').innerHTML='<span class="ic" title="Shelves">▦</span><span class="lbl">food</span> <b>'+S.shelves.food+'</b> · <span class="lbl">gear</span> <b>'+S.shelves.gear+'</b> · <span class="lbl">curios</span> <b>'+S.shelves.curios+'</b>'+
+  $('h-day').innerHTML='<span class="ic" aria-hidden="true">☀</span>Day <b>'+Math.min(S.day,SEASON_DAYS)+' of '+SEASON_DAYS+'</b>, feast in <b>'+daysToFeast(S.day)+(daysToFeast(S.day)===1?' day':' days')+'</b>';
+  $('h-shards').innerHTML='<span class="ic" aria-hidden="true">◆</span><b>'+S.shards+'</b> shards';
+  $('h-shelves').innerHTML='<span class="ic" aria-hidden="true">▦</span>Shelves: <span class="lbl">food</span> <b>'+S.shelves.food+'</b> · <span class="lbl">gear</span> <b>'+S.shelves.gear+'</b> · <span class="lbl">curios</span> <b>'+S.shelves.curios+'</b>'+
     (S.special&&S.special.left>0?' · <span class="lbl">special</span> <b>'+S.special.left+'</b>':'')+
-    (S.tension>0?' <span title="Room tension">'+'▲'.repeat(Math.min(3,S.tension))+'</span>':'');
+    (S.tension>0?' <span>Room tension: <b>'+S.tension+'</b> <span aria-hidden="true">'+'▲'.repeat(Math.min(3,S.tension))+'</span></span>':'');
   $('h-favours').innerHTML='<span title="Heroes favour">⚔ Heroes '+S.favours.heroes+'</span> · <span title="Villains favour">♜ Villains '+S.favours.villains+'</span> · <span title="Court favour">♚ Court '+S.favours.court+'</span>';
   const pct=Math.max(0,Math.min(100,Math.round(S.chest/TRIBUTE_TARGET*100)));
-  $('h-tribute').innerHTML='<span class="ic">⚑</span>Chest <span class="chestbar" aria-hidden="true"><i style="width:'+pct+'%"></i></span><b>'+S.chest+'/'+TRIBUTE_TARGET+'</b>'+(S.prizes.length?' ✦<b>'+S.prizes.length+'</b>':'');
+  $('h-tribute').innerHTML='<span class="ic" aria-hidden="true">⚑</span>Chest <span class="chestbar" aria-hidden="true"><i style="width:'+pct+'%"></i></span><b>'+S.chest+'/'+TRIBUTE_TARGET+'</b>'+(S.prizes.length?' Prizes: <b>'+S.prizes.length+'</b>':'');
 }
 function story(phase, html, patrons, restoring=false){
   storyPage=0;storyPages=[];
