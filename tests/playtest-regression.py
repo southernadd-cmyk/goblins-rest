@@ -502,6 +502,34 @@ def check_sale_and_reserve(browser,url):
         if os.environ.get('FIX_SCREENSHOTS'):
             page.screenshot(path=str(Path(os.environ['FIX_SCREENSHOTS'])/name),full_page=True)
 
+    # Match the full, individual path, including tips, debts, memories and the day log.
+    def begin_service():
+        page.evaluate("""()=>{
+          S=freshState(); S.tutorial=false; S.ownerDebts=['gristle'];
+          S.dayGuests={day:1,ids:CUSTOMERS.slice(0,3).map(c=>c.id)};
+          S.shelves={food:10,gear:10,curios:10}; daytime(0);
+        }""")
+    begin_service()
+    served=page.evaluate("S.dayGuests.ids.length")
+    for _ in range(served):
+        choices.filter(has_text='Their offer:').first.click()
+    individual=page.evaluate('S')
+    begin_service()
+    pick('Accept all 3 offers')
+    expect(story).to_contain_text('Served 3 customers')
+    assert page.evaluate('S')==individual
+    assert page.evaluate("""()=>{
+       const list=todaysCustomers();
+       S.shelves[list[0].cat]=0;
+       if(groupOffer(list,0))return false;
+       S.shelves[list[0].cat]=10;
+       S.special={left:1};
+       if(groupOffer(list,0))return false;
+       S.special=null; S.policy='firm';
+       return !groupOffer(list,0) && !groupOffer(list,list.length-1);
+    }""")
+    print('PASS group offers: three sales in one decision, same ledger and memories')
+
     for policy,label in [('ask','Their offer: 11 shards'),('fair','Serve Gristle: 11 shards')]:
         page.evaluate("policy=>{S=freshState(); S.tutorial=false; S.policy=policy; S.dayGuests={day:1,ids:['gristle']}; daytime(0)}",policy)
         expect(story).to_contain_text('Your price is 18 shards')

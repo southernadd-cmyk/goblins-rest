@@ -871,7 +871,7 @@ function tutorialNote(phase){
   const notes={
     morning:['morning','Keeper note: one lot per morning. Check your shelves first.'],
     special:['special','Keeper note: today special uses stock, sells at a premium, and unsold servings spoil tonight. Menu planning is tycoon work.'],
-    daytime:['daytime','Keeper note: serving is pricing plus politics. Favourites earn tips and favours. A standing policy in Settings can make routine serving one press.'],
+    daytime:['daytime','Keeper note: serving is pricing plus politics. Favourites earn tips and favours. With stock and no special, accept all offers together or set prices individually.'],
     room:['room','Keeper note: heroes and villains together raise tension. Seat apart, ply a side, or simmer for tips and stated brawl risk.'],
     brawl:['brawl','Keeper note: a brawl waits for your switch decision. No timing, no reflexes. Bang, bell or duck, each with stated odds.'],
     evening:['evening','Keeper note: loot has a past. Probe provenance, then return, display, profit or keep. Patron pieces create dilemmas and debts.'],
@@ -1269,14 +1269,40 @@ function confrontation(entry){
   }
   setChoices(list);
 }
-function daytime(i){
+function fairOffer(cat){ return Math.max(2,Math.round(price(cat)*0.6)); }
+// Never silently bypass a special, a shortage, or a player's pricing policy.
+function groupOffer(guests,i){
+  const queue=guests.slice(i);
+  if(queue.length<2 || S.special?.left>0 || !['ask','fair'].includes(S.policy))return null;
+  const stock={...S.shelves};
+  for(const guest of queue){
+    if(!(stock[guest.cat]>0))return null;
+    stock[guest.cat]--;
+  }
+  const total=queue.reduce((sum,c)=>sum+fairOffer(c.cat),0);
+  const names=queue.map(c=>CAST[c.id].name).join(', ');
+  return {label:'Accept all '+queue.length+' offers', sub:total+' shards before tips',
+    preview:'Serve '+names+' at their offers for '+total+' shards before tips. Use one shelf item each. Skip individual prices for this group only.',
+    action:()=>{
+      const before=S.shards;
+      let updates='';
+      queue.forEach((guest,k)=>{
+        if(k>0)mem(guest.id).visits++; // daytime already greeted the first guest
+        updates+=recordSale(guest,fairOffer(guest.cat),0,0,'offer');
+      });
+      result('Day '+S.day+' · Daytime','<h1>Served '+queue.length+' customers</h1>'+
+        '<p>'+names+' paid '+total+' shards between them. Total received: <b>'+(S.shards-before)+' shards</b> including tips and debts.</p>'+updates,
+        queue.map(c=>c.id),roomTension);
+    }};
+}
+function daytime(i,askOnce=false){
   const list=todaysCustomers();
   if(i===0){
     const entry=S.displayed.find(d=>d.owner&&list.some(c=>c.id===d.owner)&&!S.confronted.includes(d.name));
     if(entry){ confrontation(entry); return; }
   }
   if(i>=list.length){ roomTension(); return; }
-  const c=list[i], cast=CAST[c.id], m=mem(c.id); m.visits++;
+  const c=list[i], cast=CAST[c.id], m=mem(c.id); if(!askOnce)m.visits++;
   const sideWord = cast.side==='heroes' ? 'Heroes' : 'Villains';
   let memoryLine='';
   if(m.tab>0) memoryLine='<p>'+cast.name+' still owes you a tab of '+m.tab+' shards. The room knows. '+cast.name+' knows the room knows.</p>';
@@ -1291,11 +1317,12 @@ function daytime(i){
     '<p>Shelf: '+c.cat+' '+S.shelves[c.cat]+' in stock. Your price is <b>'+price(c.cat)+' shards</b>.</p>',
     [c.id, c.id==='midge'?'rivet':'midge']);
   if(S.shelves[c.cat]<=0){ emptyShelf(c,i); return; }
-  const full=price(c.cat), offer=Math.max(2,Math.round(full*0.6));
+  const full=price(c.cat), offer=fairOffer(c.cat);
   const tabBonus = m.tab>0 ? Math.min(m.tab,4) : 0;
   const walkChance=Math.max(0,Math.min(0.60,0.12+m.grudges*0.12-m.favours*0.02)) *
     (isFavourite(c.id,'full',c.cat)?0.5:1);
-  if(S.policy && S.policy!=='ask'){
+  const group=groupOffer(list,i);
+  if(!askOnce && S.policy && S.policy!=='ask'){
     const sp=(S.special&&S.special.left>0)?specialById(S.special.id):null;
     const useSpecial=sp&&(sp.side==='both'||sp.side===cast.side);
     let amount,repDelta,line,kind;
@@ -1309,9 +1336,10 @@ function daytime(i){
        preview:'One press serving. '+(useSpecial?'Serve today special. ':'Serve '+c.cat+'. ')+
          'Take '+amount+' shards.'+favouritePreview(c.id,kind,c.cat,useSpecial?sp.id:null),
        action:()=>sell(c,i,amount,repDelta,line,kind==='full'?tabBonus:0,kind)},
+      ...(group?[group]:[]),
       {label:'Ask this time', sub:'Full price choices',
        preview:'Ignore the standing policy for '+cast.name+' and see every price choice.',
-       action:()=>{ const old=S.policy; S.policy='ask'; daytime(i); S.policy=old; }},
+       action:()=>daytime(i,true)},
     ]);
     return;
   }
@@ -1351,9 +1379,10 @@ function daytime(i){
       action:()=>sell(c,i,specialPrice(sp,cast.side),0,
         cast.name+' takes the '+sp.name.toLowerCase()+' and the table goes quiet in the good way.',0,'special')});
   }
+  if(group)choicesList.push(group);
   setChoices(choicesList);
 }
-function sell(c,i,amount,repDelta,line,tabPaid,kind){
+function recordSale(c,amount,repDelta,tabPaid,kind){
   sfx(kind==='special'?'sizzle':'sale',amount); if(kind==='special') setTimeout(()=>sfx('sale',amount),260); fxSparkle(480,360,Math.min(16,4+amount));
   const cast=CAST[c.id], m=mem(c.id);
   let specialId=null;
@@ -1376,6 +1405,10 @@ function sell(c,i,amount,repDelta,line,tabPaid,kind){
   const favLine=applyFavourite(c.id,kind,c.cat,specialId)+debtLine;
   if(kind==='special' && has('noticeboard')) earnFavour(cast.side,1,'noticeboard quest');
   S.dayLog.push((kind==='special'?'Served special to ':'Sold '+c.cat+' to ')+cast.name+' for '+amount+' shards.');
+  return favLine;
+}
+function sell(c,i,amount,repDelta,line,tabPaid,kind){
+  const favLine=recordSale(c,amount,repDelta,tabPaid,kind);
   result('Day '+S.day+' · Daytime','<h1>'+(amount?amount+' shards in the till':'On the house')+'</h1>'+
     '<p>'+line+'</p>'+favLine+'<p>Shards: <b>'+S.shards+'</b>. '+
     (kind==='special' ? 'Special servings left: '+S.special.left+'.' : c.cat+' left on the shelf: '+S.shelves[c.cat]+'.')+'</p>',
