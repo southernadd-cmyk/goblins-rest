@@ -11,6 +11,16 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def review(label):
+    """The heading of the banking review, which has to be confirmed separately."""
+    return re.compile('^'+re.escape(label)+r'\?$')
+
+
+def settle(page):
+    """Leave the gap that tells a decision from the bounce of the press before it."""
+    page.wait_for_timeout(750)
+
+
 def play(page, viewport, url):
     page.set_viewport_size(viewport)
     page.emulate_media(reduced_motion="reduce")
@@ -118,6 +128,10 @@ def play(page, viewport, url):
     expect(story).to_contain_text('Wages 4, upkeep 0, tomorrow’s food lot 16')
     no_scroll()
     pick('Bank 25 shards')
+    expect(story.locator('h1')).to_have_text(review('Bank 25 shards'))
+    no_scroll()
+    settle(page)
+    pick('Bank 25 shards')
     expect(story).to_contain_text('Net before tribute')
     expect(story).to_contain_text('25/300')
     no_scroll()
@@ -164,6 +178,10 @@ def play(page, viewport, url):
     expect(story).to_contain_text('Reserve: 15 shards')
     expect(story).to_contain_text('Wages 4, upkeep 1, tomorrow’s food lot 6 (discounted)')
     no_scroll()
+    pick('Bank 50 shards')
+    expect(story.locator('h1')).to_have_text(review('Bank 50 shards'))
+    no_scroll()
+    settle(page)
     pick('Bank 50 shards')
     expect(story).to_contain_text('85/300')
     no_scroll()
@@ -517,6 +535,9 @@ def check_sale_and_reserve(browser,url):
     expect(preview).to_contain_text('3 shards short of the reserve')
     snapshot('Tavern - Bank shortfall at 320.png')
     pick('Bank 47 shards')
+    expect(story.locator('h1')).to_have_text(review('Bank 47 shards'))
+    settle(page)
+    pick('Bank 47 shards')
     expect(story).to_contain_text('In hand: 6 shards')
     expect(story).to_contain_text('Chest: 47/300')
     pick('Open tomorrow')
@@ -528,6 +549,9 @@ def check_sale_and_reserve(browser,url):
     pick('More choices')
     select('Bank 10 shards')
     expect(preview).to_contain_text('Your helper will also bank 10 at tally')
+    pick('Bank 10 shards')
+    expect(story.locator('h1')).to_have_text(review('Bank 10 shards'))
+    settle(page)
     pick('Bank 10 shards')
     expect(story).to_contain_text('Chest: 20/300')
     bank(12)
@@ -548,12 +572,202 @@ def check_sale_and_reserve(browser,url):
     expect(story).to_contain_text('No stock needed before the feast')
     expect(selected).to_contain_text('Bank 57 shards')
     pick('Bank 57 shards')
+    expect(story.locator('h1')).to_have_text(review('Bank 57 shards'))
+    settle(page)
+    pick('Bank 57 shards')
     expect(story).to_contain_text('wages 4 · upkeep 1')
     pick('To the feast')
     expect(story).to_contain_text('feast')
     assert not errors, errors
     page.close()
     print('PASS sale and banking: both offer routes, expense and discount math, scan, actual tally/stock buy, helper auto-banking, shortfall, cap, and feast')
+
+
+def check_bank_review(browser,base,url):
+    """Banking cannot be undone: nothing moves until a deliberate confirmation."""
+    # Morning, helper wages 4, food 16 and pocket money 4 make the reserve 24.
+    seed="""o=>{S=freshState();Object.assign(S,{shards:70,chest:100,day:2,startShards:70,tutorial:false,
+        helper:{id:'midge'}},o);window.GRSound=null;window.rolls=0;
+        Math.random=()=>{window.rolls++;return .99};bankChest();}"""
+    # Everything that a look at the review must leave alone.
+    look="""()=>JSON.stringify([S,rolls,Object.entries(localStorage).filter(([k])=>!/settings/.test(k)),
+        document.querySelector('#storybody').innerHTML,document.querySelector('#phase').textContent,
+        document.querySelector('header').innerText,storyPage,decisionPage,choices.map(c=>c.label),choices[hl]?.label])"""
+    money='()=>JSON.stringify([S,rolls,Object.entries(localStorage).filter(([k])=>!/settings/.test(k))])'
+    errors=[]
+    def opened(settings,size=(1280,720),**options):
+        page=browser.new_page(viewport=dict(zip(('width','height'),size)),reduced_motion='reduce',**options)
+        page.add_init_script("localStorage.setItem('goblins-rest-settings',JSON.stringify("
+            +json.dumps({'speech':False,'sound':False,'music':False,**settings})+"))")
+        page.on('pageerror',lambda error: errors.append(str(error)))
+        page.goto(url)
+        return page,page.locator('#storybody'),page.locator('#choices button.hl')
+    def label(selected):return selected.evaluate('el=>el.firstChild.textContent')
+    def banked(page,amount,chest):
+        assert page.evaluate("S.phase.endsWith('Tally')")
+        assert page.evaluate("[S.ledger.tribute,S.chest,S.day,S.tallyDoneDay,S.dayLog.filter(x=>x.startsWith('Banked ')).length]")==[amount,chest,2,2,1]
+
+    # Two switches.
+    page,story,selected=opened({'mode':'manual'})
+    key=page.keyboard.press
+    def to(name):
+        for _ in range(12):
+            if label(selected)==name:return
+            if name not in page.evaluate('choices.map(c=>c.label)') and label(selected)=='More choices':key('Enter')
+            else:key('Space')
+        raise AssertionError('Cannot find '+name)
+    page.evaluate(seed,{});to('Bank 50 shards')
+    before=page.evaluate(look);held=page.evaluate(money)
+    key('Enter')
+    expect(story.locator('h1')).to_have_text('Bank 50 shards?')
+    expect(story).to_contain_text('Chest: 100 to 150 of 300. You will have 20 shards left before expenses, 4 shards short of your reserve.')
+    expect(story).not_to_contain_text('helper will')
+    assert page.evaluate('choices.map(c=>c.label)')==['Back, change amount','Repeat details','Bank 50 shards','Read / menu']
+    assert label(selected)=='Back, change amount'
+    key('Space');key('Enter')
+    assert label(selected)=='Repeat details'
+    expect(page.locator('#sr-live')).to_contain_text('4 shards short of your reserve')
+    # The menu, its settings and its pages come back to the review, not past it.
+    to('Read / menu');key('Enter');to('Settings');key('Enter');to('Back');key('Enter')
+    expect(story.locator('h1')).to_have_text('Bank 50 shards?')
+    assert page.evaluate(money)==held
+    to('Back, change amount');key('Enter')
+    assert page.evaluate(look)==before,'Back must restore the screen, selection and season'
+    key('Enter');key('Enter')
+    assert page.evaluate(look)==before,'Reopening the review must not change the season'
+    # However many times Select repeats, it only opens the review and goes back.
+    for _ in range(9):key('Enter')
+    page.keyboard.down('Enter')
+    for _ in range(5):page.keyboard.down('Enter')
+    page.keyboard.up('Enter')
+    assert page.evaluate(money)==held
+    # A switch interface that repeats without marking it, or without a release.
+    page.evaluate("()=>{for(let i=0;i<9;i++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))}")
+    assert page.evaluate(money)==held
+    if label(selected)!='Back, change amount':key('Enter')
+    # Confirm is refused straight after the screen appears, and goes back to the safe stop.
+    page.evaluate("()=>{const c=choices.find(c=>c.label==='Bank 50 shards');choicesShownAt=performance.now();c.action()}")
+    assert page.evaluate(money)==held and label(selected)=='Back, change amount'
+    # A confirmation left over from a closed review does nothing, however late it arrives.
+    page.evaluate("window.stale=choices.find(c=>c.label==='Bank 50 shards').action")
+    key('Enter');settle(page);page.evaluate('stale()')
+    assert page.evaluate(look)==before
+    key('Enter');to('Bank 50 shards');settle(page)
+    page.evaluate('window.stale=choices[hl].action')
+    key('Enter');key('Enter');page.evaluate('stale()')
+    # The second Select opened the next morning, so the tally is one press behind it.
+    assert page.evaluate("[S.chest,S.day,S.ledgerTotals.tribute]")==[150,3,50],page.evaluate('S.phase')
+    # The helper is counted once, in the review and in the tally.
+    page.evaluate(seed,{'shards':80});to('Bank 10 shards');key('Enter')
+    expect(story).to_contain_text('70 shards left before expenses. Your helper will also bank 10 at tally. This covers your reserve.')
+    to('Bank 10 shards');settle(page);key('Enter');banked(page,20,120)
+    # Recommended, the last shards that fit, and every shard in hand.
+    for state,name,text,chest in [({},'Bank 46 shards','24 shards left before expenses. This covers your reserve.',146),
+            ({'chest':299},'Bank 1 shard','Chest: 299 to 300 of 300. You will have 69 shards left',300),
+            ({'shards':1},'Bank 1 shard','0 shards left before expenses, 24 shards short of your reserve.',101)]:
+        page.evaluate(seed,state);to(name);key('Enter')
+        expect(story).to_contain_text(text)
+        to(name);settle(page);key('Enter');banked(page,chest-state.get('chest',100),chest)
+    # Nothing to bank is nothing to confirm.
+    page.evaluate(seed,{'shards':50});to('Bank nothing tonight');key('Enter')
+    assert page.evaluate("[S.phase,S.chest,S.ledger.tribute]")==['Day 2 · Tally',100,0]
+    page.reload()
+    page.locator('#choices button').filter(has_text='Resume the season').click()
+    expect(story).to_contain_text('Day 2 counted')
+    page.close()
+
+    # Phones, where the amounts can be on a later decision page beside a later story page.
+    for size in [(360,740),(740,360),(390,844),(844,390),(320,568)]:
+        page,story,selected=opened({'mode':'manual'},size)
+        key=page.keyboard.press
+        page.evaluate(seed,{'prizes':['the warm brass key']})
+        paged=page.evaluate('storyPages.length')
+        if size in ((360,740),(740,360)):assert paged>1
+        if paged:to('Next story page');key('Enter')
+        to('Bank 25 shards');before=page.evaluate(look);assert page.evaluate('decisionPage')>0 or not paged
+        key('Enter')
+        if size[0]>=352:
+            assert page.evaluate("""()=>scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&
+                [...document.querySelectorAll('#storybody>*,#choices button')].every(n=>{
+                  const r=n.getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=innerHeight})"""),size
+        key('Enter')
+        assert page.evaluate(look)==before,size
+        # The amount and its warning stay with both actions, even where the page scrolls.
+        to('Bank 50 shards');key('Enter');to('Bank 50 shards')
+        expect(selected).to_contain_text('4 shards short of reserve · Chest: 100 to 150 of 300')
+        assert page.evaluate("""()=>[0,2].every(i=>{const r=document.querySelectorAll('#choices button')[i]
+            .getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})"""),size
+        page.close()
+
+    # One switch: the scanner moves, and the only press is Select.
+    page,story,selected=opened({'mode':'auto','interval':2000})
+    lights=lambda name:page.wait_for_function('name=>choices[hl]?.label===name',arg=name)
+    page.evaluate(seed,{});lights('Bank 50 shards')
+    page.keyboard.press('Enter');page.keyboard.press('Enter');page.keyboard.press('Enter')
+    expect(story.locator('h1')).to_have_text('Bank 50 shards?')
+    assert label(selected)=='Back, change amount'
+    lights('Bank 50 shards')
+    page.keyboard.press('Enter');banked(page,50,150)
+    page.close()
+
+    # Pointer and touch: a second tap in the same place, wherever Confirm lands.
+    for size,touch in [((1280,720),False),((390,844),True),((844,390),True)]:
+        page,story,selected=opened({'mode':'manual'},size,has_touch=touch)
+        hit=page.touchscreen.tap if touch else page.mouse.click
+        page.evaluate(seed,{});held=page.evaluate(money)
+        middle="""i=>{const r=document.querySelectorAll('#choices button')[i].getBoundingClientRect();
+            return [r.x+r.width/2,r.y+r.height/2]}"""
+        fifty=page.locator('#choices button').filter(has_text='Bank 50 shards')
+        old=fifty.element_handle()
+        at=page.evaluate(middle,2);hit(*at)
+        expect(story.locator('h1')).to_have_text('Bank 50 shards?')
+        confirm=page.evaluate(middle,2)
+        page.evaluate('choicesShownAt=performance.now()')
+        hit(*confirm);hit(*confirm)
+        assert page.evaluate(money)==held and label(selected)=='Back, change amount'
+        settle(page)
+        old.evaluate('b=>b.click()') # a button from the earlier screen
+        assert page.evaluate(money)==held
+        late=fifty.element_handle()
+        hit(*page.evaluate(middle,0));settle(page)
+        late.evaluate('b=>b.click()')
+        assert page.evaluate(money)==held
+        hit(*page.evaluate(middle,2));settle(page);hit(*page.evaluate(middle,2))
+        banked(page,50,150)
+        late.evaluate('b=>b.click()');banked(page,50,150)
+        page.close()
+
+    # In the Hub the review opens on its neutral stop, and native keyboards tab to it.
+    for query in ['','?keyboard=1']:
+        page=browser.new_page(reduced_motion='reduce')
+        page.on('pageerror',lambda error: errors.append(str(error)))
+        page.goto(base+'/switch/'+query)
+        frame=page.frame_locator('#game')
+        expect(frame.locator('html')).to_have_attribute('data-large-text','true')
+        game=page.frames[1];story=frame.locator('#storybody')
+        game.evaluate(seed,{});frame.locator('#story').focus();held=game.evaluate(money)
+        move='Tab' if query else 'Space'
+        lit='document.activeElement.firstChild?.textContent' if query else 'choices[hl]?.label'
+        def reach(name):
+            for _ in range(8):
+                if game.evaluate(lit)==name:return
+                page.keyboard.press(move);page.wait_for_timeout(80)
+            raise AssertionError('Cannot reach '+name)
+        reach('Bank 50 shards');page.keyboard.press('Enter');page.wait_for_timeout(80)
+        expect(story.locator('h1')).to_have_text('Bank 50 shards?')
+        assert game.evaluate('hl')==-1
+        for _ in range(3):page.keyboard.press('Enter');page.wait_for_timeout(80)
+        assert game.evaluate(money)==held
+        expect(story.locator('h1')).to_have_text('Bank 50 shards?')
+        reach('Back, change amount');page.keyboard.press('Enter');page.wait_for_timeout(80)
+        assert game.evaluate(lit)=='Bank 50 shards' and game.evaluate(money)==held
+        page.keyboard.press('Enter');page.wait_for_timeout(80)
+        reach('Bank 50 shards');settle(page);page.keyboard.press('Enter');page.wait_for_timeout(80)
+        banked(game,50,150)
+        page.wait_for_function("events.filter(e=>e.achievementId==='first-day').length===1")
+        page.close()
+    assert not errors, errors
+    print('PASS bank review: cancel first, exact return, repeats, stale and early presses, two-switch, one-switch, pointer, touch, Hub and native keyboard')
 
 
 def check_tavern(browser,url):
@@ -607,6 +821,7 @@ with sync_playwright() as p:
             if wanted(str(viewport['width'])):play(browser.new_page(), viewport, url)
         if wanted('hub'):check_hub(browser, base)
         if wanted('sale'):check_sale_and_reserve(browser, url)
+        if wanted('bank'):check_bank_review(browser, base, url)
         if wanted('roster'):check_roster(browser, url)
         if wanted('native'):check_native(browser, base)
         if wanted('focus'):check_scan_focus(browser, base)

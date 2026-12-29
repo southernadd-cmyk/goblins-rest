@@ -49,6 +49,11 @@ customers and favourites, room tension, weekly politics, patron-loot
 dilemmas, building and favour spending, banking, tally. The morning forecast is
 locked in before shopping and stays the same through service.
 
+Banked shards cannot be taken back, so choosing an amount opens a short review
+first: the chest before and after, what is left, and any reserve shortfall. It
+starts on Back, and only its own Bank choice moves the shards. A press that
+arrives in the first 0.7 seconds cannot confirm it.
+
 Tycoon ledger nightly: takings, costs, wages, upkeep, tribute. The financial
 summary comes first; Day details pages expose the full event log with switches.
 Base building in slots, ready tomorrow, with upkeep, capacity, comfort

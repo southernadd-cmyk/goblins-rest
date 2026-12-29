@@ -316,7 +316,7 @@ function narrate(text){
 }
 // Keep the decision list separate from reading position. A page turn must
 // never call a game action, replay a result, or change the saved day.
-let decisionList=[], decisionPage=0, compactChoices=false, storyPage=0, storyPages=[];
+let decisionList=[], decisionPage=0, compactChoices=false, storyPage=0, storyPages=[], choicesShownAt=0;
 function decisionButtons(paged){
   const list=decisionList, limit=compactChoices?4:5, step=limit-1;
   const more=list.length>limit;
@@ -334,14 +334,16 @@ function setReview(list,page){
   const savedPage=storyPage, compact=compactChoices;
   reviewMenu(()=>{storyPage=savedPage;setChoices(list,page,compact);},list);
 }
-function setChoices(list,page=0,compact=false){
+// `keep` returns to a choice the player already had highlighted.
+function setChoices(list,page=0,compact=false,keep=null){
   compactChoices=compact;
   decisionList=list;decisionPage=page;
   const finalList=decisionButtons(false);
   const hadScanFocus=scanOwnsFocus();
   const hadChoiceFocus=!!document.activeElement?.closest('#choices button.choice:focus-visible');
   scanFocus=null;
-  choices=finalList; hl=GRHub.active?-1:0; scanLoops=0;
+  choices=finalList; hl=GRHub.active?-1:0; scanLoops=0; choicesShownAt=performance.now();
+  if(!GRHub.nativeKeyboard&&choices.includes(keep))hl=choices.indexOf(keep);
   parked=parkAfterScreen&&settings.mode==='auto'&&settings.parking==='chosen';parkAfterScreen=false;
   renderChoices(true); fitStory();
   if(hadScanFocus) focusFromScan($('story'));
@@ -351,6 +353,10 @@ function setChoices(list,page=0,compact=false){
     else $('story').scrollIntoView({block:'start'});
   }
   showNewStory=false;
+  if(choices.includes(keep)){
+    renderChoices();syncScanFocus();
+    if(hadChoiceFocus)$('choices').children[choices.indexOf(keep)].focus();
+  }
   const narration=pendingNarration&&storyPages.length?pageNarration():pendingNarration;
   pendingNarration='';
   if(!narration||!narrate(narration))announce();else announce(false);
@@ -520,6 +526,7 @@ function renderChoices(rebuild=false){
       b.appendChild(document.createTextNode(c.label));
       if(c.sub){ const s=document.createElement('small'); s.textContent=c.sub; b.appendChild(s); }
       b.addEventListener('click',()=>{
+        if(choices[i]!==c)return; // a button from an earlier screen
         interacted=true; soundUnlock(); parked=false; detailedReading=false;
         if(GRHub.nativeKeyboard){clearTimeout(scanTimer);stopSpeech();sfx(/^Back/.test(c.label)?'back':'select');c.action();return;}
         hl=i; renderChoices(); announce(false); choose();
@@ -2164,6 +2171,37 @@ function callFavour(){
 function helperTribute(shards,chest){
   return S.helper && shards>50 && chest<TRIBUTE_TARGET ? Math.min(10,shards-40,TRIBUTE_TARGET-chest) : 0;
 }
+// A second press of the press that opened a screen arrives within this gap.
+const SETTLE_MS=700;
+/* Banking cannot be undone, so say what it does and start on the way back.
+   Opening, repeating and leaving this review never change the season. */
+function reviewBank(choice,facts,commit){
+  if(!choices.includes(choice))return;
+  const phase=S.phase, html=currentStoryHTML, patrons=S.patrons.slice();
+  const list=decisionList, page=decisionPage, compact=compactChoices, savedPage=storyPage;
+  const confirm={label:choice.label,sub:facts.sub,show:choice.show,
+    preview:'Move these shards to the chest and finish the day. This cannot be undone.',
+    action:()=>{
+      if(!choices.includes(confirm))return;
+      if(performance.now()-choicesShownAt<SETTLE_MS){
+        // Too soon to be a decision: wait for a quiet gap, back at the safe start.
+        choicesShownAt=performance.now();
+        hl=GRHub.active?-1:0;renderChoices();announce();restartScan();
+        return;
+      }
+      commit();
+    }};
+  // The same phase keeps the King at the bar and leaves the saved state alone.
+  story(phase,'<h1>'+choice.label+'?</h1>'+facts.html,patrons,true);
+  pendingNarration=currentStoryText;
+  const details=currentStoryText;
+  setChoices([
+    {label:'Back, change amount',preview:'Return to the amounts. Nothing is banked.',action:()=>{
+      story(phase,html,patrons,true);storyPage=savedPage;setChoices(list,page,compact,choice);
+    }},
+    {label:'Repeat details',preview:'Hear what this amount would do.',action:()=>readAloud(details)},
+    confirm]);
+}
 function bankChest(){
   const coins=n=>n+(n===1?' shard':' shards');
   const need=Math.max(0,TRIBUTE_TARGET-S.chest);
@@ -2203,16 +2241,23 @@ function bankChest(){
     const preview=(a ? 'Bank '+coins(a)+' and keep '+(S.shards-a)+' before tonight’s expenses.' : 'Keep all '+coins(S.shards)+' before tonight’s expenses.')+
       (auto ? ' Your helper will also bank '+auto+' at tally.' : '')+
       (gap ? ' You would be '+coins(gap)+' short of the reserve.' : ' Covers the reserve.');
-    return {label:a ? 'Bank '+coins(a) : 'Bank nothing tonight', show:{chest:S.chest+a},
-      sub:status+(a ? 'Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET : 'Keep '+S.shards+' in hand'),
+    const chest='Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET;
+    const choice={label:a ? 'Bank '+coins(a) : 'Bank nothing tonight', show:{chest:S.chest+a},
+      sub:status+(a ? chest : 'Keep '+S.shards+' in hand'),
       preview,
       action:()=>{
-        if(a){
+        if(a)reviewBank(choice,{sub:(gap ? coins(gap)+' short of reserve · ' : '')+chest,
+          html:'<p>'+chest+'. You will have <b>'+coins(S.shards-a)+'</b> left before expenses'+
+            (auto ? '. Your helper will also bank '+auto+' at tally' : '')+
+            (gap ? (auto ? '. That is ' : ', ')+'<b>'+coins(gap)+' short of your reserve</b>.' : '. This covers your reserve.')+'</p>'+
+            '<p>Banked shards cannot be taken back.</p>'},()=>{
           sfx('chest'); fxSparkle(480,380,16); S.shards-=a; S.chest+=a; ledger('tribute',a);
           S.dayLog.push('Banked '+coins(a)+'. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
-        }else S.dayLog.push('Banked nothing tonight.');
-        tally();
+          tally();
+        });
+        else{ S.dayLog.push('Banked nothing tonight.'); tally(); }
       }};
+    return choice;
   });
   setChoices(list);
 }
