@@ -568,14 +568,20 @@ def check_sale_and_reserve(browser,url):
     expect(selected).to_contain_text('Bank nothing tonight')
     expect(choices.filter(has_text=re.compile(r'^Bank \d'))).to_have_count(0)
     bank(62,day=12)
-    expect(story).to_contain_text('Reserve: 5 shards')
-    expect(story).to_contain_text('No stock needed before the feast')
-    expect(selected).to_contain_text('Bank 57 shards')
-    pick('Bank 57 shards')
-    expect(story.locator('h1')).to_have_text(review('Bank 57 shards'))
+    expect(story).to_contain_text('No reserve needed. Wages 4 and upkeep 1 come out of whatever you keep.')
+    expect(selected).to_contain_text('Bank 62 shards')
+    expect(selected).to_contain_text('Recommended')
+    expect(choices.filter(has_text='Below reserve')).to_have_count(0)
+    # A nearly full chest is filled, and wages come from what is left.
+    bank(12,chest=290,day=12)
+    expect(selected).to_contain_text('Bank 10 shards')
+    expect(story).to_contain_text('Recommended: bank 10 shards')
+    pick('Bank 10 shards')
+    expect(story.locator('h1')).to_have_text(review('Bank 10 shards'))
     settle(page)
-    pick('Bank 57 shards')
-    expect(story).to_contain_text('wages 4 · upkeep 1')
+    pick('Bank 10 shards')
+    expect(story).to_contain_text('Chest: 300/300')
+    expect(story).to_contain_text('wages 1 · upkeep 1')
     pick('To the feast')
     expect(story).to_contain_text('feast')
     assert not errors, errors
@@ -876,6 +882,12 @@ def check_costly_choices(browser,url):
         scene('eventMarquis()',day=10,evidence=1);pick('Buy his silence: 10 shards')
         assert page.evaluate("S.shards===70&&S.evidence===0&&S.phase.includes('Marquis')")
         assert not any('silence' in x for x in labels());pick('Take the booking');assert page.evaluate("S.shards===115")
+        # Settling evidence with the collector does not cost her visit, or the gift.
+        scene('eventCollector()',day=2,chest=20,evidence=2);offers=labels()
+        pick('Settle the evidence: 8 shards');assert labels()==offers
+        assert page.evaluate("S.shards===72&&S.evidence===1&&S.phase.includes('collector')")
+        pick('Settle the evidence: 8 shards');assert labels()==[x for x in offers if 'evidence' not in x]
+        pick('Accept her goodwill');assert page.evaluate("S.shards===74&&S.phase.includes('Evening')")
         # Favours that would buy nothing are not offered.
         groups=lambda:page.evaluate("()=>{const out=[];for(const c of decisionList.filter(c=>/^(Guild and|Court and)/.test(c.label))){c.action();out.push(...decisionList.map(c=>c.label).filter(l=>!/^Back/.test(l)));callFavour()}return out}")
         scene('callFavour()',day=5);assert len(groups())==5
