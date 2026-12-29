@@ -1587,13 +1587,13 @@ function eventCollector(){
         'and Gristle, in that order. "Carry on, keeper," she says, which from a collector is applause.</p>',
         ['king','gristle'],evening); }});
   if(S.evidence>0){
-    list.push({label:'Settle the evidence: 8 shards', sub:'Collector has heard things',
-      preview:'Evidence against you: '+S.evidence+'. Pay 8 shards to clear 1 evidence before it becomes tribute trouble.',
+    list.push({label:'Settle the evidence: '+Math.min(S.shards,8)+' shards', sub:'Then answer her visit',
+      preview:'Evidence against you: '+S.evidence+'. Pay '+Math.min(S.shards,8)+' shards to clear 1. It buys a clean name and nothing else. Her visit is still yours to answer.',
       action:()=>{ const cost=Math.min(S.shards,8); S.shards-=cost; ledger('costs',cost);
         S.evidence=Math.max(0,S.evidence-1);
         S.dayLog.push('Settled evidence with the collector for '+cost+' shards.');
         result('Week 1 · The collector','<h1>Evidence settled</h1><p>The collector tears one page out of a notebook. '+
-          'Evidence left: '+S.evidence+'.</p>',['king','midge'],evening); }});
+          'Evidence left: '+S.evidence+'.</p>',['king','midge'],eventCollector); }});
   }
   list.push({label: S.displayed.length||has('trophy')?'Flatter the court with a trophy':'Promise the court a favour',
     sub:'Court politics',
@@ -2227,12 +2227,13 @@ function bankChest(){
   const food=last ? 0 : supplierLotCost(LOTS.find(lot=>lot.cat==='food'));
   // On trading days, leave enough even if the helper borrows pocket money.
   const pocket=helper && !last ? helper.pocketAmount : 0;
-  const reserve=upkeep+wage+food+pocket;
+  // Nothing is left to buy after the last night, and tally takes wages and upkeep only from what is kept.
+  const reserve=last ? 0 : upkeep+wage+food+pocket;
   const max=Math.min(S.shards,need);
   function budgetAfter(amount){
     const hand=S.shards-amount;
     const auto=helperTribute(Math.max(0,hand-upkeep),S.chest+amount);
-    return {auto, gap:Math.max(0,reserve+auto-hand)};
+    return {auto, gap:last ? 0 : Math.max(0,reserve+auto-hand)};
   }
   let recommended=Math.max(0,Math.min(max,S.shards-reserve));
   while(recommended>0 && budgetAfter(recommended).gap>0) recommended--;
@@ -2242,8 +2243,8 @@ function bankChest(){
   story('Day '+S.day+' · The tribute chest',
     '<h1>Bank for the King</h1>'+
     '<p>Chest: <b>'+S.chest+' of '+TRIBUTE_TARGET+'</b>. In hand: <b>'+coins(S.shards)+'</b>. Banked shards cannot be taken back.'+(last && max>0 ? ' <b>This is the last night to bank.</b>' : '')+'</p>'+
-    '<p><b>Reserve: '+coins(reserve)+'.</b> Wages '+wage+', upkeep '+upkeep+
-    (last ? '. No stock needed before the feast.' : ', tomorrow’s food lot '+food+(S.politics.supplyDeal?' (discounted)':'')+
+    '<p>'+(last ? '<b>No reserve needed.</b> Wages '+wage+' and upkeep '+upkeep+' come out of whatever you keep.' :
+      '<b>Reserve: '+coins(reserve)+'.</b> Wages '+wage+', upkeep '+upkeep+', tomorrow’s food lot '+food+(S.politics.supplyDeal?' (discounted)':'')+
       (pocket ? ', possible helper borrowing '+pocket : '')+'.')+'</p>'+
     '<p><b>'+recommendation+'</b> '+(S.prizes.length?'Prizes held: '+S.prizes.join(', ')+'.':'No prize held yet.')+'</p>',
     ['king','midge']);
@@ -2255,7 +2256,7 @@ function bankChest(){
     const status=a===recommended ? (gap ? 'Keep what you have · ' : 'Recommended · ') : gap ? 'Below reserve · ' : '';
     const preview=(a ? 'Bank '+coins(a)+' and keep '+(S.shards-a)+' before tonight’s expenses.' : 'Keep all '+coins(S.shards)+' before tonight’s expenses.')+
       (auto ? ' Your helper will also bank '+auto+' at tally.' : '')+
-      (gap ? ' You would be '+coins(gap)+' short of the reserve.' : last&&!a&&max>0 ? ' Shards kept tonight never reach the King.' : ' Covers the reserve.');
+      (gap ? ' You would be '+coins(gap)+' short of the reserve.' : !last ? ' Covers the reserve.' : a<max ? ' Shards kept tonight never reach the King.' : '');
     const chest='Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET;
     const choice={label:a ? 'Bank '+coins(a) : 'Bank nothing tonight', show:{chest:S.chest+a},
       sub:status+(a ? chest : 'Keep '+S.shards+' in hand'),
@@ -2265,7 +2266,7 @@ function bankChest(){
           confirm:'Move these shards to the chest and finish the day. This cannot be undone.',sub:(gap ? coins(gap)+' short of reserve · ' : '')+chest,
           html:'<p>'+chest+'. You will have <b>'+coins(S.shards-a)+'</b> left before expenses'+
             (auto ? '. Your helper will also bank '+auto+' at tally' : '')+
-            (gap ? (auto ? '. That is ' : ', ')+'<b>'+coins(gap)+' short of your reserve</b>.' : '. This covers your reserve.')+'</p>'+
+            (gap ? (auto ? '. That is ' : ', ')+'<b>'+coins(gap)+' short of your reserve</b>.' : !last ? '. This covers your reserve.' : a<max ? '. Shards you keep do not count at the feast.' : '.')+'</p>'+
             '<p>Banked shards cannot be taken back.</p>'},()=>{
           sfx('chest'); fxSparkle(480,380,16); S.shards-=a; S.chest+=a; ledger('tribute',a);
           S.dayLog.push('Banked '+coins(a)+'. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
