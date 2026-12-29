@@ -680,7 +680,9 @@ def check_bank_review(browser,base,url):
     for size in [(360,740),(740,360),(390,844),(844,390),(320,568)]:
         page,story,selected=opened({'mode':'manual'},size)
         key=page.keyboard.press
-        page.evaluate(seed,{'prizes':['the warm brass key']})
+        # Enough story to need pages whatever fonts the machine has.
+        page.evaluate(seed,{'tutorial':True,'prizes':['the warm brass key','the singing silver cup',
+            'the thumb-sized tower bell','the first starting flag']})
         paged=page.evaluate('storyPages.length')
         if size in ((360,740),(740,360)):assert paged>1
         if paged:to('Next story page');key('Enter')
