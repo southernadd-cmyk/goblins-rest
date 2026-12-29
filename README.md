@@ -52,7 +52,11 @@ locked in before shopping and stays the same through service.
 Banked shards cannot be taken back, so choosing an amount opens a short review
 first: the chest before and after, what is left, and any reserve shortfall. It
 starts on Back, and only its own Bank choice moves the shards. A press that
-arrives in the first 0.7 seconds cannot confirm it.
+arrives in the first 0.7 seconds cannot confirm it. Banking nothing on the last
+night and closing the villain booth for the guild open the same kind of review.
+
+A choice that would buy nothing is not offered: a favour already held or with no
+day left to use it, an Echo trade with no favour, or a build on the last night.
 
 Tycoon ledger nightly: takings, costs, wages, upkeep, tribute. The financial
 summary comes first; Day details pages expose the full event log with switches.

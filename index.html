@@ -1667,6 +1667,8 @@ function eventTable(){
     'once, and both are being very polite in the way that precedes furniture damage.</p>'+
     '<p>The room is watching the keeper. Heroes are '+repWord(S.rep.heroes)+'. Villains are '+repWord(S.rep.villains)+'.</p>',
     ['nix','gristle','midge']);
+  const sour=['heroes','villains'].filter(side=>S.rep[side]<0);
+  const guild=()=>choices.find(c=>c.label==='Close the villain booth for good');
   setChoices([
     {label:'Give it to the heroes', sub:'Nix\'s party sits',
      preview:'Heroes warm to you a lot. Villains cool, and Gristle will remember the corner he lost.',
@@ -1680,31 +1682,37 @@ function eventTable(){
        S.threads.tableVillains=true; S.dayLog.push('Gave the corner table to the villains.');
        result('Week 3 · The disputed table','<h1>Villains seated</h1><p>Gristle\'s crew takes the corner like '+
          'they always owned it. Nix studies the room, then the door, then you.</p>',['gristle','pip'],evening); }},
-    {label:'Split the table', sub:'Neutral ground, held by force of stew',
-     preview:'Both crews squeeze in, grumbling, and both respect a keeper who holds the line. Risky, and the richest answer if it holds.',
+    {label:sour.length?'Split the table: it will not hold':'Split the table', sub:sour.length?'Brawl · repairs '+Math.min(S.shards,8)+' shards':'Neutral ground, held by force of stew',
+     preview:sour.length?(sour.length>1?'Heroes and villains are':sour[0]==='heroes'?'Heroes are':'Villains are')+' too sour on you to share. It ends in a brawl: repairs cost '+Math.min(S.shards,8)+' shards and both sides cool.'
+       :'Neither side is sour on you, so it will hold. Both crews squeeze in, grumbling, and both warm to a keeper who holds the line.',
      action:()=>{ const held = S.rep.heroes>=0 && S.rep.villains>=0;
        if(held){ S.rep.heroes+=1; S.rep.villains+=1; S.threads.tableSplit=true;
          S.dayLog.push('Split the corner table between heroes and villains.');
          result('Week 3 · The disputed table','<h1>Neutral ground</h1><p>Elbows touch. Nobody dies. By the '+
            'second round Nix and Gristle are arguing about racing, which in Goblin Town is practically friendship.</p>',
            ['nix','gristle','midge'],evening);
-       }else{ S.shards=Math.max(0,S.shards-8); S.rep.heroes-=1; S.rep.villains-=1;
-         S.dayLog.push('The split table ended in a brawl. Repairs cost 8 shards.');
+       }else{ const cost=Math.min(S.shards,8); S.shards-=cost; ledger('costs',cost); S.rep.heroes-=1; S.rep.villains-=1;
+         S.dayLog.push('The split table ended in a brawl. Repairs cost '+cost+' shards.');
          result('Week 3 · The disputed table','<h1>The brawl</h1><p>It holds for one round. Then a chair '+
-           'learns to fly. Repairs cost 8 shards and both crews leave blaming the furniture. '+
+           'learns to fly. Repairs cost '+cost+' shards and both crews leave blaming the furniture. '+
            'Shards: <b>'+S.shards+'</b>.</p>',['nix','gristle'],evening);
        } }},
-    {label: has('villain-booth')?'Guild demand: close the villain booth':'Guild demand: bar villain planning',
-     sub:'Heroes guild politics',
+    {label: has('villain-booth')?'Close the villain booth for good':'Guild demand: bar villain planning',
+     sub: has('villain-booth')?'Guild demand · no refund':'Heroes guild politics',
      preview: has('villain-booth')
-       ? 'The guild wants the villain booth closed. Close it for 2 hero favours and hero goodwill, or this choice is the closing. Villains will cool hard.'
+       ? 'The guild wants the villain booth closed. You lose the booth and what it cost, and villains cool hard. You get 2 hero favours and hero goodwill.'
        : 'The guild wants villain planning barred. Agree for 2 hero favours, villains cool hard, and neutrality gets expensive.',
-     action:()=>{ if(has('villain-booth')) S.improvements=S.improvements.filter(x=>x!=='villain-booth');
+     action:()=>{ const booth=has('villain-booth'), meet=()=>{ if(booth) S.improvements=S.improvements.filter(x=>x!=='villain-booth');
        earnFavour('heroes',2,'guild demand'); S.rep.heroes+=2; S.rep.villains-=3; mem('gristle').grudges+=2;
        S.dayLog.push('Met the guild demand against villain planning.');
        result('Week 3 · The disputed table','<h1>Guild demand met</h1><p>The guild gets its way and the room knows the price. '+
          'Hero favours: <b>'+S.favours.heroes+'</b>. Villains are '+repWord(S.rep.villains)+'.</p>',
-         ['nix','gristle'],evening); }},
+         ['nix','gristle'],evening); };
+       if(!booth){ meet(); return; }
+       reviewChoice(guild(),{back:'Back, keep the booth',backPreview:'Return to the disputed table. Nothing is closed.',
+         confirm:'Take the booth out. This cannot be undone.',sub:'No refund',
+         html:'<p>The booth cost you <b>'+IMPROVEMENTS.find(x=>x.id==='villain-booth').cost+' shards</b>. You get none of it back.</p>'+
+           '<p>You get 2 hero favours, and heroes warm to you a lot. Villains cool even more.</p>'},meet); }},
   ]);
 }
 function eventEcho(){
@@ -1732,22 +1740,19 @@ function eventEcho(){
        S.dayLog.push('Sold Echo\'s mystery bundle unopened for 18 shards.');
        result('Week 4 · Echo\'s offer','<h1>Unopened, unknowable</h1><p>The collector pays 18 shards and leaves '+
          'smiling. Echo watches the door for a long time. Shards: <b>'+S.shards+'</b>.</p>',['echo','marquis'],evening); }},
-    {label:'Keep it wrapped', sub:'Decide at the feast',
-     preview:'No cost, no answer. The bundle stays under the counter, humming very slightly.',
+    {label:'Leave it wrapped for good', sub:'No cost, no prize',
+     preview:'No cost, no answer. Echo will not offer again, so the bundle never becomes a prize for the King.',
      action:()=>{ S.dayLog.push('Kept Echo\'s bundle wrapped.');
-       result('Week 4 · Echo\'s offer','<h1>Still wrapped</h1><p>"Later, then," Echo says, in the tone of '+
-         'someone filing a prophecy. The bundle stays where it is.</p>',['echo'],evening); }},
-    {label:'Trade a villain favour for a secret', sub:'Echo sells secrets',
-     preview:'Spend 1 villain favour if you hold it. Echo reveals one regular favourite and earns the circle a debt of gossip.',
-     action:()=>{ if(S.favours.villains<1){
-         result('Week 4 · Echo\'s offer','<h1>No favour to trade</h1><p>Echo waits. Secrets need villain favours, earned by returning loot, displaying villain trophies and plying villains.</p>',['echo'],evening);
-         return; }
+       result('Week 4 · Echo\'s offer','<h1>Still wrapped</h1><p>"As you like," Echo says, in the tone of '+
+         'someone closing a file. The bundle stays under the counter, humming very slightly.</p>',['echo'],evening); }},
+    // Offered only when it can be paid for and there is a taste left to learn.
+    ...(S.favours.villains>=1&&unknownTaste()?[{label:'Trade a favour for a secret, not the bundle', sub:'1 villain favour',
+     preview:'Spend 1 villain favour. Echo reveals one regular favourite. The bundle stays wrapped for good.',
+     action:()=>{
        S.favours.villains-=1;
-       const unknown=Object.keys(CAST).find(id=>id!=='king'&&!S.knownTastes[id]);
-       if(unknown)S.knownTastes[unknown]=true;
+       const unknown=unknownTaste(); S.knownTastes[unknown]=true;
        S.dayLog.push('Traded a villain favour for an Echo secret.');
-       result('Week 4 · Echo\'s offer','<h1>A secret, sold</h1><p>'+(unknown?escapeHtml(favouriteFor(unknown).text):
-         'You already know every taste. Echo sells you the confirmation instead.')+'</p>',['echo'],evening); }},
+       result('Week 4 · Echo\'s offer','<h1>A secret, sold</h1><p>'+escapeHtml(favouriteFor(unknown).text)+'</p>',['echo'],evening); }}]:[]),
   ]);
 }
 function eventMarquis(){
@@ -1782,13 +1787,13 @@ function eventMarquis(){
        S.dayLog.push('Refused the Marquis\'s booking. The regulars heard.');
        result('Week 5 · The Marquis books the Rest','<h1>Not for hire</h1><p>"The Rest is for its regulars," you say. '+
          'By morning every regular knows. Midge tells it best.</p>',['marquis','midge','rivet'],evening); }},
-    ...(S.evidence>0?[{label:'Marquis uses your evidence', sub:'Pay 10 shards or lose face',
-     preview:'Evidence against you: '+S.evidence+'. The Marquis offers silence for 10 shards, clearing 1 evidence. Refusing is not on this card: pay, or choose another answer and he keeps the leverage.',
+    ...(S.evidence>0?[{label:'Buy his silence: '+Math.min(S.shards,10)+' shards', sub:'Then answer the booking',
+     preview:'Evidence against you: '+S.evidence+'. Pay '+Math.min(S.shards,10)+' shards to clear 1. It buys a clean name and nothing else. The booking is still yours to answer.',
      action:()=>{ const cost=Math.min(S.shards,10); S.shards-=cost; ledger('costs',cost);
        S.evidence=Math.max(0,S.evidence-1);
-       S.dayLog.push('Paid the Marquis 10 shards to bury evidence.');
+       S.dayLog.push('Paid the Marquis '+cost+' shards to bury evidence.');
        result('Week 5 · The Marquis books the Rest','<h1>Silence, purchased</h1><p>The Marquis pockets '+cost+
-         ' shards and forgets one true thing. Evidence left: '+S.evidence+'.</p>',['marquis','echo'],evening); }}]:[]),
+         ' shards and forgets one true thing. Evidence left: '+S.evidence+'.</p>',['marquis','echo'],eventMarquis); }}]:[]),
     {label:'Take the monopoly deal: '+TUNING.politics.monopolyFee+' shards', sub:'Villain circle politics',
      preview:'The Marquis buys exclusive villain custom. Take '+TUNING.politics.monopolyFee+
        ' shards and 2 villain favours. Heroes cool hard, neutrality ends, and you owe the Marquis a debt.',
@@ -2048,19 +2053,21 @@ function night(){
     && !(S.construction&&S.construction.id===x.id)
     && !builtSlots.has((TUNING.builds[x.id]||{}).slot));
   const start=((S.day-1)*2)%Math.max(1,unowned.length);
-  const offers=[];
-  for(let i=0;i<Math.min(3,unowned.length);i++) offers.push(unowned[(start+i)%unowned.length]);
+  // A build is ready the next morning, and after the last night there is none.
+  const last=S.day>=SEASON_DAYS, offers=[];
+  for(let i=0;!last&&i<Math.min(3,unowned.length);i++) offers.push(unowned[(start+i)%unowned.length]);
   const bs=baseStats();
   const net=S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep;
   story('Day '+S.day+' · Night',
-    '<h1>Build the Rest</h1>'+spoilLine+
+    '<h1>'+(last?'The last night':'Build the Rest')+'</h1>'+spoilLine+
     '<p><b>Tycoon ledger today:</b> takings '+S.ledger.takings+', costs '+S.ledger.costs+
     ', wages '+S.ledger.wages+', upkeep '+S.ledger.upkeep+', tribute banked '+S.ledger.tribute+
     '. Net before tribute: <b>'+net+' shards</b>.</p>'+
     '<p>Base: capacity <b>'+bs.capacity+'</b>, comfort <b>'+bs.comfort+'</b>, hero draw <b>'+bs.draw.heroes+
     '</b>, villain draw <b>'+bs.draw.villains+'</b>, upkeep <b>'+bs.upkeep+' a night</b>. '+
     'Favours: heroes '+S.favours.heroes+', villains '+S.favours.villains+', court '+S.favours.court+'.</p>'+
-    '<p>Building takes until tomorrow morning. Slots matter: window, shadow, wall, yard, floor and street each hold one build. '+
+    '<p>'+(last?'Nothing built tonight would be ready before the feast. ':
+      'Building takes until tomorrow morning. Slots matter: window, shadow, wall, yard, floor and street each hold one build. ')+
     'You have <b>'+S.shards+' shards</b>.</p>'+
     (S.construction?'<p>Under construction: '+IMPROVEMENTS.find(x=>x.id===S.construction.id).label.toLowerCase()+'.</p>':'')+
     (S.improvements.length?'<p>Already built: '+S.improvements.map(id=>IMPROVEMENTS.find(x=>x.id===id).label.toLowerCase()).join(', ')+'.</p>':''),
@@ -2070,8 +2077,7 @@ function night(){
     return {
     label:imp.label+': '+imp.cost+' shards', show:{build:imp.id}, sub:b.slot+' slot · upkeep '+b.upkeep+' a night',
     preview:(S.shards<imp.cost?'You cannot afford this yet. ':'')+imp.preview+
-      ' Pays for itself in '+b.payback+'. Upkeep '+b.upkeep+' shards a night. Ready tomorrow morning'+
-      (S.day>=SEASON_DAYS?' (too late to help this season)':'')+'. You would have '+(S.shards-imp.cost)+' shards left.',
+      ' Pays for itself in '+b.payback+'. Upkeep '+b.upkeep+' shards a night. Ready tomorrow morning. You would have '+(S.shards-imp.cost)+' shards left.',
     action:()=>{ if(S.shards<imp.cost) return shortShards(imp.cost,night);
       if(S.construction) return shortShards(0,night);
       S.shards-=imp.cost; ledger('costs',imp.cost);
@@ -2088,16 +2094,26 @@ function night(){
       'Favours held: heroes '+S.favours.heroes+', villains '+S.favours.villains+', court '+S.favours.court+'.',
     action:callFavour});
   list.push({label:'Save your shards', sub:'Keep '+S.shards+' shards',
-    preview:'Build nothing tonight. Every shard stays ready for stock, loot, wages, upkeep, or the King.',
+    preview:last?'Go on to the tribute chest with every shard.':'Build nothing tonight. Every shard stays ready for stock, loot, wages, upkeep, or the King.',
     action:()=>{ S.dayLog.push('Saved shards at night.'); bankChest(); }});
   setChoices(list);
 }
+function unknownTaste(){ return Object.keys(CAST).find(id=>id!=='king'&&!S.knownTastes[id]); }
 function callFavour(){
-  const P=TUNING.politics;
+  const P=TUNING.politics, last=S.day>=SEASON_DAYS;
+  // Favours that would buy nothing tonight are not offered, and the story says why.
+  const useless=[
+    ['Guild protection',S.politics.protection?'you already have it':last&&'no brawls are left'],
+    ['Villain supply deal',S.politics.supplyDeal?'you already have it':last&&'no supplier is coming'],
+    ['Court tribute relief',S.chest>=TRIBUTE_TARGET&&'the chest is full'],
+    ['Buy an Echo secret',!unknownTaste()&&'you know every taste'],
+    ['Exclusive custom',S.politics.exclusiveDay===S.day+1?'it is arranged for tomorrow':last&&'no open days are left'],
+  ].filter(x=>x[1]);
   story('Day '+S.day+' · Politicking',
     '<h1>Favours are currency</h1><p>Heroes guild, villains circle and the King court all keep ledgers. '+
     'Yours reads: heroes <b>'+S.favours.heroes+'</b>, villains <b>'+S.favours.villains+'</b>, court <b>'+S.favours.court+'</b>.'+
     (has('private-booth')?' The private booth makes every favour cost 1 less.':'')+'</p>'+
+    (useless.length?'<p>Not offered tonight: '+useless.map(([name,why])=>name.replace(/^Buy an /,'')+', '+why).join('; ')+'.</p>':'')+
     (S.debts.length?'<p>Debts owed: '+S.debts.join(', ')+'.</p>':''),
     ['midge','marquis','echo']);
   const spend=(side,base,fn)=>{
@@ -2136,11 +2152,9 @@ function callFavour(){
     {label:'Buy an Echo secret', sub:favourCost(P.secretCost)+' villain favour',
      preview:'Spend '+favourCost(P.secretCost)+' villain favour. Echo reveals one regular favourite you have not learned.',
      action:()=>spend('villains',P.secretCost,cost=>{
-       const unknown=Object.keys(CAST).find(id=>id!=='king'&&!S.knownTastes[id]);
-       if(unknown) S.knownTastes[unknown]=true;
+       const unknown=unknownTaste(); S.knownTastes[unknown]=true;
        S.dayLog.push('Bought an Echo secret for '+cost+' villain favour.');
-       result('Day '+S.day+' · Politicking','<h1>Echo secret</h1><p>'+(unknown?
-         'Echo whispers: '+escapeHtml(favouriteFor(unknown).text):'Echo shrugs. You already know every taste worth knowing.')+
+       result('Day '+S.day+' · Politicking','<h1>Echo secret</h1><p>Echo whispers: '+escapeHtml(favouriteFor(unknown).text)+
          '</p>',['echo','marquis'],night); })},
     {label:'Exclusive custom', sub:favourCost(P.exclusiveCost)+' favours, either side',
      preview:'Spend '+favourCost(P.exclusiveCost)+' favours from the richer side. Tomorrow that side brings exclusive custom: capacity up and their regulars first.',
@@ -2152,16 +2166,17 @@ function callFavour(){
          result('Day '+S.day+' · Politicking','<h1>Exclusive custom</h1><p>Tomorrow the '+side+
            ' bring friends, money and opinions. Capacity rises and their regulars come first.</p>',
            side==='heroes'?['nix','rivet']:['gristle','marquis'],night); }); }},
-    {label:'Back to building', sub:'Keep favours banked',
+    {label:last?'Back to the last night':'Back to building', sub:'Keep favours banked',
      preview:'Favours keep. Neutrality is a strategy, and unspent favours are part of it.',
      action:night},
-  ];
+  ].filter(c=>!useless.some(([name])=>c.label===name));
+  const offered=match=>favourChoices.filter(match).map(c=>c.label.replace(/^Buy an /,'')).join(', ');
   const groups=[
-    {label:'Guild and circle',sub:'Protection, supply, secrets',preview:'Spend hero or villain favours on protection, supply deals and Echo secrets.',
+    {label:'Guild and circle',spend:'hero or villain',
      match:c=>/^(Guild protection|Villain supply|Buy an Echo)/.test(c.label)},
-    {label:'Court and custom',sub:'Tribute relief, exclusive custom',preview:'Spend court or faction favours on tribute relief and exclusive custom tomorrow.',
+    {label:'Court and custom',spend:'court or faction',
      match:c=>/^(Court tribute|Exclusive custom)/.test(c.label)},
-  ];
+  ].filter(g=>favourChoices.some(g.match)).map(g=>({...g,sub:offered(g.match),preview:'Spend '+g.spend+' favours: '+offered(g.match)+'.'}));
   const showGroups=()=>setChoices(groups.map(g=>({label:g.label,sub:g.sub,preview:g.preview,
     action:()=>setChoices(favourChoices.filter(g.match).concat([
       {label:'Back to favour groups',preview:'Back to guild, circle, court and custom groups.',action:showGroups}
@@ -2173,14 +2188,14 @@ function helperTribute(shards,chest){
 }
 // A second press of the press that opened a screen arrives within this gap.
 const SETTLE_MS=700;
-/* Banking cannot be undone, so say what it does and start on the way back.
+/* A choice that cannot be undone: say what it does and start on the way back.
    Opening, repeating and leaving this review never change the season. */
-function reviewBank(choice,facts,commit){
+function reviewChoice(choice,facts,commit){
   if(!choices.includes(choice))return;
   const phase=S.phase, html=currentStoryHTML, patrons=S.patrons.slice();
   const list=decisionList, page=decisionPage, compact=compactChoices, savedPage=storyPage;
   const confirm={label:choice.label,sub:facts.sub,show:choice.show,
-    preview:'Move these shards to the chest and finish the day. This cannot be undone.',
+    preview:facts.confirm,
     action:()=>{
       if(!choices.includes(confirm))return;
       if(performance.now()-choicesShownAt<SETTLE_MS){
@@ -2196,10 +2211,10 @@ function reviewBank(choice,facts,commit){
   pendingNarration=currentStoryText;
   const details=currentStoryText;
   setChoices([
-    {label:'Back, change amount',preview:'Return to the amounts. Nothing is banked.',action:()=>{
+    {label:facts.back,preview:facts.backPreview,action:()=>{
       story(phase,html,patrons,true);storyPage=savedPage;setChoices(list,page,compact,choice);
     }},
-    {label:'Repeat details',preview:'Hear what this amount would do.',action:()=>readAloud(details)},
+    {label:'Repeat details',preview:'Hear what this would do.',action:()=>readAloud(details)},
     confirm]);
 }
 function bankChest(){
@@ -2226,7 +2241,7 @@ function bankChest(){
     : gap>0 ? 'Keep everything. You are '+coins(gap)+' short of the reserve.' : 'Recommended: bank nothing tonight.';
   story('Day '+S.day+' · The tribute chest',
     '<h1>Bank for the King</h1>'+
-    '<p>Chest: <b>'+S.chest+' of '+TRIBUTE_TARGET+'</b>. In hand: <b>'+coins(S.shards)+'</b>. Banked shards cannot be taken back.</p>'+
+    '<p>Chest: <b>'+S.chest+' of '+TRIBUTE_TARGET+'</b>. In hand: <b>'+coins(S.shards)+'</b>. Banked shards cannot be taken back.'+(last && max>0 ? ' <b>This is the last night to bank.</b>' : '')+'</p>'+
     '<p><b>Reserve: '+coins(reserve)+'.</b> Wages '+wage+', upkeep '+upkeep+
     (last ? '. No stock needed before the feast.' : ', tomorrow’s food lot '+food+(S.politics.supplyDeal?' (discounted)':'')+
       (pocket ? ', possible helper borrowing '+pocket : '')+'.')+'</p>'+
@@ -2240,13 +2255,14 @@ function bankChest(){
     const status=a===recommended ? (gap ? 'Keep what you have · ' : 'Recommended · ') : gap ? 'Below reserve · ' : '';
     const preview=(a ? 'Bank '+coins(a)+' and keep '+(S.shards-a)+' before tonight’s expenses.' : 'Keep all '+coins(S.shards)+' before tonight’s expenses.')+
       (auto ? ' Your helper will also bank '+auto+' at tally.' : '')+
-      (gap ? ' You would be '+coins(gap)+' short of the reserve.' : ' Covers the reserve.');
+      (gap ? ' You would be '+coins(gap)+' short of the reserve.' : last&&!a&&max>0 ? ' Shards kept tonight never reach the King.' : ' Covers the reserve.');
     const chest='Chest: '+S.chest+' to '+(S.chest+a)+' of '+TRIBUTE_TARGET;
     const choice={label:a ? 'Bank '+coins(a) : 'Bank nothing tonight', show:{chest:S.chest+a},
       sub:status+(a ? chest : 'Keep '+S.shards+' in hand'),
       preview,
       action:()=>{
-        if(a)reviewBank(choice,{sub:(gap ? coins(gap)+' short of reserve · ' : '')+chest,
+        if(a)reviewChoice(choice,{back:'Back, change amount',backPreview:'Return to the amounts. Nothing is banked.',
+          confirm:'Move these shards to the chest and finish the day. This cannot be undone.',sub:(gap ? coins(gap)+' short of reserve · ' : '')+chest,
           html:'<p>'+chest+'. You will have <b>'+coins(S.shards-a)+'</b> left before expenses'+
             (auto ? '. Your helper will also bank '+auto+' at tally' : '')+
             (gap ? (auto ? '. That is ' : ', ')+'<b>'+coins(gap)+' short of your reserve</b>.' : '. This covers your reserve.')+'</p>'+
@@ -2255,7 +2271,16 @@ function bankChest(){
           S.dayLog.push('Banked '+coins(a)+'. Chest: '+S.chest+' of '+TRIBUTE_TARGET+'.');
           tally();
         });
-        else{ S.dayLog.push('Banked nothing tonight.'); tally(); }
+        else{
+          const keep=()=>{ S.dayLog.push('Banked nothing tonight.'); tally(); };
+          // The feast is next, so shards kept now never reach the King.
+          if(last && max>0)reviewChoice(choice,{back:'Back, choose an amount',backPreview:'Return to the amounts.',
+            confirm:'Finish the last day without banking. This cannot be undone.',sub:'Last chance · chest stays at '+S.chest,
+            html:'<p><b>This is the last night to bank.</b> The chest holds '+S.chest+' of '+TRIBUTE_TARGET+'. Banking '+coins(max)+
+              ' would make it '+(S.chest+max)+'.</p><p>Shards you keep do not count at the feast.'+
+              (auto ? ' Your helper will still bank '+auto+' at tally.' : '')+'</p>'},keep);
+          else keep();
+        }
       }};
     return choice;
   });

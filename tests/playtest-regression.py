@@ -809,6 +809,103 @@ def check_tavern(browser,url):
     print('PASS tavern: room visible through long stories, highlight previews change only the picture')
 
 
+def check_costly_choices(browser,url):
+    """Rare losses are reviewed first, and nothing is sold that buys nothing."""
+    state="()=>JSON.stringify([S.shards,S.chest,S.rep,S.favours,S.debts,S.evidence,S.improvements,S.prizes,S.construction])"
+    errors=[]
+    for mode in ('manual','auto'):
+        page=browser.new_page(viewport={'width':1280,'height':720},reduced_motion='reduce')
+        page.on('pageerror',lambda error: errors.append(str(error)))
+        page.add_init_script("localStorage.setItem('goblins-rest-settings',JSON.stringify("
+            +json.dumps({'speech':False,'sound':False,'music':False,'mode':mode,'interval':1000})+"))")
+        page.goto(url)
+        story=page.locator('#storybody')
+        def scene(code,**state_):
+            page.evaluate("([o,code])=>{S=Object.assign(freshState(),{tutorial:false,shards:80,startShards:80},o);Math.random=()=>.99;(0,eval)(code)}",[state_,code])
+        def labels():return page.evaluate('decisionList.map(c=>c.label)')
+        def pick(label):
+            for _ in range(200):
+                lit=page.evaluate('choices[hl]?.label||""')
+                if lit.startswith(label):break
+                if mode=='manual':page.keyboard.press('Space')
+                else:page.wait_for_timeout(60)
+            else:raise AssertionError('Cannot reach '+label)
+            page.keyboard.press('Enter')
+        def held(back,confirm):
+            """Repeated presses and Back leave the season alone; a settled press confirms."""
+            before=page.evaluate(state)
+            for _ in range(6):page.keyboard.press('Enter')
+            assert page.evaluate(state)==before,'Repeated presses confirmed '+confirm
+            if page.evaluate('choices[0].label')!=back:pick(confirm)
+            page.evaluate("label=>choices.find(c=>c.label===label).action()",confirm)
+            assert page.evaluate(state)==before,'An instant press confirmed '+confirm
+            pick(back);assert page.evaluate(state)==before
+            pick(confirm);settle(page);pick(confirm)
+            return before
+        # The last night to bank.
+        scene('bankChest()',day=12,chest=230)
+        expect(story).to_contain_text('This is the last night to bank')
+        pick('Bank nothing tonight')
+        expect(story.locator('h1')).to_have_text('Bank nothing tonight?')
+        expect(story).to_contain_text('The chest holds 230 of 300. Banking 70 shards would make it 300.')
+        held('Back, choose an amount','Bank nothing tonight')
+        assert page.evaluate("S.phase.endsWith('Tally')&&S.chest===230")
+        # The booth goes only after its review.
+        scene('eventTable()',day=6,improvements=['villain-booth'])
+        pick('Close the villain booth for good')
+        expect(story).to_contain_text('The booth cost you 30 shards. You get none of it back.')
+        held('Back, keep the booth','Close the villain booth for good')
+        assert page.evaluate("S.improvements.length===0&&S.favours.heroes===2&&S.rep.villains===-3")
+        if mode=='auto':page.close();continue
+        # Nights without a review stay one press.
+        for day,chest in ((4,230),(12,300)):
+            scene('bankChest()',day=day,chest=chest);pick('Bank nothing tonight')
+            assert page.evaluate("S.phase.endsWith('Tally')"),(day,chest)
+        # The table says which way it will go, and does it.
+        scene('eventTable()',day=6,rep={'heroes':3,'villains':-1})
+        assert 'Split the table: it will not hold' in labels()
+        pick('Split the table: it will not hold')
+        assert page.evaluate("[S.shards,S.rep.heroes,S.rep.villains,S.ledger.costs]")==[72,2,-2,8]
+        scene('eventTable()',day=6);assert 'Split the table' in labels()
+        pick('Split the table');assert page.evaluate("[S.shards,S.rep.heroes,S.rep.villains]")==[80,1,1]
+        # Echo sells only what can be paid for, and says that the bundle will not come back.
+        scene('eventEcho()',day=8);assert len(labels())==3 and 'Leave it wrapped for good' in labels()
+        scene('eventEcho()',day=8,favours={'heroes':0,'villains':1,'court':0})
+        pick('Trade a favour for a secret');assert page.evaluate("S.favours.villains===0&&Object.values(S.knownTastes).filter(Boolean).length===1")
+        # The Marquis's silence does not cost the booking.
+        scene('eventMarquis()',day=10,evidence=1);pick('Buy his silence: 10 shards')
+        assert page.evaluate("S.shards===70&&S.evidence===0&&S.phase.includes('Marquis')")
+        assert not any('silence' in x for x in labels());pick('Take the booking');assert page.evaluate("S.shards===115")
+        # Favours that would buy nothing are not offered.
+        groups=lambda:page.evaluate("()=>{const out=[];for(const c of decisionList.filter(c=>/^(Guild and|Court and)/.test(c.label))){c.action();out.push(...decisionList.map(c=>c.label).filter(l=>!/^Back/.test(l)));callFavour()}return out}")
+        scene('callFavour()',day=5);assert len(groups())==5
+        scene("S.politics.protection=S.politics.supplyDeal=true;callFavour()",day=5,chest=300)
+        assert groups()==['Buy an Echo secret','Exclusive custom']
+        expect(story).to_contain_text('Not offered tonight: Guild protection, you already have it; Villain supply deal, you already have it; Court tribute relief, the chest is full.')
+        scene("Object.keys(CAST).forEach(id=>S.knownTastes[id]=true);callFavour()",day=12,chest=300)
+        assert groups()==[] and labels()==['Back to the last night']
+        # Nothing can be built on the last night.
+        scene('night()',day=12);assert labels()==['Call in a favour','Save your shards']
+        expect(story).to_contain_text('Nothing built tonight would be ready before the feast')
+        scene('night()',day=11);assert len(labels())==5
+        # The longest new screens fit, or page, at every size.
+        for size in ((844,390),(390,844),(320,568)):
+            page.set_viewport_size({'width':size[0],'height':size[1]})
+            for code,first in (('bankChest()','Bank nothing tonight'),('eventTable()','Close the villain booth for good'),("S.politics.protection=true;callFavour()",None)):
+                scene(code,day=12,chest=230,improvements=['villain-booth']);
+                if first:pick(first)
+                # The window has just been resized: a width that lasts is a fault, one frame is not.
+                wide="[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+.5).map(e=>e.id||e.className||e.tagName)"
+                for _ in range(10):
+                    if page.evaluate('document.documentElement.scrollWidth<=innerWidth'):break
+                    page.wait_for_timeout(100)
+                else:raise AssertionError((size,code,page.evaluate(wide)))
+                assert page.locator('#choices button').count()<=6
+        page.close()
+    assert not errors, errors
+    print('PASS costly: two reviews, honest outcomes, nothing sold for nothing')
+
+
 # Name sections to run some of them, for example: 390 844 hub. No names runs everything.
 ONLY=set(sys.argv[1:])
 def wanted(name):return not ONLY or name in ONLY
@@ -824,6 +921,7 @@ with sync_playwright() as p:
         if wanted('hub'):check_hub(browser, base)
         if wanted('sale'):check_sale_and_reserve(browser, url)
         if wanted('bank'):check_bank_review(browser, base, url)
+        if wanted('costly'):check_costly_choices(browser, url)
         if wanted('roster'):check_roster(browser, url)
         if wanted('native'):check_native(browser, base)
         if wanted('focus'):check_scan_focus(browser, base)
