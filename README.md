@@ -5,11 +5,13 @@ The tavern where heroes and villains both drink. They organise themselves.
 You run the till, build the place room by room, and politic with the
 heroes guild, villains circle and Goblin King court.
 
-Live at https://southernadd-cmyk.github.io/goblins-rest/
+[Play The Goblin's Rest](https://southernadd-cmyk.github.io/goblins-rest/) · [Switch Game Hub](https://southernadd-cmyk.github.io/switch/) · [Hub accessibility guide](https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md)
+
+**A free, untimed fantasy management game for one or two assistive switches.** Serve customers, learn their favourites, invest in the tavern, balance rival factions and prepare tribute for the King in twelve open days. Play a day at a time or return to a saved season.
 
 ## Play
 
-Open `index.html` in a browser, or serve the folder and visit it locally.
+Open the game directly in your browser or select The Goblin's Rest in the Hub. For development, serve the folder over HTTP and open `index.html` on the local server.
 
 ## Controls
 
@@ -86,10 +88,12 @@ Files: `index.html`, `rules.js`, `sim.mjs`, `tavern.js`, `tavern.css`, `reflow.c
 `sprites.js`, `hub.config.json`, `screenshots/`, `CREDITS.md`.
 Forgotten Runes artwork, non-commercial, fan-made, free.
 
-## Switch Hub preparation (0.3)
+## Switch Game Hub integration (0.3)
 
-The manifest follows schema v1; the Switch listing is deliberately disabled until
-the new build has been validated in a real Hub launch. The same-origin Switch Hub
+The current manifest follows schema v1, opts in to the public Switch Game Hub,
+and declares profile saves, native keyboard navigation and six optional
+achievements. The game can also be played standalone. The Hub listing does
+not imply inclusion in Benny's Hub. The same-origin Switch Hub
 bridge accepts scan, speech and display preferences, requests them at launch,
 uses a separate per-profile season key, sends completed-game milestone events,
 and provides a reversible Return to Hub action through Read / menu.
@@ -104,8 +108,9 @@ Run the desktop/mobile and same-origin host-fixture regression with
 Set `CHROME_PATH` to use an existing Chrome installation. Add section names
 to run part of it, for example `390 hub tavern`.
 The fixture validates the game's side of the bridge, not the deployed Hub or
-physical switches. Real Hub preview, acoustic checks, and physical-switch
-playtesting remain release gates before switching the manifest flag on.
+physical switches. The game is listed in the public Hub; acoustic checks and
+complete physical-switch playtesting are separate acceptance tasks. These
+features and automated tests do not establish formal accessibility conformance.
 
 ## Licence
 
