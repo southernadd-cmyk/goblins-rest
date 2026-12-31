@@ -185,7 +185,44 @@
       reserveGap: remaining === null ? null : Math.max(0, reserve - remaining)};
   }
 
-  const api = { TUNING, repWord, weekOf, daysToFeast, endingFor, supplierForecast };
+  // A tally compares completed ledgers only. Tribute is a transfer to the
+  // chest, not a trading expense, and unrecorded cash movements are not profit.
+  const NET_FIELDS = ['takings', 'costs', 'wages', 'upkeep'];
+  const validLedger = row => row && NET_FIELDS.every(k =>
+    Number.isSafeInteger(row[k]) && row[k] >= 0);
+  const ledgerNet = row => row.takings - row.costs - row.wages - row.upkeep;
+
+  function dayLedger(history, day, ledger) {
+    if (!Number.isSafeInteger(day) || day < 1 || !validLedger(ledger))
+      return {history: [], comparison: null};
+    const copy = (d, row) => ({day: d, ...Object.fromEntries(NET_FIELDS.map(k => [k, row[k]]))});
+    const today = copy(day, ledger);
+    const old = Array.isArray(history) ? history.find(row => row && row.day === day - 1 && validLedger(row)) : null;
+    if (!old || day === 1) return {history: [today], comparison: null};
+    const previous = copy(day - 1, old);
+    const delta = ledgerNet(today) - ledgerNet(previous);
+    const changes = NET_FIELDS.map(key => {
+      const difference = today[key] - previous[key];
+      return {key, difference, effect: key === 'takings' ? difference : -difference};
+    }).filter(change => change.difference !== 0);
+    // Pick the strongest actual contribution in the direction of the net
+    // change, not a guessed cause such as popularity or hidden customer demand.
+    const main = changes.filter(c => Math.sign(c.effect) === Math.sign(delta))
+      .sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect))[0] || null;
+    return {history: [previous, today], comparison: {delta, main, changes}};
+  }
+
+  function ledgerComparisonText(comparison) {
+    if (!comparison) return '';
+    const {delta, main, changes} = comparison;
+    if (!delta) return changes.length ? 'Same as yesterday; ledger changes offset.' : 'Same as yesterday; no ledger changes.';
+    const direction = delta > 0 ? 'Up' : 'Down';
+    const factor = main.key.charAt(0).toUpperCase() + main.key.slice(1);
+    return direction + ' ' + Math.abs(delta) + ' from yesterday. ' + factor + ' ' +
+      Math.abs(main.difference) + (main.difference > 0 ? ' higher.' : ' lower.');
+  }
+
+  const api = { TUNING, repWord, weekOf, daysToFeast, endingFor, supplierForecast, dayLedger, ledgerComparisonText };
   root.GR_RULES = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

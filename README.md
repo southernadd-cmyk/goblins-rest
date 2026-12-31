@@ -53,6 +53,8 @@ locked in before shopping and stays the same through service.
 
 Supplier choices now show post-purchase stock and cash, a reserve for current wages/upkeep, and any remaining plain-goods shortfall **only** when a hired helper has announced the day’s regulars. Specials and later trade can change demand; the reserve is a pre-trade estimate, not a guaranteed nightly balance. Improvement previews show estimated payback and remaining trading days.
 
+From the second recorded trading day, the tally compares net before tribute with yesterday and names the biggest recorded contributor to the change (takings, costs, wages or upkeep). This is a ledger comparison, not a prediction or a cash-balance calculation. Older saves begin comparison once two consecutive tallies have been recorded.
+
 Banked shards cannot be taken back, so choosing an amount opens a short review
 first: the chest before and after, what is left, and any reserve shortfall. It
 starts on Back, and only its own Bank choice moves the shards. A press that
