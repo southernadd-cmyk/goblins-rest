@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="tavern.css">
 <link id="reading-layout" rel="stylesheet" media="(max-width: 51.25em), (max-height: 37.5em)" href="reflow.css">
 </head>
-<body>
+<body class="title-context">
 <header>
   <span class="brand">The Goblin's Rest</span>
   <span class="stat" id="h-day">Day <b>1</b></span>
@@ -84,6 +84,9 @@ function freshState(){
   };
 }
 let S = freshState();
+// The title and its auxiliary screens have no loaded campaign. Do not
+// expose fresh (or last-played) figures as if they belonged to a saved season.
+let titleContext = true;
 const settings = { mode:'auto', interval:2000, speech:true, lighting:true, sound:true, music:true, volume:0.8, scanTick:false, paused:false, spaceBrake:true, inputSensitivity:50, waitForSpeech:false, parking:'off', loopsBeforeParking:2, voiceName:null, voiceIndex:-1, rate:1.02, pitch:1, speechVolume:1 };
 try{
   const savedSettings = JSON.parse(localStorage.getItem('goblins-rest-settings')||'null');
@@ -704,6 +707,9 @@ function story(phase, html, patrons, restoring=false){
     }
     if(/Daytime/.test(phase)){ sfx('door'); if(!reducedMotion) FX.doorUntil=performance.now()+1400; }
   }
+  if(phase==='The Goblin\'s Rest') titleContext=true;
+  else if(!['How to play','New season','Settings','Regulars handbook','Read screen','Read / menu','Leave the Rest'].includes(phase)) titleContext=false;
+  document.body.classList.toggle('title-context',titleContext);
   document.body.classList.toggle('title-mode', phase==='The Goblin\'s Rest');
   document.body.classList.toggle('tally-mode', / · Tally$/.test(phase));
   document.body.classList.toggle('review-mode', ['Read screen','Read / menu','Leave the Rest'].includes(phase));
@@ -969,18 +975,18 @@ function settingsScreen(back){
     S.patrons);
   setChoices([
     ...(GRHub.nativeKeyboard?[]:[{label:'Scanning: '+(settings.mode==='auto'?'one switch auto':'two switches manual'),
-     sub:'Tap to switch mode',
+     sub:'Select to switch mode',
      preview: settings.mode==='auto'
        ? 'Now: wait for the highlight and press your switch to choose. Change to manual scanning only if you use two switches.'
        : 'Now: Next switch moves the highlight and Select switch chooses. Change to one-switch automatic scanning.',
      action:()=>{ settings.mode = settings.mode==='auto'?'manual':'auto'; settings.paused=false; shareScan({autoScan:settings.mode==='auto'}); settingsScreen(back); }},
-    {label:'Scan speed: '+(settings.interval/1000)+' seconds', sub:'Tap to change',
+    {label:'Scan speed: '+(settings.interval/1000)+' seconds', sub:'Select to change',
      preview:'Changes the scan interval. Slower is calmer. The game never hurries you either way.',
      action:()=>{ settings.interval=GRHub.active?(settings.interval%5000)+1000:(settings.interval===1200?2000:(settings.interval===2000?3000:1200)); shareScan({scanInterval:settings.interval}); settingsScreen(back); }}]),
-    {label:'Speech: '+(settings.speech?'on':'off'), sub:'Tap to switch',
+    {label:'Speech: '+(settings.speech?'on':'off'), sub:'Select to switch',
      preview:'Hear new story screens and short choice labels. Repeat the story from Read / menu. Tavern sound dips during speech.',
      action:()=>{ settings.speech=!settings.speech; shareVoice({ttsEnabled:settings.speech}); settingsScreen(back); }},
-    {label:'Sound: '+(settings.sound?'on':'off'), sub:settings.sound?'Tap to mute everything':'Tap for tavern sound',
+    {label:'Sound: '+(settings.sound?'on':'off'), sub:settings.sound?'Select to mute sound':'Select for tavern sound',
      preview:'Tavern murmur, fire, rain, coins, bells and stings, all made in the browser. '+
        (settings.sound?'One press mutes all of it. Speech is separate.':'Sound is off. Speech still works.'),
      action:()=>{ settings.sound=!settings.sound; saveSettings();
@@ -1006,7 +1012,7 @@ function settingsMore(back){
      action:()=>{ settings.music=!settings.music; saveSettings();
        if(window.GRSound){ GRSound.unlock(); GRSound.music(settings.music && document.body.classList.contains('title-mode')); GRSound.refresh(); }
        settingsMore(back); }},
-    {label:'Volume: '+Math.round(settings.volume*100)+'%', sub:'Tap to change',
+    {label:'Volume: '+Math.round(settings.volume*100)+'%', sub:'Select to change',
      preview:'Cycles quiet, medium, full. Applies to ambience, music and event sounds. Speech volume is your device setting.',
      action:()=>{ settings.volume = settings.volume<0.5?0.8:(settings.volume<0.95?1:0.35); saveSettings();
        if(window.GRSound){ GRSound.unlock(); GRSound.refresh(); sfx('sale',12); }
@@ -1014,7 +1020,7 @@ function settingsMore(back){
     {label:'Scan tick: '+(settings.scanTick?'on':'off'), sub:'Soft wooden tick as choices light',
      preview:'Off by default. A very quiet tick each time the highlight moves, for players who like an audible scan rhythm.',
      action:()=>{ settings.scanTick=!settings.scanTick; saveSettings(); settingsMore(back); }},
-    {label:'Lighting: '+(settings.lighting?'on':'off'), sub:'Tap to switch',
+    {label:'Lighting: '+(settings.lighting?'on':'off'), sub:'Select to switch',
      preview:'Warm lantern light and shadow in the room picture. Off gives a brighter, plainer picture. Words and choices stay the same either way.',
      action:()=>{ settings.lighting=!settings.lighting; saveSettings(); drawRoom(); settingsMore(back); }},
     {label:'Standing price policy: '+S.policy, sub:'Routine serving default',
