@@ -119,3 +119,120 @@ html[data-motion="reduced"] *{animation:none!important;transition:none!important
   header .chestbar{border-color:CanvasText}
   header .chestbar i{forced-color-adjust:none;background:Highlight}
 }
+
+/* Innkeeper's counter. The original pixel-art room is untouched; a paper
+   daybook, slate and wooden order slips belong to the same painted tavern.
+   Inset trim is deliberately geometry-neutral so the existing responsive
+   story paging and stable choice dock retain their space. */
+:root{
+  --ledger-paper:#f2e1bb;
+  --ledger-ink:#342314;
+  --ledger-rule:#ad8150;
+  --ledger-red:#7a3926;
+  --counter:#522f17;
+  --counter-brass:#cb9a53;
+}
+header{
+  background:linear-gradient(180deg,#422817,#2c180e);
+  box-shadow:inset 0 -3px #b58346,inset 0 1px #674126;
+  font-variant-numeric:tabular-nums;
+}
+header .stat{position:relative}
+header .stat:not(:last-child)::after{
+  position:absolute;right:-.55rem;top:.2em;bottom:.2em;
+  content:"";border-right:1px solid #977143;
+}
+header .chestbar{
+  background:#261a14;border-color:#c79a5c;box-shadow:inset 1px 1px #0e0905;
+}
+header .chestbar i{
+  background:repeating-linear-gradient(90deg,#ffd66e 0 9px,#e2ae52 9px 11px);
+}
+body:not(.title-mode) #story{
+  color:var(--ledger-ink);
+  background:
+    linear-gradient(90deg,#7b472b22 0,transparent 8%,transparent 96%,#7b472b18 100%),
+    repeating-linear-gradient(0deg,transparent 0 26px,#9e76430b 26px 27px),
+    var(--ledger-paper);
+  box-shadow:inset 4px 0 #6b3d24,inset 8px 0 #b98956,inset -3px 0 #ac7b48,
+    inset 0 3px #c39962,inset 0 -3px #9b6d44;
+}
+body:not(.title-mode) #phase{
+  color:#643b23;
+  font-weight:700;
+  letter-spacing:.035em;
+  border-bottom:1px solid #b58b56;
+}
+body:not(.title-mode) #story h1{
+  color:#64331f;
+  text-shadow:0 1px #fff4d6;
+}
+body:not(.title-mode) #storybody>:not(:first-child):is(h1){border-color:var(--ledger-rule)}
+body:not(.title-mode) #story .tally-page{color:#694322}
+body:not(.title-mode) .tutorial-note{
+  background:#fdf0ca;color:#362314;box-shadow:inset 3px 0 #a3652e;
+}
+#dock{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 158px,#29180c 158px 160px,#ad783e 160px 161px),
+    linear-gradient(#976333 0 5px,#6e421f 5px,#4b2d16 100%);
+  box-shadow:inset 0 2px #e0ab62,inset 0 -3px #2b180e;
+}
+#preview{
+  background:linear-gradient(140deg,#243e33,#112b24);
+  border-color:#2b190f;border-radius:0;
+  box-shadow:inset 0 0 0 1px #71927d;
+  color:#f5f6e4;
+}
+#preview b{color:#ffe19b}
+button.choice{
+  position:relative;
+  border-radius:0;
+  border-color:#311b0c;
+  background:linear-gradient(140deg,#e8c892,#cfaa73);
+  color:#2e200f;
+  box-shadow:inset 0 0 0 2px #996338,inset 0 0 0 4px #f2d8a5,0 3px 0 #25160b;
+}
+button.choice small{color:#624321}
+button.choice.tool{
+  background:linear-gradient(135deg,#59402d,#34241a);
+  color:#fff2d2;
+  box-shadow:inset 0 0 0 2px #a77d4b,0 3px 0 #25160b;
+}
+button.choice.tool small{color:#efd6ab}
+button.choice.hl{
+  background:var(--gold);color:#201507;border-color:#201507;
+  outline:4px solid #fff;outline-offset:0;
+  box-shadow:inset 0 0 0 2px #684719;
+}
+button.choice.hl small{color:#39270f}
+button.choice.hl::after{
+  content:"";position:absolute;left:calc(50% - 5px);top:-10px;
+  border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:6px solid #fff;
+  pointer-events:none;
+}
+footer{background:#2c180e;color:#f0d4a8;box-shadow:inset 0 1px #b58346}
+footer b{color:#fff3d6}
+body.paged-story main{background:var(--counter)}
+
+html[data-contrast="high"] body:not(.title-mode) #story,
+html[data-contrast="high"] #dock,html[data-contrast="high"] header,
+html[data-contrast="high"] footer,html[data-contrast="high"] #preview{
+  background:#000;color:#fff;box-shadow:none;
+}
+html[data-contrast="high"] body:not(.title-mode) :is(#phase,#story h1,#story p,#story .tally-page){
+  color:#fff;text-shadow:none;
+}
+html[data-contrast="high"] body:not(.title-mode) .tutorial-note{background:#000;color:#fff;box-shadow:none}
+html[data-contrast="high"] button.choice:not(.hl){background:#000;color:#fff;border-color:#fff;box-shadow:none}
+html[data-contrast="high"] button.choice:not(.hl) small{color:#fff}
+html[data-highlight="cyan"] button.choice.hl{background:#4ff3ff;color:#001219}
+html[data-highlight="white"] button.choice.hl{background:#fff;color:#000;outline-color:#000;box-shadow:0 0 0 8px #fff}
+html[data-highlight="pink"] button.choice.hl{background:#ff99d8;color:#210015}
+@media (forced-colors:active){
+  html body #choices button.choice.hl::after{border-top-color:Highlight;forced-color-adjust:none}
+  body:not(.title-mode) #story{box-shadow:none;text-shadow:none}
+  body:not(.title-mode) #story h1{text-shadow:none}
+  header .chestbar i{background:Highlight}
+}
