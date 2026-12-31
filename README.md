@@ -80,7 +80,11 @@ dealing with stands at the bar, the window keeps the time of day, and shelves,
 chest and till show the real numbers. The room also previews the highlighted
 choice: a building appears in its slot, stock fills its shelf, the shards for a
 sale are laid on the bar. A choice sets this with `show`; it never changes the
-game. Reduced motion keeps the picture still.
+game. The reading area is an ink-on-parchment innkeeper’s daybook beside the
+original room; the forecast, order slips and utility choices sit along a wooden
+counter. The scan outline and pointer identify the current choice, while story
+paging and enlarged-text reflow remain available. Reduced motion keeps the
+picture still.
 
 ## Balance
 
@@ -109,7 +113,9 @@ its morning checkpoint. Starting a replacement season requires confirmation.
 
 Run the desktop/mobile and same-origin host-fixture regression with
 `python tests/playtest-regression.py` after installing Playwright and Chromium.
-Set `CHROME_PATH` to use an existing Chrome installation. Add section names
+Use `node --test tests/supplier-forecast.test.cjs tests/daily-ledger.test.cjs`
+for the purchasing forecast and day-on-day ledger calculations.
+Set `CHROME_PATH` to use an existing Chrome installation for the browser test. Add section names
 to run part of it, for example `390 hub tavern`.
 The fixture validates the game's side of the bridge, not the deployed Hub or
 physical switches. The game is listed in the public Hub; acoustic checks and
