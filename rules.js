@@ -166,7 +166,26 @@
     return 'dance';
   }
 
-  const api = { TUNING, repWord, weekOf, daysToFeast, endingFor };
+  // Forecast only public stock, cash and normal one-item requests that
+  // a helper has already revealed. No roster, randomness or mutable state.
+  function supplierForecast({shelves, shards, cat = null, qty = 0, cost = 0,
+                             knownRequests = null, wage = 0, upkeep = 0}) {
+    const categories = ['food', 'gear', 'curios'];
+    const affordable = shards >= cost;
+    const after = Object.fromEntries(categories.map(k =>
+      [k, shelves[k] + (affordable && cat === k ? qty : 0)]));
+    const remaining = affordable ? shards - cost : null;
+    const reserve = wage + upkeep;
+    const demand = knownRequests === null ? null : Object.fromEntries(categories.map(k =>
+      [k, knownRequests.filter(request => request === k).length]));
+    const shortage = demand === null ? null : Object.fromEntries(categories.map(k =>
+      [k, Math.max(0, demand[k] - after[k])]));
+    return {affordable, after, remaining, reserve, demand, shortage,
+      free: remaining === null ? null : Math.max(0, remaining - reserve),
+      reserveGap: remaining === null ? null : Math.max(0, reserve - remaining)};
+  }
+
+  const api = { TUNING, repWord, weekOf, daysToFeast, endingFor, supplierForecast };
   root.GR_RULES = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
