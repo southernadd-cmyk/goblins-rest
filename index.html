@@ -520,7 +520,7 @@ function renderChoices(rebuild=false){
     box.replaceChildren();
     choices.forEach((c,i)=>{
       const b=document.createElement('button');
-      b.className='choice'+(i===hl?' hl':'');
+      b.className='choice'+(/^(?:Read \/ menu|More choices|(?:Next|First|Previous|Repeat) (?:story )?page|Back(?: |$)|Settings$|Cancel$)/.test(c.label)?' tool':'')+(i===hl?' hl':'');
       b.type='button';
       if(!GRHub.nativeKeyboard) b.setAttribute('role','option');
       b.appendChild(document.createTextNode(c.label));

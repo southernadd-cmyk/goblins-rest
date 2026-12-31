@@ -92,3 +92,7 @@ body.paged-story #storybody{display:flow-root}
   #roomwrap{container-type:size}
   @container (height < 4.5rem){#roomwrap canvas{visibility:hidden}}
 }
+/* The daybook remains parchment in reflow; the compact layout is unchanged. */
+body:not(.title-mode) #story{background-color:var(--ledger-paper)}
+header .stat:not(:last-child)::after{display:none}
+html[data-contrast="high"] body:not(.title-mode) #story{background:#000;color:#fff}
