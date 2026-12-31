@@ -77,6 +77,13 @@ def play(page, viewport, url):
     pick('Hire Midge')
     expect(choices.filter(has_text='Stew, ale and chickens')).to_contain_text('16 shards')
     expect(preview).to_contain_text('Adds 7 food')
+    expect(preview).to_contain_text('now 9')
+    expect(preview).to_contain_text('Pay 16 shards')
+    expect(preview).to_contain_text('54 shards left')
+    expect(preview).to_contain_text('Reserve 4 for wages and upkeep')
+    expect(preview).to_contain_text('Plain requests still short: 1 curios')
+    expect(story).to_contain_text('Plain requests if all buy')
+    expect(choices.filter(has_text='Maps, charms and a crown')).to_have_attribute('aria-description',re.compile('All forecast plain requests covered'))
     pick('Stew, ale and chickens')
     pick("Hero's breakfast")
     pick("Serve Hero's breakfast")
@@ -206,6 +213,7 @@ def play(page, viewport, url):
     pick('Open tomorrow')
     expect(choices.filter(has_text='Swords, rope and grapples')).to_contain_text('16 shards (discounted)')
     expect(choices.filter(has_text='Stew, ale and chickens')).to_contain_text('6 shards (discounted)')
+    expect(choices.filter(has_text='Stew, ale and chickens')).to_have_attribute('aria-description',re.compile('Pay 6 shards.*Villain supply deal: 10 shards off'))
     pick('Swords, rope and grapples')
     expect(story).to_contain_text('Shards: 23')
     assert not errors, errors
@@ -317,6 +325,8 @@ def check_hub(browser, base):
     page.evaluate("launch('invalid')")
     expect(story).to_contain_text('no valid save profile')
     frame.locator('body').evaluate("el=>{el.tabIndex=-1;el.focus()}");pick('Open the tavern');pick('Hire nobody')
+    expect(story).to_contain_text('No helper forecast')
+    expect(choices.filter(has_text='Stew, ale and chickens')).to_have_attribute('aria-description',re.compile('Demand unknown'))
     assert page.evaluate("localStorage.getItem('goblins-rest-save')") is None
     assert page.evaluate('(k)=>JSON.parse(localStorage.getItem(k)).shards',key)==70
     page.close()

@@ -1102,12 +1102,40 @@ function morningSupplier(resumed){
   }
   helperLines += helperWarning();
   if(S.displayed.length) helperLines += '<p>Displayed trophies draw the right eyes: '+S.displayed.map(d=>d.name).join(', ')+'.</p>';
+  // The helper already announces these arrivals. Without a helper we
+  // intentionally do not use the locked roster for the shopping forecast.
+  const knownRequests = S.helper ? todaysCustomers().map(c=>c.cat) : null;
+  const wage = S.helper ? TUNING.helpers[S.helper.id].wage : 0;
+  const upkeep = baseStats().upkeep;
+  const forecast = (cat=null,qty=0,cost=0) => window.GR_RULES.supplierForecast({
+    shelves:S.shelves, shards:S.shards, cat, qty, cost, knownRequests, wage, upkeep
+  });
+  const baseForecast = forecast();
+  const stockList = values=>['food','gear','curios'].map(k=>values[k]+' '+k).join(', ');
+  const demandLine = baseForecast.demand === null
+    ? '<p>No helper forecast: today’s requests are unknown before opening.</p>'
+    : '<p><b>Plain requests if all buy:</b> '+stockList(baseForecast.demand)+
+      '. Specials may change this.</p>';
+  function shoppingBudget(f){
+    const gap = f.reserveGap;
+    const cash = f.remaining+' shards left.';
+    if(!f.reserve)return cash+' No wages or upkeep.';
+    return cash+' Reserve '+f.reserve+' for wages and upkeep. '+(gap
+      ? gap+' short before trading.' : f.free+' free before trade and tribute.');
+  }
+  function shoppingCoverage(f){
+    if(f.shortage===null)return ' Demand unknown.';
+    const gaps = Object.keys(f.shortage).filter(k=>f.shortage[k]>0)
+      .map(k=>f.shortage[k]+' '+k);
+    return gaps.length ? ' Plain requests still short: '+gaps.join(', ')+'.'
+      : ' All forecast plain requests covered.';
+  }
   const regulars = S.day%2 ? ['rivet','midge'] : ['gristle','pip'];
   story('Day '+S.day+' · Morning',
     '<h1>The supplier\'s cart</h1>'+
     '<p>Week '+weekOf(S.day)+' of six. '+(resumed?'Morning restored. ':'')+
     'You have <b>'+S.shards+' shards</b> and '+S.shelves.food+' food, '+S.shelves.gear+' gear, '+
-    S.shelves.curios+' curios.</p>'+buildLine+promiseLines+helperLines+
+    S.shelves.curios+' curios.</p>'+buildLine+promiseLines+helperLines+demandLine+
     (S.day===1?'<p>Buy food for Rivet’s special or use your stock.</p>':
       '<p>Buy one lot, or keep your shards and trust the shelves.</p>'),
     regulars);
@@ -1116,9 +1144,13 @@ function morningSupplier(resumed){
       + (S.helper && S.helper.id==='midge' && lot.cat==='food' ? 1 : 0)
       + (S.helper && S.helper.id==='pip' && lot.cat==='gear' ? 1 : 0) + (has('cellar') ? 1 : 0);
     const lotCost = supplierLotCost(lot);
-    const afford = S.shards>=lotCost;
+    const f = forecast(lot.cat,qty,lotCost);
+    const afford = f.affordable;
     return {label:lot.label, show:{stock:lot.cat,qty}, sub:lotCost+' shards'+(S.politics.supplyDeal?' (discounted)':'')+' · '+qty+' '+lot.cat,
-      preview:(afford?'':'You cannot afford this lot. ')+lot.preview.replace(/^Adds \d+ /,'Adds '+qty+' ')+(S.politics.supplyDeal?' Villain supply deal: 10 shards off this lot.':'')+' Pay '+lotCost+' shards. '+(afford?(S.shards-lotCost)+' shards left.':'You need '+(lotCost-S.shards)+' more shards.'),
+      preview:(afford
+        ? 'Adds '+qty+' '+lot.cat+' (now '+f.after[lot.cat]+'). Pay '+lotCost+' shards. '+shoppingBudget(f)+shoppingCoverage(f)
+        : 'You cannot afford this lot. You need '+(lotCost-S.shards)+' more shards.')+
+        (S.politics.supplyDeal?' Villain supply deal: 10 shards off this lot.':''),
       action:()=>{
         if(!afford){ morningRefused(lot); return; }
         S.shards-=lotCost; ledger('costs',lotCost); sfx('spend'); if(S.politics.supplyDeal)S.politics.supplyDeal=false; S.shelves[lot.cat]+=qty;
@@ -1129,7 +1161,8 @@ function morningSupplier(resumed){
       }};
   });
   list.push({label:'Buy nothing', sub:'Keep your '+S.shards+' shards',
-    preview:'Trust the shelves as they are. Empty shelves turn customers away, and turned-away regulars remember.',
+    preview:'Keep food '+S.shelves.food+', gear '+S.shelves.gear+', curios '+S.shelves.curios+
+      '. '+shoppingBudget(baseForecast)+shoppingCoverage(baseForecast),
     action:()=>{ S.dayLog.push('Bought nothing from the supplier.');
       result('Day '+S.day+' · Morning','<h1>Shards kept</h1><p>The supplier shrugs, feeds a chicken, and rolls on. '+
         'The shelves will have to do: food '+S.shelves.food+', gear '+S.shelves.gear+', curios '+S.shelves.curios+'.</p>',
@@ -2110,7 +2143,8 @@ function night(){
     return {
     label:imp.label+': '+imp.cost+' shards', show:{build:imp.id}, sub:b.slot+' slot · upkeep '+b.upkeep+' a night',
     preview:(S.shards<imp.cost?'You cannot afford this yet. ':'')+imp.preview+
-      ' Pays for itself in '+b.payback+'. Upkeep '+b.upkeep+' shards a night. Ready tomorrow morning. You would have '+(S.shards-imp.cost)+' shards left.',
+      ' Payback estimate: '+b.payback+'. '+(SEASON_DAYS-S.day)+' trading days left from tomorrow. Upkeep '+b.upkeep+
+      ' shards a night. '+(S.shards>=imp.cost?(S.shards-imp.cost)+' shards left.':'Need '+(imp.cost-S.shards)+' more shards.'),
     action:()=>{ if(S.shards<imp.cost) return shortShards(imp.cost,night);
       if(S.construction) return shortShards(0,night);
       S.shards-=imp.cost; ledger('costs',imp.cost);
