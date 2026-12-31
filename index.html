@@ -72,7 +72,7 @@ function freshState(){
     patrons:[], phase:'title', dayLog:[], eventsDone:[], threads:{},
     knownTastes:{}, dayGuests:null, special:null, tension:0, tensionChoice:null,
     ledger:{takings:0,costs:0,wages:0,upkeep:0,tribute:0},
-    ledgerTotals:{takings:0,costs:0,wages:0,upkeep:0,tribute:0},
+    ledgerTotals:{takings:0,costs:0,wages:0,upkeep:0,tribute:0}, recentLedgers:[],
     favours:{heroes:0,villains:0,court:0}, debts:[], construction:null,
     politics:{protection:false,supplyDeal:false,exclusiveSide:null,exclusiveDay:0,monopoly:false},
     specialSoldToday:0, policy:'ask', tutorial:true, seenNotes:{}, evidence:0, ownerDebts:[], confronted:[], helperStole:false,
@@ -2375,13 +2375,18 @@ function tally(){
       }
     }
   }
+  // Store only the previous and current completed ledgers. Reopening the tally
+  // or resuming a saved day is idempotent; legacy saves have no invented history.
+  const daily=window.GR_RULES.dayLedger(S.recentLedgers,S.day,S.ledger);
+  S.recentLedgers=daily.history;
+  const trend=window.GR_RULES.ledgerComparisonText(daily.comparison);
   const diff=S.shards-S.startShards;
   const diffText = diff>0 ? 'up '+diff : (diff<0 ? 'down '+(-diff) : 'level');
   const last = S.day>=SEASON_DAYS;
   const phase='Day '+S.day+' · Tally';
   const patrons=['rivet','gristle','marquis'];
   const summary='<h1>Day '+S.day+' counted</h1>'+
-    '<p><b>Net before tribute: '+(S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep)+' shards.</b></p>'+
+    '<p><b>Net before tribute: '+(S.ledger.takings-S.ledger.costs-S.ledger.wages-S.ledger.upkeep)+' shards.</b>'+(trend?' <span class="ledger-trend">'+escapeHtml(trend)+'</span>':'')+'</p>'+
     '<p>Takings '+S.ledger.takings+' · costs '+S.ledger.costs+' · wages '+S.ledger.wages+
     ' · upkeep '+S.ledger.upkeep+' · banked '+S.ledger.tribute+'</p>'+
     '<p>In hand: <b>'+S.shards+' shards</b> ('+diffText+' today). Chest: <b>'+S.chest+'/'+TRIBUTE_TARGET+'</b>.</p>'+

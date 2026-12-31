@@ -141,6 +141,9 @@ def play(page, viewport, url):
     pick('Bank 25 shards')
     expect(story).to_contain_text('Net before tribute')
     expect(story).to_contain_text('25/300')
+    expect(story.locator('.ledger-trend')).to_have_count(0)
+    day1=page.evaluate("JSON.parse(localStorage.getItem('goblins-rest-save')).recentLedgers")
+    assert len(day1)==1 and day1[0]['day']==1, day1
     no_scroll()
     when_focused=choices.filter(has_text=re.compile('^Day details'))
     expect(selected).to_contain_text('Open tomorrow')
@@ -191,6 +194,13 @@ def play(page, viewport, url):
     settle(page)
     pick('Bank 50 shards')
     expect(story).to_contain_text('85/300')
+    trend=story.locator('.ledger-trend').inner_text()
+    assert 'from yesterday' in trend or 'Same as yesterday' in trend, trend
+    days=page.evaluate("JSON.parse(localStorage.getItem('goblins-rest-save')).recentLedgers")
+    assert days[0]==day1[0] and days[1]['day']==2, days
+    net=lambda l:l['takings']-l['costs']-l['wages']-l['upkeep']
+    delta=net(days[1])-net(days[0])
+    assert trend.startswith(('Up '+str(delta)) if delta>0 else ('Down '+str(-delta)) if delta<0 else 'Same'), trend
     no_scroll()
     pick('Day details')
     no_scroll()
@@ -210,6 +220,8 @@ def play(page, viewport, url):
     pick('Resume the season')
     expect(story).to_contain_text('Day 2 counted')
     expect(story).to_contain_text('85/300')
+    expect(story.locator('.ledger-trend')).to_have_text(trend)
+    assert page.evaluate("JSON.parse(localStorage.getItem('goblins-rest-save')).recentLedgers")==days
     pick('Open tomorrow')
     expect(choices.filter(has_text='Swords, rope and grapples')).to_contain_text('16 shards (discounted)')
     expect(choices.filter(has_text='Stew, ale and chickens')).to_contain_text('6 shards (discounted)')
