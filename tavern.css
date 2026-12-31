@@ -24,9 +24,10 @@ header #h-tribute{margin-left:auto}
 header .chestbar{display:inline-block;vertical-align:middle;width:92px;height:13px;margin:0 .45rem;
   background:var(--night);border:2px solid #c9a86a;overflow:hidden}
 header .chestbar i{display:block;height:100%;background:var(--gold)}
-body.title-mode header{display:none}
-body.title-mode main{grid-row:2}
-body.title-mode footer{grid-row:3}
+/* Header numbers belong to a loaded campaign, not to title-origin menus. */
+body.title-context header{display:none}
+body.title-context main{grid-row:2}
+body.title-context footer{grid-row:3}
 
 main{display:grid;grid-template-areas:"room story" "dock dock";
   grid-template-columns:minmax(0,3fr) minmax(24rem,2fr);grid-template-rows:minmax(0,1fr) auto;
