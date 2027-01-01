@@ -53,6 +53,7 @@
 <div class="sr" id="sr-live" aria-live="assertive"></div>
 <script src="hub-bridge.js"></script>
 <script src="rules.js"></script>
+<script src="season-records.js"></script>
 <script src="sprites.js"></script>
 <script src="tavern.js"></script>
 <script>
@@ -63,7 +64,7 @@ const TRIBUTE_TARGET = TUNING.tributeTarget;
 const SEASON_DAYS = TUNING.seasonDays;
 function freshState(){
   return {
-    version:2,
+    version:2, seasonId:GRRecords.newId(),
     day:1, shards:TUNING.startShards, startShards:TUNING.startShards, chest:0,
     shelves:Object.assign({}, TUNING.startShelves),
     rep:{heroes:0, villains:0},
@@ -146,6 +147,15 @@ function loadSave(){
   try{ return JSON.parse(localStorage.getItem(GRHub.saveKey)||'null'); }catch(e){ return null; }
 }
 function clearSave(){ if(GRHub.saveKey)try{ localStorage.removeItem(GRHub.saveKey); }catch(e){} }
+function seasonRecords(){try{return GRRecords.read(localStorage,GRHub.saveKey);}catch(e){return [];}}
+function keepSeasonRecord(friends){
+  const key=GRRecords.keyFor(GRHub.saveKey);
+  if(!key)return;
+  try{
+    const records=GRRecords.append(seasonRecords(),S,SEASON_DAYS,TRIBUTE_TARGET,friends);
+    localStorage.setItem(key,JSON.stringify(records));
+  }catch(e){}
+}
 function atTally(save){return save.checkpoint==='tally'||(!save.checkpoint&&save.tallyDoneDay===save.day);}
 
 function weekOf(day){ return window.GR_RULES.weekOf(day); }
@@ -708,7 +718,7 @@ function story(phase, html, patrons, restoring=false){
     if(/Daytime/.test(phase)){ sfx('door'); if(!reducedMotion) FX.doorUntil=performance.now()+1400; }
   }
   if(phase==='The Goblin\'s Rest') titleContext=true;
-  else if(!['How to play','New season','Settings','Regulars handbook','Read screen','Read / menu','Leave the Rest'].includes(phase)) titleContext=false;
+  else if(!['How to play','New season','Settings','Regulars handbook','Season records','Read screen','Read / menu','Leave the Rest'].includes(phase)) titleContext=false;
   document.body.classList.toggle('title-context',titleContext);
   document.body.classList.toggle('title-mode', phase==='The Goblin\'s Rest');
   document.body.classList.toggle('tally-mode', / · Tally$/.test(phase));
@@ -922,7 +932,7 @@ function startTitle(){
   if(resumable){
     list.push({label:'Resume the season', sub:(atTally(save)?'Tally of day ':'Morning of day ')+save.day+', week '+weekOf(save.day),
       preview:'Resume the last saved morning or completed tally with your stock, tribute and reputations intact.',
-      action:()=>{ S = Object.assign(freshState(), save); S.version=2; if(atTally(save))tally();else morning(true); }});
+      action:()=>{ S = Object.assign(freshState(), save); S.version=2; if(!GRRecords.validId(S.seasonId))S.seasonId=GRRecords.newId(); if(atTally(save))tally();else morning(true); }});
   }
   list.push({label: resumable?'Start a new season':'Open the tavern',
     sub:'Day 1 of '+SEASON_DAYS+', six weeks to the feast',
@@ -938,7 +948,24 @@ function startTitle(){
   list.push({label:'Settings', sub:'Scanning, speed and speech',
     preview:'One-switch auto scanning or two-switch manual, scan speed, and spoken choices. Settings are remembered.',
     action:()=>settingsScreen(startTitle)});
+  const records=seasonRecords();
+  if(records.length)list.push({label:'Season records', sub:'Last '+records.length+' completed '+(records.length===1?'season':'seasons'),
+    preview:'Read actual endings, tribute, earnings and friends from your completed seasons.',action:()=>showSeasonRecords(records)});
   setChoices(list);
+}
+function showSeasonRecords(records,page=0){
+  const r=records[page];
+  if(!r)return startTitle();
+  story('Season records','<h1>Season '+r.number+' · '+escapeHtml(ENDINGS[r.ending].title)+'</h1>'+
+    '<p>Tribute banked: <b>'+r.tribute+' of '+r.target+' shards.</b> Earned: <b>'+r.earned+' shards</b>.</p>'+
+    '<p>Legendary item presented: '+escapeHtml(r.prize||'none')+'.</p>'+
+    '<p>Friends of the house: '+(r.friends.length?r.friends.map(escapeHtml).join(', '):'none')+'.</p>'+
+    '<p>Record '+(page+1)+' of '+records.length+' · newest first.</p>',S.patrons);
+  const nav=[];
+  if(page+1<records.length)nav.push({label:'Older season',preview:'Read the next completed season.',action:()=>showSeasonRecords(records,page+1)});
+  if(page>0)nav.push({label:'Newer season',preview:'Read the more recent completed season.',action:()=>showSeasonRecords(records,page-1)});
+  nav.push({label:'Back to title',preview:'Return without changing your active season.',action:startTitle});
+  setChoices(nav);
 }
 function startNewSeason(confirm, guided){
   const begin=()=>{S=freshState();if(guided)S.tutorial=true;clearSave();morning();};
@@ -2507,6 +2534,7 @@ function feast(){
   }
 }
 function presentTribute(prizeName){
+  if(S.feastDone)return;
   S.prizeGiven=prizeName; S.feastDone=true; GRHub.unlock('season-complete'); if(prizeName&&S.chest>=TRIBUTE_TARGET)GRHub.unlock('royal-tribute');
   if(prizeName && S.chest>=TRIBUTE_TARGET) S.knownTastes.king=true;
   const id=window.GR_RULES.endingFor(S.chest, !!prizeName, S.rep, {heroes:S.favours.heroes,villains:S.favours.villains,court:S.favours.court,debts:S.debts});
@@ -2518,6 +2546,7 @@ function presentTribute(prizeName){
     ? S.improvements.map(x=>IMPROVEMENTS.find(i=>i.id===x).label.toLowerCase()).join(', ')
     : 'nothing but the original tables';
   const friends=Object.keys(CAST).filter(id2=>mem(id2).favours>=2).map(id2=>CAST[id2].name);
+  keepSeasonRecord(friends);
   story('The feast · Ending',
     '<h1>'+e.title+'</h1><p>'+e.text+'</p>'+
     '<p><b>Season counted.</b> Tribute banked: '+S.chest+' of '+TRIBUTE_TARGET+' shards. '+
