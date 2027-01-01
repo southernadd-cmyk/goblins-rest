@@ -585,7 +585,10 @@ def check_sale_and_reserve(browser,url):
     begin_service()
     pick('Accept all 3 offers')
     expect(story).to_contain_text('Served 3 customers')
-    assert page.evaluate('S')==individual
+    grouped=page.evaluate('S')
+    # Independent careers have distinct record IDs; every gameplay field must match.
+    assert grouped.pop('seasonId')!=individual.pop('seasonId')
+    assert grouped==individual
     assert page.evaluate("""()=>{
        const list=todaysCustomers();
        S.shelves[list[0].cat]=0;
