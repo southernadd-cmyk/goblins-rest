@@ -52,9 +52,9 @@ with sync_playwright() as p:
     try:
         ctx=browser.new_context(viewport={'width':1366,'height':900},reduced_motion='reduce')
         ctx.add_init_script("""Math.random=()=>0.99;
-           if(window!==window.top){window.spoken=[];window.voices=[{name:'Cloud',lang:'en-GB',localService:false}];
+           if(window!==window.top){window.spoken=[];window.spokenVoices=[];window.SpeechSynthesisUtterance=function(text){this.text=text};window.voices=[{name:'Cloud',lang:'en-GB',localService:false}];
            speechSynthesis.getVoices=()=>window.voices;
-           speechSynthesis.speak=u=>{window.spoken.push(u.text);setTimeout(()=>u.onend?.(),10)};
+           speechSynthesis.speak=u=>{window.spoken.push(u.text);window.spokenVoices.push(u.voice?.name);setTimeout(()=>u.onend?.(),10)};
            speechSynthesis.cancel=()=>{};}
         """)
         page=ctx.new_page();page.goto(base+'/switch/')
@@ -102,13 +102,21 @@ with sync_playwright() as p:
         frame=launch(True)
         expect(frame.locator('#hint')).to_contain_text('Offline speech unavailable')
         frame.locator('body').evaluate('el=>{el.tabIndex=-1;el.focus()}')
-        pick('Resume the season',True);expect(frame.locator('#storybody')).to_contain_text('Rivet is first')
+        pick('Resume the season',True);expect(frame.locator('#storybody')).to_contain_text('Morning restored')
         assert page.evaluate('(k)=>JSON.parse(localStorage.getItem(k))',KEY)==saved
         assert page.evaluate("words.length")==0
         # Wait for Speech really advances on a device with no local voice.
         selected=frame.locator('#choices button[aria-selected="true"]');expect(selected).to_have_count(1,timeout=6000)
         before=selected.inner_text();expect(selected).not_to_have_text(before,timeout=5000)
         assert frame.locator('body').evaluate('()=>spoken.length')==0
+        # A newly available local device voice must be used without altering
+        # the saved network preference; failure returns to the visual scanner.
+        assert frame.locator('body').evaluate("""()=>new Promise(resolve=>{
+          voices.push({name:'Device',lang:'en-GB',localService:true});
+          const preferred=window.__GR.settings.voiceName;
+          const started=speak('Offline device test',()=>resolve(spokenVoices.at(-1)==='Device'&&window.__GR.settings.voiceName===preferred));
+          if(!started)resolve(false);
+        })""")
         frame=launch(False,'f'*64);expect(frame.get_by_text(re.compile('downloaded game is incomplete'))).to_be_visible()
         page.evaluate('async n=>await(await caches.open(n)).delete("/goblins-rest/index.html")',name)
         frame=launch();expect(frame.get_by_text(re.compile('downloaded game is incomplete'))).to_be_visible()
