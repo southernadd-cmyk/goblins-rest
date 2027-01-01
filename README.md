@@ -110,10 +110,14 @@ Read / menu gives switch-operable pages of story and choice descriptions and can
 repeat information. Long decision screens give the story more room. Completed
 tallies are resumable without replaying the day; an unfinished day resumes from
 its morning checkpoint. Starting a replacement season requires confirmation.
+After finishing the feast, **Season records** on the title screen keeps the latest
+eight completed seasons for this profile, with the actual ending, tribute,
+earnings, legendary item and friends of the house. Browse without changing an
+active season. Abandoned or earlier unrecorded seasons are not counted.
 
 Run the desktop/mobile and same-origin host-fixture regression with
 `python tests/playtest-regression.py` after installing Playwright and Chromium.
-Use `node --test tests/supplier-forecast.test.cjs tests/daily-ledger.test.cjs`
+Use `node --test tests/supplier-forecast.test.cjs tests/daily-ledger.test.cjs tests/season-records.test.cjs`
 for the purchasing forecast and day-on-day ledger calculations.
 Set `CHROME_PATH` to use an existing Chrome installation for the browser test. Add section names
 to run part of it, for example `390 hub tavern`.

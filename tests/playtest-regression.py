@@ -585,7 +585,10 @@ def check_sale_and_reserve(browser,url):
     begin_service()
     pick('Accept all 3 offers')
     expect(story).to_contain_text('Served 3 customers')
-    assert page.evaluate('S')==individual
+    grouped=page.evaluate('S')
+    # Independent careers have distinct record IDs; every gameplay field must match.
+    assert grouped.pop('seasonId')!=individual.pop('seasonId')
+    assert grouped==individual
     assert page.evaluate("""()=>{
        const list=todaysCustomers();
        S.shelves[list[0].cat]=0;
@@ -1014,6 +1017,85 @@ def check_costly_choices(browser,url):
     print('PASS costly: two reviews, honest outcomes, nothing sold for nothing')
 
 
+def check_season_records(browser,base):
+    # Take a genuine morning checkpoint, set test-only end-of-season figures,
+    # and complete the actual tally/feast using the game UI.
+    page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+    page.goto(base+'/switch/')
+    frame=page.frame_locator('#game')
+    choices=frame.locator('#choices button')
+    selected=frame.locator('#choices button[aria-selected="true"]')
+    story=frame.locator('#storybody')
+    key=f'switch-hub-save-v1:{PROFILE_A}:the-goblins-rest:season'
+    recordkey=key+':records'
+    def focus(): frame.locator('body').evaluate("el=>{el.tabIndex=-1;el.focus()}")
+    def pick(label):
+        for _ in range(10):
+            target=label if choices.filter(has_text=re.compile('^'+re.escape(label))).count() else 'More choices'
+            for _ in range(8):
+                if selected.count() and selected.inner_text().startswith(target):break
+                page.keyboard.press('Space');page.wait_for_timeout(70)
+            expect(selected).to_have_text(re.compile('^'+re.escape(target)))
+            page.keyboard.press('Enter');page.wait_for_timeout(80)
+            if target==label:return
+        raise AssertionError(label)
+    def read(k):return page.evaluate('(k)=>JSON.parse(localStorage.getItem(k))',k)
+    def finish():
+        page.evaluate('id=>launch(id)',PROFILE_A)
+        expect(choices.filter(has_text=re.compile('^Resume the season'))).to_have_count(1)
+        focus();pick('Resume the season');pick('To the feast');pick('Present the tribute')
+        assert read(key) is None
+        pick('Back to title');expect(frame.locator('header')).to_be_hidden()
+    focus();pick('Open the tavern');pick('Hire nobody')
+    morning=read(key)
+    assert morning['day']==1 and read(recordkey) is None
+    def checkpoint(chest,prizes,earned,friend):
+        page.evaluate('''([k,c,p,e,f])=>{const s=JSON.parse(localStorage.getItem(k));Object.assign(s,{
+            day:12,tallyDoneDay:12,checkpoint:'tally',chest:c,prizes:p});
+            s.totals.earned=e;s.memory.rivet={favours:f,grudges:0,tab:0,visits:3};
+            localStorage.setItem(k,JSON.stringify(s));
+        }''',[key,chest,prizes,earned,friend])
+        return read(key)
+    first=checkpoint(300,['the moonlit signet'],480,3)
+    finish()
+    rows=read(recordkey)
+    assert len(rows)==1 and rows[0]['tribute']==300 and rows[0]['earned']==480
+    assert rows[0]['friends']==['Rivet'] and rows[0]['prize']=='the moonlit signet'
+    assert rows[0]['ending']=='neutral'
+    # Simulate a stale completed checkpoint reappearing; same run cannot count twice.
+    page.evaluate('([k,s])=>localStorage.setItem(k,JSON.stringify(s))',[key,first]);finish()
+    assert read(recordkey)==rows
+    # New season is independent. An abandoned new season changes no album.
+    pick('Open the tavern');pick('Hire nobody')
+    assert read(recordkey)==rows and read(key)['seasonId']!=first['seasonId']
+    checkpoint(120,[],215,0);finish()
+    rows=read(recordkey);assert [r['number'] for r in rows]==[2,1]
+    assert rows[0]['tribute']==120 and rows[0]['earned']==215 and rows[0]['ending']=='dance'
+    pick('Season records');expect(frame.locator('header')).to_be_hidden()
+    expect(story).to_contain_text('The dance');expect(story).to_contain_text('120 of 300');expect(story).to_contain_text('215 shards')
+    assert choices.count()<=6
+    pick('Older season');expect(story).to_contain_text('Neutral ground')
+    expect(story).to_contain_text('Rivet');expect(story).to_contain_text('480 shards')
+    pick('Newer season');expect(story).to_contain_text('The dance')
+    pick('Back to title')
+    for profile in (PROFILE_B,'invalid'):
+        page.evaluate('id=>launch(id)',profile)
+        expect(choices.filter(has_text=re.compile('^Open the tavern'))).to_have_count(1)
+        expect(choices.filter(has_text=re.compile('^Season records'))).to_have_count(0)
+    assert read('goblins-rest-save:records') is None
+    page.evaluate('id=>launch(id)',PROFILE_A)
+    expect(choices.filter(has_text=re.compile('^Open the tavern'))).to_have_count(1)
+    focus();pick('Open the tavern');pick('Hire nobody')
+    active=read(key)
+    page.evaluate('id=>launch(id)',PROFILE_A)
+    expect(choices.filter(has_text=re.compile('^Resume the season'))).to_have_count(1)
+    focus();pick('Season records');pick('Back to title')
+    assert read(key)==active and read(recordkey)==rows
+    assert page.evaluate('document.querySelector("iframe").contentDocument.documentElement.scrollWidth<=document.querySelector("iframe").contentWindow.innerWidth+1')
+    page.close()
+    print('PASS season records: two real feasts from seeded tally checkpoints, duplicate protection, separate profiles, active save unchanged, small viewport')
+
+
 # Name sections to run some of them, for example: 390 844 hub. No names runs everything.
 ONLY=set(sys.argv[1:])
 def wanted(name):return not ONLY or name in ONLY
@@ -1027,6 +1109,7 @@ with sync_playwright() as p:
         for viewport in [{'width':1366,'height':768}, {'width':390,'height':844}, {'width':360,'height':740}, {'width':844,'height':390}, {'width':320,'height':568}]:
             if wanted(str(viewport['width'])):play(browser.new_page(), viewport, url)
         if wanted('hub'):check_hub(browser, base)
+        if wanted('records'):check_season_records(browser, base)
         if wanted('sale'):check_sale_and_reserve(browser, url)
         if wanted('bank'):check_bank_review(browser, base, url)
         if wanted('costly'):check_costly_choices(browser, url)
