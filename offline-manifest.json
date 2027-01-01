@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "gameId": "the-goblins-rest",
+  "version": "61d626eea66aa641bc7115b667daefa9a6718ff47f522f819c2119758f7e848d",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "CREDITS.md",
+      "bytes": 1135,
+      "sha256": "e793ee3b94fd5434fc05a8e93374e1c866e292f7efa341fed86f22373023d2d3"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1073,
+      "sha256": "4a97afb535d274d5ca81b8af1ab3c823161045a5ffda1f9062e432a228765fb4"
+    },
+    {
+      "path": "favicon.ico",
+      "bytes": 5278,
+      "sha256": "fa3b03d19a543156a00dfbd1e3158963b1f05f387177da196330cef8cd9df171"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 523,
+      "sha256": "c9e922b45704eebf8cfdafa7ea0fa6e40239aae841146476cc2fd8fece294bac"
+    },
+    {
+      "path": "hub-bridge.js",
+      "bytes": 1810,
+      "sha256": "48976df54dc55be003051b123fc83e397c927b28ad2e3b26d0a81b004f9db069"
+    },
+    {
+      "path": "hub-cover.webp",
+      "bytes": 14564,
+      "sha256": "4bbfcb3d7045572f3ab65d0f872f022898a09be4d39f309a455a192f5ed9c3a6"
+    },
+    {
+      "path": "hub.config.json",
+      "bytes": 1523,
+      "sha256": "60c8e3c6a7a8268f02c3065dd0344c547cd05ec5df3bafcef14cc3c420e3e565"
+    },
+    {
+      "path": "index.html",
+      "bytes": 172950,
+      "sha256": "81c59ff26db1d5668a0ad67284d1e258d0ca96d032d2c09bf6a0ef7741bc64fe"
+    },
+    {
+      "path": "reflow.css",
+      "bytes": 5379,
+      "sha256": "fe972d6cc4523ccd47c09241ebf7a78d0628f071b39abee36bcd0b80bd4c5bdb"
+    },
+    {
+      "path": "rules.js",
+      "bytes": 13995,
+      "sha256": "2af337ba49e06b45b5c3dc9ce403e0e96247e5746096a9f956b7ab4197fb23a2"
+    },
+    {
+      "path": "season-records.js",
+      "bytes": 2148,
+      "sha256": "1726fc5ed46e63fe419f59275a52ce046d63c0ed7559ab28dd2c930c72c6a1a1"
+    },
+    {
+      "path": "sound.js",
+      "bytes": 13866,
+      "sha256": "0f7867fc7d4c31208d5e48fc930037d45890303f01ecb2b876ccefff71f0aa4e"
+    },
+    {
+      "path": "sprites.js",
+      "bytes": 47208,
+      "sha256": "97910d050f75763249ce1293cb08a21dcf7930d22a573c3d28931c1c2514f41a"
+    },
+    {
+      "path": "tavern.css",
+      "bytes": 12297,
+      "sha256": "a3df368889030193fb92bce18f3b649fa9e4e5a10f18a6a92c9cd6c20d36e155"
+    },
+    {
+      "path": "tavern.js",
+      "bytes": 27534,
+      "sha256": "d929a7951efb47c7b44a8ec96104c4410937f7f743dc4b26ea549fbb2089d254"
+    }
+  ],
+  "totalBytes": 321283
+}

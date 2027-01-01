@@ -19,3 +19,5 @@ jobs:
       - run: python tests/playtest-regression.py
       - run: node --test tests/supplier-forecast.test.cjs tests/daily-ledger.test.cjs tests/season-records.test.cjs
       - run: node sim.mjs 100
+      - run: node tools/generate-offline-manifest.cjs . the-goblins-rest CREDITS.md LICENSE favicon.ico favicon.svg hub-bridge.js hub-cover.webp hub.config.json index.html reflow.css rules.js season-records.js sound.js sprites.js tavern.css tavern.js && git diff --exit-code -- offline-manifest.json
+      - run: python tests/check-offline.py
