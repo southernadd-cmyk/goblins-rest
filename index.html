@@ -289,9 +289,28 @@ function stopSpeech(){
   try{if(!GRHub.speech()?.cancel(window)&&'speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
   if(window.GRSound)GRSound.duck(false);
 }
+// Offline snapshots use only device-local voices. Never change the Hub's
+// saved choice or delegate to its enhanced/network speech while offline.
+let offlineVoiceFailed=false;
+const offlineMode=()=>navigator.onLine===false||new URLSearchParams(location.search).get('hubOffline')==='1';
+function offlineVoice(){
+  try{
+    const all=speechSynthesis.getVoices(),selected=all.filter(v=>/^en(?:-|_|$)/i.test(v.lang));
+    const preferred=selected.find(v=>v.name===settings.voiceName)||(settings.voiceName?selected[0]:selected[settings.voiceIndex]||selected[0]);
+    const local=all.filter(v=>v.localService===true);
+    return preferred?.localService===true?preferred:local.find(v=>/^en(?:-|_|$)/i.test(v.lang))||local[0]||null;
+  }catch(e){return null;}
+}
+function offlineSpeechAvailable(){return !offlineVoiceFailed && !!offlineVoice() && typeof SpeechSynthesisUtterance==='function';}
+function gameSpeechAvailable(){return settings.speech&&(!offlineMode()||offlineSpeechAvailable());}
+function offlineSpeechNotice(){return !offlineMode()?'':offlineSpeechAvailable()?'Offline device voice (may vary).':'Offline speech unavailable.';}
+if(window.speechSynthesis?.addEventListener)window.speechSynthesis.addEventListener('voiceschanged',()=>{offlineVoiceFailed=false;updateHint();});
+window.addEventListener('online',()=>{offlineVoiceFailed=false;updateHint();});
 function speak(text,done){
   stopSpeech();
   if(!settings.speech || (!interacted&&!GRHub.active) || !text.trim())return false;
+  const offline=offlineMode(), local=offline?offlineVoice():null;
+  if(offline&&(!local||offlineVoiceFailed||typeof SpeechSynthesisUtterance!=='function')){updateHint();return false;}
   const token=speechToken;
   const finish=()=>{
     if(token!==speechToken||!speaking)return;
@@ -301,18 +320,23 @@ function speak(text,done){
   };
   const duck=()=>{if(token===speechToken&&window.GRSound)GRSound.duck(true);};
   speaking=true;
-  speechLimit=setTimeout(()=>{if(token===speechToken){stopSpeech();if(done)done();}},Math.min(45000,4000+text.length*100));
-  try{if(GRHub.speech()?.speak(window,text,finish)){if(speaking)duck();return true;}}catch(e){}
+  const failed=()=>{
+    if(token!==speechToken)return;
+    if(offline){offlineVoiceFailed=true;$('sr-live').textContent=text;updateHint();}
+    finish();
+  };
+  speechLimit=setTimeout(()=>{if(token===speechToken){if(offline){offlineVoiceFailed=true;$('sr-live').textContent=text;updateHint();}stopSpeech();if(done)done();}},Math.min(45000,4000+text.length*100));
+  try{if(!offline&&GRHub.speech()?.speak(window,text,finish)){if(speaking)duck();return true;}}catch(e){}
   try{
     const u=new SpeechSynthesisUtterance(text);
     u.rate=settings.rate; u.pitch=settings.pitch; u.volume=settings.speechVolume;
     const voices=speechSynthesis.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang));
     const voice=voices.find(v=>v.name===settings.voiceName)||(settings.voiceName?voices[0]:voices[settings.voiceIndex]||voices[0]);
-    if(voice)u.voice=voice;
-    u.onstart=duck;u.onend=finish;u.onerror=finish;
+    if(offline)u.voice=local;else if(voice)u.voice=voice;
+    u.onstart=duck;u.onend=finish;u.onerror=failed;
     speechSynthesis.speak(u);
     return true;
-  }catch(e){speaking=false;clearTimeout(speechLimit);return false;}
+  }catch(e){speaking=false;clearTimeout(speechLimit);if(offline){offlineVoiceFailed=true;updateHint();}return false;}
 }
 function narrate(text){
   // Pace long screens and leave the full text available in Read / menu.
@@ -588,7 +612,7 @@ function syncScanFocus(){
   // An automatic scan may move only focus it owns, never a user's Tab focus.
   if(!GRHub.active||GRHub.nativeKeyboard||!document.hasFocus())return;
   const owns=scanOwnsFocus();
-  if(settings.speech||hl<0){
+  if(gameSpeechAvailable()||hl<0){
     if(owns&&scanFocus!==$('story'))scanFocus.blur();
     return;
   }
@@ -600,7 +624,7 @@ function announce(say=true){
   if(GRHub.nativeKeyboard)return;
   const c=choices[hl]; if(!c){stopSpeech();$('sr-live').textContent=parked?'Scanning parked.':'Ready. No choice selected.';return;}
   const focused=scanOwnsFocus()&&scanFocus===$('choices').children[hl];
-  $('sr-live').textContent=settings.speech||focused?'':c.label;
+  $('sr-live').textContent=gameSpeechAvailable()||focused?'':c.label;
   if(say) speak(c.label);
 }
 function advance(dir=1){
@@ -674,7 +698,7 @@ function updateHint(){
     detailedReading?'Story narration. A switch press stops reading without choosing.':parked?'Scanning parked. <b>Press your switch</b> to resume without choosing.':settings.mode==='auto'
     ?(settings.paused?'Auto scanning paused. <b>Pause switch</b> resumes; your switch chooses.':'Auto scanning. Wait for the highlight, then <b>press your switch</b> to choose.')
     :'Two-switch scanning. <b>Next switch</b> moves, <b>Select switch</b> chooses.';
-  $('hint').innerHTML=mode+'<span class="extra-hint"> Click or tap also works. No timed decisions.</span>';
+  $('hint').innerHTML=mode+'<span class="extra-hint"> Click or tap also works. No timed decisions.</span>'+(offlineMode()?' <span>'+offlineSpeechNotice()+'</span>':'');
 }
 window.addEventListener('message',e=>{
   if(!GRHub.validEvent(e)||!e.data||typeof e.data.type!=='string')return;
